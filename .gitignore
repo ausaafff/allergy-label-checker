@@ -17,3 +17,6 @@ __pycache__/
 .ipynb_checkpoints/
 .pytest_cache/
 .DS_Store
+
+# Created automatically by "pip install -e ."
+*.egg-info/
