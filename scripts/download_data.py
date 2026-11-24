@@ -82,3 +82,13 @@ products, india, other = con.sql(f"""
 """).fetchall()[0]
 print(f"Products saved: {products:,}  (India: {india:,}, other countries: {other:,})")
 print(f"File size: {OUT.stat().st_size / 1e6:.1f} MB")
+
+# ---- Step C: Open Food Facts ingredient family tree + allergen list (small, used for "any allergy") ----
+TAX = RAW / "taxonomy"
+TAX.mkdir(exist_ok=True)
+for name in ["ingredients.json", "allergens.json"]:
+    if not (TAX / name).exists():
+        subprocess.run(["curl", "-sSL", "--compressed", "-A", "LabelChecker-StudentProject/0.1",
+                        "-o", str(TAX / name), f"https://static.openfoodfacts.org/data/taxonomies/{name}"],
+                       check=True)
+    print(f"Taxonomy file ready: {TAX / name} ({(TAX / name).stat().st_size / 1e6:.1f} MB)")
