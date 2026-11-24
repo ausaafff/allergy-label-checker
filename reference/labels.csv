@@ -1,0 +1,221 @@
+id,contains,may_contain,unsure,not_ingredients,notes
+R001,milk;tree_nuts,peanut,,,"lactose and casein; sweet almond flour; may contain lupins, peanuts, nuts"
+R002,wheat_gluten;fish;soy,,,,wheat flour; fish sauce; soybean protein
+R003,,,,,
+R004,wheat_gluten;egg;milk,,,,"durum semolina, breadcrumbs; eggs, lysozyme from egg; cheese, whey; coconut fat is not tree nut"
+R005,milk,,,,"milk, cream"
+R006,,,,,
+R007,fish,,,,sea bream
+R008,sesame,,,,tahini
+R009,milk,tree_nuts;wheat_gluten,,,"milk powder, whey, butterfat; sunflower lecithin is not soy; may contain nuts and gluten"
+R010,milk,,,,
+R011,wheat_gluten,,,,"rye, barley, wheat"
+R012,wheat_gluten,,,,barley
+R013,,,,,lactic acid is not milk
+R014,wheat_gluten;fish;soy,,,,wheat flour; fish sauce; soybean protein
+R015,,peanut;tree_nuts;sesame;soy,,,may contain list (sulphites not ours)
+R016,tree_nuts,,,,almonds; coconut cream is not milk or tree nut; sunflower lecithin not soy
+R017,peanut;soy;milk;wheat_gluten,,,,"peanuts, peanut oil; soybean oil, soy lecithin; milk powder, milkfat; wheat flour, malt"
+R018,soy;milk,,,,soy lecithin; whole milk powder; coconut not tree nut
+R019,wheat_gluten;soy,,,,"wheat flour, malted barley; isolated soy protein"
+R020,soy;wheat_gluten;sesame;egg,,,,"soy sauce, edamame; wheat; sesame seed; eggs in wonton strips"
+R021,fish;shellfish;egg;sesame;soy;wheat_gluten,,,,pollock; crab juice flavour; egg white; sesame oil and seeds; soy sauce with wheat; vegan mayo has no egg
+R022,egg;soy,,,,egg whites; soy lecithin
+R023,wheat_gluten;soy,,,,"enriched wheat flour; soybean oil, soy lecithin, hydrolyzed soy protein; coconut not tree nut"
+R024,,,,,lactic acid is not milk
+R025,milk;soy;wheat_gluten;peanut,,,,"milk powder, yogurt, nonfat dry milk; soy lecithin, soybean oil; wheat flour, malt; peanut flour, peanut oil"
+R026,fish;shellfish;egg;sesame;soy;wheat_gluten,,,,pollock; crab juice flavour; egg white; sesame oil and seeds; soy sauce with wheat
+R027,wheat_gluten;tree_nuts,peanut;sesame;soy;milk,,,"mixed Turkish/English/Arabic; barley, oats, wheat; almond, walnut, hazelnut; may contain peanut, pistachio, cashew, sesame, soy, dairy"
+R028,,,,,
+R029,shellfish;wheat_gluten;soy,,,,shrimp; wheat flour; soybean oil
+R030,,,,,
+R031,sesame,,,,sesame seeds; mustard not one of our 9; unspecified refined oil not marked
+R032,,,,,
+R033,milk,,,,"milkfat, nonfat milk, buttermilk, whey"
+R034,shellfish;wheat_gluten;soy;egg;sesame,,,,"shrimp; wheat flour; soy sauce, soybean flour; mayonnaise eggs; sesame oil; calcinated shell calcium is not shellfish food"
+R035,wheat_gluten;soy,,,,waffle wheat flour; soya lecithin; ice cream 0% fat with no milk ingredient listed
+R036,,,,,text cut off by OCR at the end; nothing of ours readable
+R037,egg,,,,egg white protein; sunflower butter not milk
+R038,milk;tree_nuts,,,,"milk, cream, buttermilk; pecans"
+R039,,,,,
+R040,wheat_gluten,,,,whole wheat flour; asafoetida (often has wheat) already covered
+R041,milk;soy,peanut;tree_nuts;wheat_gluten,,,"caseinate, whey, milk powder; soy crispies, soy lecithin; shea butter not milk"
+R042,milk,,tree_nuts,,"lactose, powdered milk; ""traces of dried fruits"" may mean nuts (Italian frutta secca), unsure; nutrition text mixed in"
+R043,,peanut;tree_nuts,,,coconut not tree nut; may contain peanuts and nuts; marketing text around ingredients
+R044,,,,,"besan is chickpea flour, not wheat; unspecified oil"
+R045,wheat_gluten,,,,WHEAT FLOUR; coconut oil not tree nut
+R046,milk;soy;peanut,,,,"milk, milk powder; soybean lecithin; peanut butter, peanut flour"
+R047,wheat_gluten;egg,milk;soy;sesame,,,
+R048,wheat_gluten;soy;sesame,,,,"wheat flour, barley, wheat gluten; soybean oil; sesame seeds"
+R049,fish,,,,salmon
+R050,wheat_gluten,,,,maida = refined wheat flour
+R051,milk;shellfish;wheat_gluten,,,,"half and half, butter; clams; wheat flour"
+R052,tree_nuts;sesame;soy;milk,wheat_gluten;egg;peanut,,,"cashews, almonds; sesame seeds; edamame, soybean oil; milk protein, nonfat milk"
+R053,fish;soy,,,,worcestershire with anchovies; tamari soybeans (no wheat listed)
+R054,wheat_gluten;soy,,,,"enriched wheat flour; soybean oil, soy lecithin, hydrolyzed soy protein"
+R055,milk,,,,"milk solids; ""artificial almond flavour"" is not almond, not marked"
+R056,wheat_gluten;tree_nuts,shellfish;egg;fish;milk;peanut;soy,,,"oat, wheat flake; cashew, hazelnut; may contain crustacean, egg, fish, milk, peanut, soy"
+R057,,,,,
+R058,milk;soy;egg,tree_nuts,,,"milk powder; soya flour, soya lecithins; egg yolk; rice/teff not gluten; may contain nuts"
+R059,,,,,text cut off by OCR at the end; nothing of ours readable
+R060,fish;wheat_gluten;soy;milk,,,,"alaska pollock; wheat flour; soybean oil (and/or); nonfat milk, whey"
+R061,milk;soy,,,,sodium caseinate; soy lecithin
+R062,soy;wheat_gluten,tree_nuts,sesame,,"TVP soy, soy flour; wheat flour; may contain nuts and ""seeds"" (unspecified, could be sesame)"
+R063,,,,,modified food starch with no source not marked
+R064,tree_nuts;milk,,,,hazelnuts; skimmed milk powder; sunflower lecithin not soy
+R065,wheat_gluten,,,,"wheat flour, durum wheat"
+R066,wheat_gluten,,,,supplement; wheat grass extract counted as wheat by rulebook (wheatgrass is often gluten-free; doubt noted)
+R067,,,,,
+R068,fish;soy,,,,anchovies; natural flavor contains soy; distilled grain vinegar not marked
+R069,,,,yes,"marketing text only, no ingredient list"
+R070,wheat_gluten;egg;milk;soy,,,,
+R071,,,,,
+R072,soy;sesame,,,,tamari soybeans; sesame seed oil
+R073,wheat_gluten;soy,,,,"wheat gluten, wheat starch; soya protein isolate"
+R074,fish;soy,,,,worcestershire with anchovies; tamari soybeans
+R075,,,,yes,"coffee marketing text; almond/walnut are flavour notes, not ingredients"
+R076,fish;sesame,,,,"atlantic salmon; sesame seed oil, sesame seeds"
+R077,milk,,,,pasteurized cream
+R078,milk;soy,,,,"milk protein concentrate, nonfat milk; soy protein isolate, soy lecithin"
+R079,wheat_gluten;soy;milk,,,,wheat flour; soybean oil (and/or); dried whey
+R080,wheat_gluten,,,,
+R081,tree_nuts;milk;egg;sesame,,,,"almond butter, almond slices; nonfat dry milk; whole egg powder; sesame seed oil; kelp/dulse are seaweed"
+R082,sesame,,,,
+R083,wheat_gluten;egg;milk;tree_nuts,,,,"wheat flour; eggs; butter, milk powder; cashew nuts"
+R084,tree_nuts;milk,,,,hazelnuts; skimmed milk powder
+R085,soy;shellfish,,,,soy protein; oyster extract (molluscs)
+R086,tree_nuts;milk,wheat_gluten;peanut;soy,soy,,hazelnuts; milk solids; lecithin unspecified (unsure soy) and may contain soy
+R087,,,,,
+R088,milk;tree_nuts,,,,"skimmed milk, lactose, milk proteins; hazelnut paste; coconut oil not tree nut"
+R089,,,,,
+R090,,,,,
+R091,,,,,
+R092,peanut,,,,"groundnut; gram flour is chickpea, not wheat"
+R093,wheat_gluten;egg;milk;soy,,,,
+R094,shellfish,,fish,,"squid, octopus, mussel, shrimp; imitation crab meat is usually surimi (fish) but not stated"
+R095,milk;soy,,,,"skimmed milk, buttermilk; soy lecithin"
+R096,milk,,,,cheese from cow's milk
+R097,,,,,
+R098,milk;egg;soy;fish,,,,cheddar; mayonnaise eggs; soybean oil; worcestershire anchovies
+R099,soy,tree_nuts,,,"soy lecithin; labelled gluten-free (corn, rice, chickpea); may contain almond, hazelnut, pistachio"
+R100,,,,yes,"denture cleaner, not food"
+R101,milk,,,,"""Milks"""
+R102,,,,yes,"only the word ""cholesterol"""
+R103,fish;egg;soy;sesame,,,,"tuna; egg yolk; soybean oil; sesame oil, sesame seeds; mustard not ours"
+R104,soy;wheat_gluten;milk;egg,,,,"soy and wheat protein, soy protein isolate, soybean oil; dried whey, dry whole milk; egg yolk"
+R105,milk;peanut;soy;wheat_gluten,,,,"non-fat milk, cream, whey; peanuts; soy lecithin, soybean oil; waffle wheat flour; coconut oil not tree nut"
+R106,,,,,
+R107,soy,,,,soybean oil
+R108,milk;soy,,,,milk powder; soy lecithin
+R109,wheat_gluten;milk,,,,maida; milk solids
+R110,peanut,tree_nuts;wheat_gluten;sesame,,,"100% peanut; may contain nuts, gluten, mustard, sesame (part Greek)"
+R111,peanut;wheat_gluten;soy,,,,peanuts; wheat flour; soy lecithin; coconut butter not tree nut
+R112,wheat_gluten;tree_nuts,,,,"oats (not labelled gluten-free); almonds, almond flour; coconut not tree nut"
+R113,tree_nuts,,,,almonds; sunflower lecithin not soy; coconut not tree nut
+R114,soy;egg;milk,,,,"soybean oil; egg yolk; buttermilk, nonfat milk, whole milk powder; celery not ours"
+R115,,,,,unspecified vegetable oil not marked
+R116,milk,,,,yogurt from milk
+R117,soy,tree_nuts;milk,,,soya lecithin; may contain nuts and milk
+R118,wheat_gluten;soy;egg,,,,"enriched wheat flour; soy mono-diglycerides, soy protein, soy lecithin; egg white in candy corn"
+R119,milk;shellfish;wheat_gluten,,,,"half and half, butter; clams; wheat flour, malted barley"
+R120,wheat_gluten;milk,,,,"semolina, durum wheat; provolone cheese; mustard not ours"
+R121,milk;soy,,,,"whey protein, sodium caseinate; soy lecithin; label says gluten free; much non-ingredient text"
+R122,,,,,
+R123,sesame,,,,sesame seeds; mustard not ours
+R124,wheat_gluten;milk;egg;soy,peanut;tree_nuts,,,"heavily OCR-damaged but readable: egg, wheat flour, sodium caseinate, butter, soybean oil, CONTAINS statement; facility uses peanuts and tree nuts"
+R125,peanut;soy,milk;tree_nuts,,,"OCR-damaged (""pearut"", ""Pranut""); peanut butter filling; soy lecithin; may contain milk and tree nuts"
+R126,,,,,
+R127,,,,,
+R128,,milk;egg;wheat_gluten;soy;peanut;tree_nuts;sesame,,,peas snack; long may-contain list
+R129,wheat_gluten,soy,,,durum wheat semolina
+R130,wheat_gluten,,,,"wheat flour, rye flour, wheat protein, barley malt"
+R131,wheat_gluten;soy;sesame,,,,"whole wheat, wheat gluten, bran; soybean oil (and/or), soy lecithin; sesame seeds"
+R132,,,,,coconut oil not tree nut
+R133,milk,,,,whole milk
+R134,fish;shellfish;sesame,,,,anchovy sauce; shrimp sauce; sesame
+R135,wheat_gluten,,,,
+R136,wheat_gluten;milk,,,,"wheat flour, malted barley; buttermilk, butter"
+R137,,,,,
+R138,milk;soy;fish;wheat_gluten;egg,,,,cheeses; soybean oil; worcestershire anchovies; durum semolina; egg white
+R139,wheat_gluten;soy;egg;fish,,,,wheat flour; soybean oil shortening; eggs; kosher fish gelatin
+R140,wheat_gluten;egg,,,,"oat flakes, wheat flour; whole egg powder; sunflower lecithins not soy"
+R141,soy;wheat_gluten;fish,shellfish;milk;egg;sesame;tree_nuts,,,"soy sauce with ""ble"" (French for wheat) flour; nuoc mam (fish); traces of crustaceans, mollusc, milk, egg, sesame, nuts"
+R142,wheat_gluten;soy;milk,,,,"wheat flour, malted barley, wheat gluten; soybean oil, soy flour, soy lecithin; buttermilk, cheeses"
+R143,,,,,
+R144,,,,,
+R145,tree_nuts,,,,walnuts
+R146,soy,peanut;tree_nuts;wheat_gluten;sesame,milk,,"""Milk Choc"" in product name but no milk ingredient listed; PHOTO CHECKED: label really lists no milk (unsure milk); soy lecithin; facility packs peanuts, tree nuts, cereals, sesame"
+R147,peanut,,,,groundnut
+R148,wheat_gluten;soy;milk;egg,,,,"wheat flour, wheat starch; soybean oil, soy lecithin; milk, nonfat milk, caseinate, whey; egg whites"
+R149,wheat_gluten,,,,"wheat flour, wheat germ, gluten"
+R150,wheat_gluten,soy,,,mustard not ours
+R151,tree_nuts,,,,"almonds, cashews, pecans, pistachios, brazil nuts"
+R152,,,,,
+R153,wheat_gluten;milk;soy,,,,enriched wheat flour; whey permeate; enzyme modified soy protein
+R154,milk;soy,wheat_gluten;tree_nuts,,,"milk solids; ""Contains Milk, Soy""; may contain barley, wheat, treenuts"
+R155,milk,,soy,,skimmed milk; lecithin with no source (unsure soy)
+R156,milk,,,,"mostly nutrition table, but ingredient fragments present: cheese, cream cheese, yogurt, half and half; contains: milk"
+R157,egg,,,,whole eggs
+R158,tree_nuts,peanut;milk;soy,,,"almonds, cashews; coconut not tree nut"
+R159,milk;egg;soy;fish,,,,cheddar; mayonnaise eggs; soybean oil; worcestershire anchovies
+R160,,,,,
+R161,tree_nuts,,,,"almond butter, hazelnuts; oats labelled gluten-free so not marked; coconut oil not tree nut"
+R162,,,,yes,"only the word ""cholesterol"""
+R163,peanut;tree_nuts,,,,"peanuts, peanut oil; almonds, pistachios"
+R164,,,,,"fruit mix (watermelon, honeydew, cantaloupe); none of ours"
+R165,,,,,celery seed not ours
+R166,,,,,text cut off at the end; nothing of ours in the readable part
+R167,milk,,,,"cream, sour cream, nonfat milk, whey protein; worcestershire concentrate lists its parts and has no anchovy, so fish not marked"
+R168,fish;wheat_gluten;milk,,,,"alaska pollock; beer with barley malt, wheat flour; whey; sunflower lecithin not soy"
+R169,wheat_gluten;fish;milk;soy,shellfish;sesame,,,"Malay + English: wheat flour; flavourings contain fish, milk; soya sauce (contains wheat); may contain crustacean, molluscs, sesame; celery not ours"
+R170,wheat_gluten,,,,"enriched wheat flour, whole wheat; text cut off at the end"
+R171,wheat_gluten,,,,barley
+R172,wheat_gluten,,,,"wheat flour, gluten, sourdough wheat and rye"
+R173,,,,,
+R174,wheat_gluten,milk;soy,,,"ale (barley), malt vinegar, malt extract; worcester sauce lists no anchovy; mustard not ours"
+R175,wheat_gluten;egg;milk,,,,"durum flour, wheat flour, malted barley; whole eggs; romano cheese"
+R176,milk;soy;tree_nuts,,,,"milk, lactose, whey, nonfat milk; soy lecithin; cashews; coconut oil not tree nut"
+R177,egg;milk;wheat_gluten,,,,egg albumin; calcium caseinate; micronized oats (not labelled gluten-free)
+R178,egg,,,,egg; rice flour and starches not gluten
+R179,wheat_gluten;soy;peanut;milk;egg,,,,"wheat flour; soybean oil, soy lecithin; peanut butter, peanut flour; milk powder, whey; egg whites"
+R180,milk;soy,peanut;tree_nuts,,,"label says ""tree nuts (coconut)"" but rulebook: coconut is not a tree nut, so tree nuts only as ""may contain other tree nuts"""
+R181,,,,,
+R182,,,,,
+R183,wheat_gluten,egg;peanut;milk;tree_nuts;sesame,,,"oats (gluten); coconut not tree nut; may contain egg, peanut, milk, nuts, sesame"
+R184,wheat_gluten,,,,"rye, barley, wheat"
+R185,,,,,
+R186,,,,,
+R187,fish;wheat_gluten,,,,alaskan pollock; wheat flour; celery seeds not ours
+R188,,,,,coconut oil not tree nut
+R189,wheat_gluten;egg;milk;soy,,,,"durum semolina; egg white; parmesan, butter, milk; soybean oil"
+R190,wheat_gluten,,,,wheat flour
+R191,wheat_gluten,,,,WHEAT FLOUR; coconut oil not tree nut
+R192,wheat_gluten;soy,egg;milk;sesame,,,"wheat flour, wheat gluten, rye flour; soy fibre, soy flour; lupin not ours"
+R193,,,,,
+R194,shellfish,wheat_gluten;egg;fish;milk;peanut;sesame;soy;tree_nuts,,,"""Contains Crustacea"" (curry paste); coconut cream not tree nut; long may-contain list"
+R195,tree_nuts;egg,,,,"almond oil; whole eggs, egg yolks; mustard not ours"
+R196,,,,,
+R197,,,,,vodka (distilled) not marked
+R198,,,,,coconut cream not milk or tree nut
+R199,tree_nuts,milk;soy;peanut,,,almond paste; sunflower lecithin not soy
+R200,milk;soy;tree_nuts,,,,nonfat and whole milk solids; soy lecithin; almonds; nutmeg not a nut
+R201,shellfish,,,,mussels; artificial butter flavoring not milk
+R202,peanut;sesame,,,,"peanuts; ""sesam""; gud = jaggery"
+R203,,,,yes,"marketing text only (""dairy free, gluten free, vegan""), no ingredient list"
+R204,,,,,vegetarian worcester sauce without anchovy; celery not ours
+R205,milk,,,,"""Contains Milk"""
+R206,soy;milk;wheat_gluten,,,,"soya protein isolate; whole milk powder, whey; malt (barley)"
+R207,milk;peanut;soy,,,,"milk, cream, whey, butter; peanut butter, peanuts; soy lecithin; coconut oil not tree nut"
+R208,milk,,,,non-fat dry milk
+R209,sesame,,,,
+R210,wheat_gluten,,,,"wheat flour, malt extract; ""butter"" is an artificial flavour, not milk"
+R211,sesame;tree_nuts,,,,sesame; pine nuts
+R212,wheat_gluten;milk;egg,,soy,,"wheat flour; milk powders, whey; egg yolk powder; ""lecithins"" with no source (unsure soy); coconut not tree nut"
+R213,wheat_gluten,egg;soy;shellfish,,,"durum wheat; may contain eggs, soy, mollusk; mustard not ours"
+R214,,,,,
+R215,milk;tree_nuts,peanut,,,"lactose and casein; sweet almond flour; may contain lupins, peanuts, nuts"
+R216,milk,,,,"nonfat milk, heavy cream"
+R217,wheat_gluten,,,,"maida, wheat gluten"
+R218,milk;soy;wheat_gluten;tree_nuts;egg,,,,"milk powder, whey; soya lecithin; wheat, oat, barley; walnuts; dried egg white; coconut not tree nut"
+R219,peanut;milk;soy,,,,"peanuts; milk solids, whey; soy lecithin"
+R220,,,,,
