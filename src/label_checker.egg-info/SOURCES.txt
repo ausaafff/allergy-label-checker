@@ -1,0 +1,8 @@
+README.md
+pyproject.toml
+src/label_checker/__init__.py
+src/label_checker/data.py
+src/label_checker.egg-info/PKG-INFO
+src/label_checker.egg-info/SOURCES.txt
+src/label_checker.egg-info/dependency_links.txt
+src/label_checker.egg-info/top_level.txt

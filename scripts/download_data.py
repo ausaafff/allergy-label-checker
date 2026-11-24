@@ -55,9 +55,13 @@ COPY (
         countries_tags,          -- e.g. 'en:india,en:united-kingdom'
         ingredients_text,        -- the ingredient list as written on the pack
         ingredients_tags,        -- ingredients after Open Food Facts parsed them
-        allergens,               -- allergens Open Food Facts found (e.g. 'en:milk')
+        allergens_en,            -- FULL allergen list (e.g. 'gluten,milk'), same as the website.
+                                 --   NOTE: the column called `allergens` is only what volunteers typed
+                                 --   by hand and is usually empty, so we do NOT use it as the answer.
+        allergens,               -- hand-typed allergens only (kept for comparison)
+        traces_en,               -- full "may contain" list (e.g. 'nuts,peanuts')
+        traces_tags,             -- "may contain" as tags (e.g. 'en:nuts')
         traces,                  -- raw "may contain" text
-        traces_tags,             -- "may contain" allergens as tags
         image_ingredients_url,   -- photo of the ingredients (used in Phase 4)
         image_url,
         last_modified_t,
