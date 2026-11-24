@@ -8,3 +8,4 @@ matplotlib==3.11.2   # charts
 pytesseract==0.3.13  # lets Python talk to the Tesseract OCR program
 pillow==13.0.0       # opens and edits images in memory
 pytest==9.2.0        # runs our tests
+py3langid==0.4.0    # free language detector (which language is this text?)

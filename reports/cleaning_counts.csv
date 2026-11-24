@@ -1,0 +1,9 @@
+step,examples_left,note
+0. All products,4929745,
+1. Has an ingredient list (>= 3 letters),1339406,
+"1b. Placeholder text removed ('undefined', ...)",1302813,
+2. Ingredient list is English,629602,
+2b. Cosmetics / toiletries removed,621817,
+3. Duplicate barcodes removed,621809,
+4. Identical texts merged (one example per text),489732,each example = one distinct ingredient text
+5. Groups with no clear majority label removed,488416,"2,602 groups disagreed; 1,286 settled by majority vote; 1,316 unclear -> conflicts.parquet"

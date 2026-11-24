@@ -34,9 +34,25 @@ ENGLISH_WORDS = (
 )
 OTHER_LANG_WORDS = (
     r"\b(eau|sucre|sel|farine|huile|lait|et|de|du|des|zucker|wasser|salz|mehl|und|"
-    r"azúcar|agua|aceite|harina|leche|y|zucchero|acqua|farina|olio|suiker)\b"
+    r"azúcar|agua|aceite|harina|leche|y|zucchero|acqua|farina|olio|suiker|"
+    # Nordic / Polish / Portuguese / Finnish / Czech words that slipped through at first
+    r"og|och|med|vann|vatten|sukker|socker|mel|olje|olja|hvete|vete|sokeri|vesi|"
+    r"açúcar|água|cukier|woda|mąka|cukr|mleko|maito|mjölk|melk|smør|smör)\b"
 )
 
+
+# Words that appear in COSMETICS / toiletries (creams, shampoo, toothpaste) but not in food.
+# Volunteers sometimes add these products to the food database by mistake.
+# A list with >= 2 of these words is treated as "not food" and removed.
+COSMETIC_WORDS = (
+    r"(\baqua\b|paraffinum|cetearyl|cetearil|ceteareth|steareth|isopropyl (myristate|palmitate)|"
+    r"dimethicone|siloxane|siloxy|\bparfum\b|phenoxyethanol|laureth|polyisobutene|ethylhexyl|"
+    r"\bpeg-[0-9]|\bppg-[0-9]|\bci [0-9]{5}|butylene glycol|hexylene glycol|methylparaben|"
+    r"propylparaben|carbomer|cocamidopropyl|poloxamer|cocoamphodiacetate|butyrospermum|"
+    r"olea europaea|aluminum chlorohydrate|petrolatum|alcohol denat|triisononanoin|isododecane|"
+    r"betaine|glucoside|sodium cocoyl|lauroyl|coco-sulfate|hydrated silica|sodium fluoride|"
+    r"sodium lauryl sulfate)"
+)
 
 def connect() -> duckdb.DuckDBPyConnection:
     """Open DuckDB and create two views (saved queries we can reuse by name):
