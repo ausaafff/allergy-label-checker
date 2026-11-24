@@ -99,3 +99,15 @@ def test_non_wheat_flours_are_not_gluten():
 def test_plain_and_rye_flour_are_still_gluten():
     assert status("Flour, water, salt", "wheat_gluten") == "AVOID"
     assert status("Fine rye flour, water", "wheat_gluten") == "AVOID"
+
+
+def test_fish_species_names_are_fish():
+    # Gap found on validation labels.
+    for text in ["Whiting, sodium tripolyphosphate", "Fresh eggs, pike 13%, salt", "Pollack extract, sugar",
+                 "codfish powder", "Hilsa, salt", "Pomfret, spices"]:
+        assert status(text, "fish") == "AVOID", text
+
+
+def test_words_containing_fish_names_are_not_fish():
+    assert status("Pineapple, sugar", "fish") == "SAFE"      # 'pine' / 'apple' are not fish
+    assert status("Sole proprietor: ACME Ltd. Sugar", "fish") == "SAFE"
