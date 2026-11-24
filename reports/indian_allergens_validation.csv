@@ -1,0 +1,29 @@
+setting,subset,allergen,n_true,tp,fn,fp,recall,precision,f1
+automatic,all validation,chickpea,601,406,195,39,0.676,0.912,0.776
+automatic,all validation,lentils,231,202,29,26,0.874,0.886,0.88
+automatic,all validation,black gram,15,7,8,5,0.467,0.583,0.519
+automatic,all validation,mustard,1439,1339,100,252,0.931,0.842,0.884
+automatic,all validation,buckwheat,179,175,4,46,0.978,0.792,0.875
+automatic,all validation,coconut,1832,1789,43,2372,0.977,0.43,0.597
+automatic,all validation,ALL (micro),4297,3918,379,2740,0.912,0.588,0.715
+automatic,India only,chickpea,41,13,28,0,0.317,1.0,0.481
+automatic,India only,lentils,6,2,4,0,0.333,1.0,0.5
+automatic,India only,black gram,8,5,3,2,0.625,0.714,0.667
+automatic,India only,mustard,13,13,0,10,1.0,0.565,0.722
+automatic,India only,buckwheat,2,2,0,0,1.0,1.0,1.0
+automatic,India only,coconut,22,22,0,13,1.0,0.629,0.772
+automatic,India only,ALL (micro),92,57,35,25,0.62,0.695,0.655
++ Indian names,all validation,chickpea,601,595,6,74,0.99,0.889,0.937
++ Indian names,all validation,lentils,231,228,3,39,0.987,0.854,0.916
++ Indian names,all validation,black gram,15,15,0,21,1.0,0.417,0.589
++ Indian names,all validation,mustard,1439,1339,100,255,0.931,0.84,0.883
++ Indian names,all validation,buckwheat,179,175,4,46,0.978,0.792,0.875
++ Indian names,all validation,coconut,1832,1789,43,2388,0.977,0.428,0.595
++ Indian names,all validation,ALL (micro),4297,4141,156,2823,0.964,0.595,0.736
++ Indian names,India only,chickpea,41,41,0,15,1.0,0.732,0.845
++ Indian names,India only,lentils,6,6,0,0,1.0,1.0,1.0
++ Indian names,India only,black gram,8,8,0,7,1.0,0.533,0.695
++ Indian names,India only,mustard,13,13,0,10,1.0,0.565,0.722
++ Indian names,India only,buckwheat,2,2,0,0,1.0,1.0,1.0
++ Indian names,India only,coconut,22,22,0,13,1.0,0.629,0.772
++ Indian names,India only,ALL (micro),92,92,0,45,1.0,0.672,0.804
