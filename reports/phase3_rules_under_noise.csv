@@ -1,0 +1,7 @@
+damage,counted as found,recall,precision,missed (fn)
+0%,AVOID,0.968,0.874,374
+0%,any warning,0.99,0.795,112
+3%,AVOID,0.934,0.855,775
+3%,any warning,0.967,0.785,386
+8%,AVOID,0.861,0.835,1635
+8%,any warning,0.923,0.771,903
