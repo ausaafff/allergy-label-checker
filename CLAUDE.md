@@ -1,7 +1,14 @@
 # CLAUDE.md: Project memory for Claude
 
 ## Current status
-- **Phase 0 (Setup): DONE.** Next: Phase 1 (only start when the student says "continue").
+- **Phase 0 (Setup): DONE.**
+- **Phase 1 (Data): IN PROGRESS.** Step 1 done: `scripts/download_data.py` -> `data/raw/off_subset.parquet` (50,599 products: 26,388 India + 24,096 other-country sample). Next: exploration notebook.
+
+## Data source decision (important)
+- The Hugging Face `food.parquet` (7.7 GB, 4,815 tiny row groups) was unusable over the network: remote DuckDB reads stalled for 3+ hours on this connection (~0.6 MB/s to HF).
+- We use the official Open Food Facts CSV export instead (same data): `https://static.openfoodfacts.org/data/en.openfoodfacts.org.products.csv.gz` (~1.5 GB, tab-separated, no quoting), downloaded once with resumable curl, then filtered locally with DuckDB.
+- Always check on long background jobs early (file size growing?) and never leave them unmonitored.
+- DuckDB 2.x: relations have no `.fetchone()`; use `.fetchall()[0]`.
 
 ## Environment notes
 - OS: macOS on Apple Silicon. Homebrew is at `/opt/homebrew`.
