@@ -1,0 +1,19 @@
+# Python virtual environment (each computer makes its own)
+.venv/
+
+# Data files are big and downloadable again, so they stay out of git
+data/raw/*
+data/processed/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+
+# Your own label photos are private and must never be committed
+my_photos/
+photos/
+
+# Python / Jupyter / macOS clutter
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.pytest_cache/
+.DS_Store

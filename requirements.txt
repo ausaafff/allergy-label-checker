@@ -1,0 +1,10 @@
+# Phase 0-1 packages (exact versions, so results are reproducible).
+# More are added as later phases need them.
+duckdb==2.0.1        # reads only the parts of big data files we need
+pandas==3.1.1        # tables of data in Python
+pyarrow==26.0.1      # reads/writes parquet files
+jupyter==1.1.1       # notebooks for exploring data
+matplotlib==3.11.2   # charts
+pytesseract==0.3.13  # lets Python talk to the Tesseract OCR program
+pillow==13.0.0       # opens and edits images in memory
+pytest==9.2.0        # runs our tests
