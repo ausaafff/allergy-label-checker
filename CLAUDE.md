@@ -2,12 +2,14 @@
 
 ## Current status
 - **Phase 0 (Setup): DONE.**
-- **Phase 1 (Data): IN PROGRESS.** Step 1 done: `scripts/download_data.py` -> `data/raw/off_subset.parquet` (50,599 products: 26,388 India + 24,096 other-country sample). Next: exploration notebook.
+- **Phase 1 (Data): IN PROGRESS.** Step 1 done: `scripts/download_data.py` -> `data/raw/off_products.parquet` (ALL 4,929,745 products, 12 columns, 631 MB; 26,388 India; 23,110 have no country). Student chose to keep all products instead of India + sample. Next: exploration notebook.
 
 ## Data source decision (important)
 - The Hugging Face `food.parquet` (7.7 GB, 4,815 tiny row groups) was unusable over the network: remote DuckDB reads stalled for 3+ hours on this connection (~0.6 MB/s to HF).
 - We use the official Open Food Facts CSV export instead (same data): `https://static.openfoodfacts.org/data/en.openfoodfacts.org.products.csv.gz` (~1.5 GB, tab-separated, no quoting), downloaded once with resumable curl, then filtered locally with DuckDB.
 - Always check on long background jobs early (file size growing?) and never leave them unmonitored.
+- Laptop has 8.6 GB RAM: never load all 4.9M rows into pandas; aggregate with DuckDB and only pull small results/samples.
+- The CSV has no language column; `ingredients_text` can be in any language (we only handle English).
 - DuckDB 2.x: relations have no `.fetchone()`; use `.fetchall()[0]`.
 
 ## Environment notes
