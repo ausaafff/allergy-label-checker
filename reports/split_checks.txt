@@ -1,0 +1,11 @@
+Examples: 488,416   units that must stay together: 194,624   largest unit: 44,331 examples
+Examples whose text is sold under 2+ brands (not brand-linked, moved as one unit): 30,300 (6.2%)
+Sizes: train 390,733 (80.0%), validation 48,841 (10.0%), test 48,842 (10.0%)
+LEAK CHECK identical text in 2+ parts: 0  (must be 0)
+LEAK CHECK near-copy text in 2+ parts: 0  (must be 0)
+LEAK CHECK 97%-similar pairs in different parts: 0  (must be 0; 10,470 pairs)
+LEAK CHECK brands in 2+ parts (excluding multi-brand texts): 0  (must be 0)
+Info: brands in 2+ parts when multi-brand texts are counted too: 7,625 of 80,942 brands
+REPEAT CHECK second run gives identical split: True  (must be True)
+Split fingerprint (md5): 3c263ec5bff9fc7804fbd46db6075525
+India examples per part: train 5,422, validation 674, test 642

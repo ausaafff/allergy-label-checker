@@ -24,6 +24,7 @@ Rules (in order):
 
 Run:     .venv/bin/python scripts/clean_data.py
 Output:  data/processed/clean.parquet, data/processed/conflicts.parquet,
+         data/processed/group_members.parquet (barcode + brand of every product per example),
          reports/cleaning_counts.csv
 """
 import csv
@@ -147,6 +148,7 @@ signature = " || ".join(f"{c}::int::varchar" for c in label_cols)  # e.g. '10000
 con.sql(f"""
     CREATE TEMP TABLE labelled AS
     SELECT code, ingredients_text, is_india, image_ingredients_url, last_modified_t,
+           nullif(regexp_replace(lower(trim(split_part(coalesce(brands_tags, ''), ',', 1))), '^[a-z]{{2}}:', ''), '') AS brand,
            md5(trim(regexp_replace(lower(ingredients_text), '[^a-z0-9]+', ' ', 'g'))) AS text_group,
            {", ".join(label_sql)}
     FROM step3
@@ -197,6 +199,13 @@ con.sql(f"""
         QUALIFY row_number() OVER (PARTITION BY l.text_group ORDER BY l.last_modified_t DESC NULLS LAST, l.code) = 1
         ORDER BY l.text_group
     ) TO '{PROCESSED / "clean.parquet"}' (FORMAT parquet)
+""")
+# Every product (barcode + brand) behind each kept example. The split uses this so that
+# all products of one brand end up in the same part (train, validation or test).
+con.sql(f"""
+    COPY (SELECT l.text_group, l.code, l.brand FROM labelled l JOIN groups g USING (text_group)
+          WHERE NOT g.unclear ORDER BY l.text_group, l.code)
+    TO '{PROCESSED / "group_members.parquet"}' (FORMAT parquet)
 """)
 n_clean = con.sql(f"SELECT count(*) FROM read_parquet('{PROCESSED / 'clean.parquet'}')").fetchall()[0][0]
 record("5. Groups with no clear majority label removed", n_clean,

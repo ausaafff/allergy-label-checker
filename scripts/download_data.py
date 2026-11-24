@@ -52,6 +52,7 @@ COPY (
     SELECT
         code,                    -- barcode (unique product id)
         product_name,
+        brands_tags,             -- brand(s), cleaned up by OFF, e.g. 'kroger,simple-truth'
         countries_tags,          -- e.g. 'en:india,en:united-kingdom'
         ingredients_text,        -- the ingredient list as written on the pack
         ingredients_tags,        -- ingredients after Open Food Facts parsed them

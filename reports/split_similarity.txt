@@ -1,0 +1,15 @@
+# Split leakage check (2,000 random test examples vs all train texts)
+
+## Our careful split
+test examples with a train text >= 0.99 similar: 0.0%
+test examples with a train text >= 0.95 similar: 1.7%
+test examples with a train text >= 0.90 similar: 4.7%
+test examples with a train text >= 0.80 similar: 11.9%
+median best similarity: 0.405
+
+## Simple random split of the same cleaned data (for comparison)
+test examples with a train text >= 0.99 similar: 0.8%
+test examples with a train text >= 0.95 similar: 4.3%
+test examples with a train text >= 0.90 similar: 8.3%
+test examples with a train text >= 0.80 similar: 16.2%
+median best similarity: 0.459
