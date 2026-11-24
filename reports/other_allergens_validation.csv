@@ -1,0 +1,11 @@
+allergen,n_true,tp,fn,fp,recall,precision,f1,setting,names
+mustard,1565,1389,176,202,0.888,0.873,0.88,automatic (family tree only),18.0
+celery,1544,1461,83,196,0.946,0.882,0.913,automatic (family tree only),10.0
+lupin,52,18,34,5,0.346,0.783,0.48,automatic (family tree only),1.0
+sulphites,674,257,417,63,0.381,0.803,0.517,automatic (family tree only),1.0
+ALL (micro),3835,3125,710,466,0.815,0.87,0.842,automatic (family tree only),
+mustard,1565,1389,176,202,0.888,0.873,0.88,+ user-added names,18.0
+celery,1544,1473,71,196,0.954,0.883,0.917,+ user-added names,11.0
+lupin,52,33,19,7,0.635,0.825,0.718,+ user-added names,6.0
+sulphites,674,624,50,1111,0.926,0.36,0.518,+ user-added names,21.0
+ALL (micro),3835,3519,316,1516,0.918,0.699,0.794,+ user-added names,

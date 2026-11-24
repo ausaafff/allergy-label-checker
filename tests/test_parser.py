@@ -10,8 +10,13 @@ def test_brackets_become_separate_items():
     assert split_items("flour (wheat flour, malted barley), salt") == ["flour", "wheat flour", "malted barley", "salt"]
 
 
-def test_percentages_and_e_numbers_are_removed():
-    assert split_items("sugar 45%, emulsifier (e322), milk 12.5%") == ["sugar", "emulsifier", "milk"]
+def test_percentages_are_removed():
+    assert split_items("sugar 45%, milk 12.5%") == ["sugar", "milk"]
+
+
+def test_e_numbers_are_kept_in_one_standard_form():
+    # Needed for allergies like sulphites, whose hidden names are E220-E228.
+    assert split_items(normalise("preservative (E 223), colour (INS 150d), sugar")) == ["preservative", "e223", "colour", "e150d", "sugar"]
 
 
 def test_contains_less_than_is_not_an_allergen_statement():

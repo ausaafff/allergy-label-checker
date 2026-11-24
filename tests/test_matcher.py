@@ -111,3 +111,12 @@ def test_fish_species_names_are_fish():
 def test_words_containing_fish_names_are_not_fish():
     assert status("Pineapple, sugar", "fish") == "SAFE"      # 'pine' / 'apple' are not fish
     assert status("Sole proprietor: ACME Ltd. Sugar", "fish") == "SAFE"
+
+
+def test_user_added_e_number_is_found():
+    sulphites = build_allergen("sulphites", extra_names=["e223", "sodium metabisulphite"])
+    assert check("Dried apricots, preservative (E223)", [sulphites]).overall == AVOID
+
+
+def test_e_number_does_not_change_lecithin_rule():
+    assert status("Sugar, emulsifier (e322)", "soy") == SAFE          # unchanged behaviour for the core 9

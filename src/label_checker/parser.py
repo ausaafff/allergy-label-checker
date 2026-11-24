@@ -99,7 +99,9 @@ def split_items(text: str) -> list[str]:
     items = []
     for p in pieces:
         p = re.sub(r"\d+(?:[.,]\d+)?\s*%", " ", p)            # remove percentages
-        p = re.sub(r"\be\s?\d{3}[a-z]?\b|\bins\s?\d{3}[a-z]?\b", " ", p)  # remove E-numbers / INS numbers
+        # Keep E-numbers / INS numbers in one standard form ("e 223", "E-223", "INS 223" -> "e223"):
+        # for some allergies (sulphites = E220-E228) the number IS the hidden name.
+        p = re.sub(r"\b(?:e|ins)\s?-?\s?(\d{3,4}[a-z]?)\b", r"e\1", p)
         p = re.sub(r"\s+", " ", p).strip(" .-'\"")
         p = LEADING_NOISE_RE.sub("", p).strip(" .-'\"")
         if p and re.search(r"[a-z]", p):
