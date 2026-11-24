@@ -106,7 +106,15 @@ _CORE = {
                    "malic acid", "isomalt", "dextrose", "glucose", "pea flour", "lentil flour", "bean flour",
                    "cassava flour", "sorghum flour", "millet flour", "quinoa flour", "teff flour", "oat milk",
                    "jowar flour", "bajra flour", "ragi flour", "besan", "arrowroot flour", "banana flour",
-                   "flour treatment agent", "glass noodle", "konjac noodle", "shirataki"],
+                   "flour treatment agent", "glass noodle", "konjac noodle", "shirataki",
+                   # non-wheat flours found while checking VALIDATION labels:
+                   "buckwheat flour", "mustard flour", "peanut flour", "linseed flour", "flaxseed flour",
+                   "flax flour", "konjac flour", "masa flour", "corn masa flour", "guar flour", "nut flour",
+                   "seed flour", "hemp flour", "sunflower flour", "pumpkin seed flour", "carob flour",
+                   "locust bean flour", "lupin flour", "fava bean flour", "plantain flour", "cricket flour",
+                   "gluten-free flour", "gluten free flour", "gluten-free flour blend", "gluten free flour blend",
+                   "chestnut flour", "tiger nut flour", "water chestnut flour", "glutinous rice",
+                   "glutinous rice flour", "ginger ale"],
     ),
     "fish": dict(
         display_name="Fish",

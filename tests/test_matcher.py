@@ -1,0 +1,101 @@
+"""Tests for the matcher and SAFE / CAUTION / AVOID logic (hand-made examples)."""
+from label_checker.allergens import build_allergen, core_allergens
+from label_checker.matcher import AVOID, CAUTION, SAFE, check
+
+CORE = core_allergens()
+ALL9 = list(CORE.values())
+
+
+def status(text, key):
+    return check(text, [CORE[key]]).per_allergen[key].status
+
+
+def test_hidden_name_is_avoid():
+    assert status("Sugar, whey powder, salt", "milk") == AVOID
+    assert status("Chickpeas, tahini, lemon", "sesame") == AVOID
+    assert status("Maida, sugar, salt", "wheat_gluten") == AVOID
+
+
+def test_plural_is_found():
+    assert status("Roasted almonds, salt", "tree_nuts") == AVOID
+
+
+def test_look_alikes_are_not_flagged():
+    assert status("Sugar, cocoa butter, cocoa mass", "milk") == SAFE
+    assert status("Coconut, sugar", "tree_nuts") == SAFE
+    assert status("Rice flour, buckwheat, salt", "wheat_gluten") == SAFE
+    assert status("Gluten-free oats, honey", "wheat_gluten") == SAFE
+    assert status("Peanut butter, salt", "milk") == SAFE
+    assert status("Nutmeg, cinnamon", "tree_nuts") == SAFE
+
+
+def test_peanut_butter_is_still_peanut():
+    assert status("Peanut butter, salt", "peanut") == AVOID
+
+
+def test_may_contain_is_caution():
+    assert status("Oats, sugar. May contain traces of peanuts.", "peanut") == CAUTION
+
+
+def test_contains_beats_may_contain():
+    assert status("Milk chocolate (milk powder). May contain milk.", "milk") == AVOID
+
+
+def test_contains_statement_is_avoid():
+    assert status("Natural flavour. Contains: soy.", "soy") == AVOID
+
+
+def test_lecithin_without_source_is_caution_but_with_source_is_not():
+    assert status("Sugar, emulsifier (lecithin)", "soy") == CAUTION
+    assert status("Sugar, sunflower lecithin", "soy") == SAFE
+    assert status("Sugar, soy lecithin", "soy") == AVOID
+
+
+def test_misspelling_is_caution_not_avoid():
+    r = check("Sugar, wehy powder, salt", [CORE["milk"]]).per_allergen["milk"]
+    assert r.status == CAUTION and r.findings[0].kind == "fuzzy"
+
+
+def test_common_words_are_not_treated_as_misspellings():
+    assert status("Sea salt, mild spices", "wheat_gluten") == SAFE      # salt is not malt
+    assert status("Mild salsa, tomato", "milk") == SAFE                 # mild is not milk
+
+
+def test_not_core_allergy_not_found_is_caution_never_safe():
+    kiwi = build_allergen("kiwi", extra_names=["chinese gooseberry"])
+    r = check("Apple, banana, sugar", [kiwi])
+    assert r.overall == CAUTION
+
+
+def test_not_core_allergy_found_is_avoid():
+    kiwi = build_allergen("kiwi")
+    assert check("Kiwi, sugar", [kiwi]).overall == AVOID
+
+
+def test_overall_is_the_worst():
+    r = check("Wheat flour, sugar. May contain sesame.", [CORE["wheat_gluten"], CORE["sesame"], CORE["fish"]])
+    assert r.per_allergen["wheat_gluten"].status == AVOID
+    assert r.per_allergen["sesame"].status == CAUTION
+    assert r.per_allergen["fish"].status == SAFE
+    assert r.overall == AVOID
+
+
+def test_empty_label_is_caution_not_safe():
+    assert check("", ALL9).overall == CAUTION
+
+
+def test_every_finding_has_a_reason():
+    r = check("Wheat flour, whey", ALL9)
+    assert "whey" in r.per_allergen["milk"].reason
+
+
+def test_non_wheat_flours_are_not_gluten():
+    # Bugs found on validation labels: "flour" fired on these.
+    for text in ["Buckwheat flour, water", "Mustard flour, vinegar", "Partially defatted peanut flour",
+                 "Corn masa flour, lime", "Gluten-free flour blend (rice, tapioca)", "Glutinous rice flour, sugar"]:
+        assert status(text, "wheat_gluten") == "SAFE", text
+
+
+def test_plain_and_rye_flour_are_still_gluten():
+    assert status("Flour, water, salt", "wheat_gluten") == "AVOID"
+    assert status("Fine rye flour, water", "wheat_gluten") == "AVOID"
