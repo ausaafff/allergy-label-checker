@@ -22,6 +22,19 @@
   7. sample it from the TEST split only; include rare allergens. Written rulebook first.
   Optional, offered once: student spot-checks 20 labels.
 
+## Design decision: user profile with ANY allergy (student's plan, decided 2026-11-25)
+- The user creates a profile and enters ANY allergies (not only our 9). Profile stored only on the user's device. Checking is driven by the profile.
+- For each allergy we build a list of names to search for, from (in order):
+  1. Our 9 core allergens: `reference/RULEBOOK.md` hidden names (fully tested + ML in Phase 3).
+  2. Open Food Facts ingredient taxonomy (`data/raw/taxonomy/ingredients.json`, 6,894 entries, use `parents` to get all descendants; e.g. mustard -> 18, corn -> 37; kiwi -> 0) and `allergens.json` (27 allergens). Source: https://static.openfoodfacts.org/data/taxonomies/
+  3. Wikidata aliases (free, CC0) e.g. kiwifruit -> "Chinese gooseberry".
+  4. The USER can see the name list and add their own other names.
+- OCR text is searched for all names with typo tolerance (OCR mistakes).
+- Results: found -> AVOID (show matched word). For our 9: normal SAFE/CAUTION/AVOID logic.
+  For allergies OUTSIDE our 9 that are NOT found -> **CAUTION (yellow), never green** (student's decision): "X not found in: <names>. We can't fully check X, read the label."
+- Green SAFE wording must say what was checked: "None of your checked allergens were found", and the app always lists which allergies are fully checked.
+- Phase 2 must therefore be built generically: an allergen = a name list (+ level: core / taxonomy / user-added). Measurement stays on the 9 (reference set).
+
 ## Data source decision (important)
 - The Hugging Face `food.parquet` (7.7 GB, 4,815 tiny row groups) was unusable over the network: remote DuckDB reads stalled for 3+ hours on this connection (~0.6 MB/s to HF).
 - We use the official Open Food Facts CSV export instead (same data): `https://static.openfoodfacts.org/data/en.openfoodfacts.org.products.csv.gz` (~1.5 GB, tab-separated, no quoting), downloaded once with resumable curl, then filtered locally with DuckDB.
