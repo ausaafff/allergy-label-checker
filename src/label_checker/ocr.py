@@ -114,7 +114,11 @@ READABLE_FOOD_WORDS = 15   # chosen on the 40 VALIDATION photos (scripts in Phas
 def default_engine() -> str:
     """Apple Vision on a Mac (best on the 40 validation photos: allergen recall 84.6% vs Tesseract 71.2%),
     Tesseract everywhere else."""
+    import os
     import platform
+    forced = os.environ.get("LABEL_CHECKER_OCR")          # e.g. "tesseract" to copy the cloud behaviour on a Mac
+    if forced:
+        return forced
     if platform.system() == "Darwin":
         try:
             import ocrmac  # noqa: F401

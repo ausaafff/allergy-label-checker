@@ -17,3 +17,4 @@ fastapi==0.165.0             # web server (API) for the mobile app
 uvicorn==0.54.0              # runs the web server
 python-multipart==0.0.34     # receives photo uploads
 httpx==0.28.1                # used by API tests
+huggingface_hub==2.4.0       # uploads the app to Hugging Face Spaces (deploy tool)

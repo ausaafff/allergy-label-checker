@@ -23,3 +23,6 @@ __pycache__/
 
 # Trained models are large; rebuild with scripts/train_ml.py
 models/
+
+# Built deploy folder (rebuild with scripts/build_space.py)
+deploy/
