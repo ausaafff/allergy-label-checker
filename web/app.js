@@ -16,7 +16,8 @@ const ORDER = { AVOID: 0, CAUTION: 1, SAFE: 2 };
 let catalogue = { core: [], members: [], presets: [] };
 let profile = loadProfile();     // { core: [keys], members: [names], others: [{name, extra_names}], onboarded }
 let photoMode = "server";        // "server" (Mac reads photos) or "phone" (this phone reads them)
-let current = null;              // { result, fromPhoto, confirmed }
+let current = null;              // { result, fromPhoto }
+let ready = Promise.resolve();   // resolves when the server's health + catalogue have been loaded
 
 // ------------------------------------------------------------ storage (never crash if blocked)
 function loadProfile() {
@@ -77,6 +78,10 @@ function chip(label, pressed, onClick) {
 function toggle(list, value) { return list.includes(value) ? list.filter((x) => x !== value) : [...list, value]; }
 
 function renderPicker() {
+  if (!catalogue.core.length) {                     // catalogue still loading (server waking up)
+    const msg = document.createElement("p"); msg.className = "muted"; msg.textContent = "Loading…";
+    $("core-list").replaceChildren(msg); return;
+  }
   $("core-list").replaceChildren(...catalogue.core.map((c) =>
     chip(c.name, profile.core.includes(c.key), () => { profile.core = toggle(profile.core, c.key); saveProfile(); renderPicker(); })));
   $("member-list").replaceChildren(...catalogue.members.map((m) =>
@@ -159,6 +164,7 @@ function setBusy(on) {
 async function scan(file) {
   if (!file) return;
   setBusy(true);
+  await ready.catch(() => {});                     // know whether the phone or the server reads photos
   $("busy-msg").textContent = "Reading the label…";
   const slow = setTimeout(() => { $("busy-slow").hidden = false; }, 4000);
   try {
@@ -266,10 +272,14 @@ $("about-btn").addEventListener("click", () => { const d = $("about"); d.showMod
 
 // ------------------------------------------------------------ start
 (async function init() {
+  // Show the right screen IMMEDIATELY from what is saved on the phone (the server may need a few seconds to wake up),
+  // then load the allergy catalogue in the background.
+  show(!profile.onboarded || !count() ? "welcome" : "scan");
   try {
-    const health = await api("/api/health");
+    ready = Promise.all([api("/api/health"), api("/api/allergens")]);
+    const [health, cat] = await ready;
     photoMode = health.photo_ocr || "server";
-    catalogue = await api("/api/allergens");
+    catalogue = cat;
     // move foods saved as "other" by the first version (e.g. cashew) into "specific foods"
     const memberNames = new Set(catalogue.members.map((m) => m.name));
     const moved = profile.others.filter((o) => memberNames.has(o.name.toLowerCase()));
@@ -278,6 +288,7 @@ $("about-btn").addEventListener("click", () => { const d = $("about"); d.showMod
       profile.others = profile.others.filter((o) => !memberNames.has(o.name.toLowerCase()));
       saveProfile();
     }
-  } catch (e) { /* show the app anyway; errors appear when scanning */ }
-  if (!profile.onboarded || !count()) show("welcome"); else show("scan");
+    if (!$("view-picker").hidden) renderPicker();
+    if (!$("view-scan").hidden) renderMyChips();
+  } catch (e) { /* the app still works; a scan will show the connection error */ }
 })();
