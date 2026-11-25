@@ -20,3 +20,6 @@ __pycache__/
 
 # Created automatically by "pip install -e ."
 *.egg-info/
+
+# Trained models are large; rebuild with scripts/train_ml.py
+models/

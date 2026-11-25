@@ -1,0 +1,13 @@
+text,system,recall,precision,f1,missed,false alarms
+clean,rules AVOID,0.966,0.876,0.919,1937,7901
+clean,rules any warning,0.99,0.794,0.881,564,14780
+clean,ML,0.976,0.851,0.909,1408,9839
+clean,rules + ML,0.993,0.781,0.874,410,16015
+3% damage,rules AVOID,0.934,0.855,0.893,775,1858
+3% damage,rules any warning,0.967,0.785,0.867,386,3116
+3% damage,ML,0.969,0.841,0.9,370,2154
+3% damage,rules + ML,0.987,0.767,0.863,149,3524
+8% damage,rules AVOID,0.861,0.835,0.848,1635,2007
+8% damage,rules any warning,0.923,0.771,0.84,903,3232
+8% damage,ML,0.958,0.831,0.89,500,2295
+8% damage,rules + ML,0.979,0.749,0.849,244,3853
