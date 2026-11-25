@@ -1,0 +1,122 @@
+"""Web API (back end) for the mobile app.  Run:  .venv/bin/uvicorn label_checker.api:app --reload
+
+Endpoints (each is one address the phone page can call):
+  GET  /api/health          -> is the server up, which OCR engine is used
+  GET  /api/allergens       -> the 9 core allergens + ready-made lists for other common allergies
+  POST /api/allergy-names   -> the list of names we will search for, for ANY allergy the user types
+  POST /api/check-text      -> check an ingredient text (e.g. after the user corrected the OCR text)
+  POST /api/check-photo     -> photo -> OCR -> ingredient list -> check
+
+Privacy (rule 2): photos are read into memory, processed, and dropped. Nothing is written to disk, and request
+bodies are never logged. Profiles live on the phone; the server receives only the allergy names per request.
+"""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel, Field
+
+from .allergens import CORE_KEYS, PRESET_NAMES, build_profile_allergen, core_allergens
+from .ocr import default_engine
+from .pipeline import Analysis, analyse_photo, analyse_text, load_models
+
+DISCLAIMER = "Not medical advice. Always check the real label."
+CREDITS = ("Food data and photos: Open Food Facts (openfoodfacts.org, ODbL / CC BY-SA). "
+           "Ingredient-list detection data: Open Food Facts ingredient-detection dataset (CC BY-SA 4.0).")
+MAX_PHOTO_BYTES = 15 * 1024 * 1024
+WEB = Path(__file__).resolve().parents[2] / "web"
+
+app = FastAPI(title="Allergy Label Risk Checker", docs_url="/api/docs")
+
+
+class AllergyIn(BaseModel):
+    name: str = Field(min_length=1, max_length=60)
+    extra_names: list[str] = Field(default_factory=list, max_length=50)
+
+
+class CheckTextIn(BaseModel):
+    text: str = Field(max_length=20_000)
+    allergies: list[AllergyIn] = Field(min_length=1, max_length=40)
+    from_photo: bool = False
+
+
+def _profile(allergies: list[AllergyIn]):
+    return [build_profile_allergen(a.name, a.extra_names) for a in allergies]
+
+
+def _result(a: Analysis, engine: str | None = None) -> dict:
+    core = [v.allergen.display_name for v in a.verdicts.values() if v.allergen.level == "core"]
+    return {
+        "overall": a.overall,
+        "verdicts": [{"key": k, "name": v.allergen.display_name, "level": v.allergen.level, "status": v.status,
+                      "reasons": v.reasons} for k, v in a.verdicts.items()],
+        "ocr_text": a.ocr_text,
+        "ingredient_text": a.extraction.text,
+        "list_found_by": a.extraction.method,
+        "notes": a.notes,
+        "fully_checked": core,
+        "ocr_engine": engine,
+        "disclaimer": DISCLAIMER,
+    }
+
+
+@app.get("/api/health")
+def health():
+    ml, th, ext = load_models()
+    return {"ok": True, "ocr_engine": default_engine(), "ml_model": ml is not None, "list_finder": ext is not None}
+
+
+@app.get("/api/allergens")
+def allergens():
+    core = core_allergens()
+    return {"core": [{"key": k, "name": core[k].display_name} for k in CORE_KEYS],
+            "presets": [{"name": n, "names": names} for n, names in PRESET_NAMES.items()],
+            "disclaimer": DISCLAIMER, "credits": CREDITS}
+
+
+@app.post("/api/allergy-names")
+def allergy_names(a: AllergyIn):
+    al = build_profile_allergen(a.name, a.extra_names)
+    note = ("Fully checked (tested on real data)." if al.level == "core" else
+            "Not fully checked: if it is not found, the app shows CAUTION, never SAFE. "
+            "Add other names you know (ask your doctor).")
+    return {"key": al.key, "name": al.display_name, "level": al.level, "names": list(al.names), "note": note}
+
+
+@app.post("/api/check-text")
+def check_text(body: CheckTextIn):
+    return _result(analyse_text(body.text, _profile(body.allergies), from_photo=body.from_photo))
+
+
+@app.post("/api/check-photo")
+async def check_photo(photo: UploadFile = File(...), allergies: str = Form(...)):
+    data = await photo.read(MAX_PHOTO_BYTES + 1)          # in memory only
+    if len(data) > MAX_PHOTO_BYTES:
+        raise HTTPException(413, "Photo is too large (max 15 MB).")
+    try:
+        items = [AllergyIn(**x) for x in json.loads(allergies)]
+    except Exception:
+        raise HTTPException(422, "Allergies must be a JSON list like [{\"name\": \"milk\"}].")
+    if not items:
+        raise HTTPException(422, "Choose at least one allergy.")
+    try:
+        engine = default_engine()
+        result = _result(analyse_photo(data, _profile(items), engine=engine), engine)
+    except Exception:
+        raise HTTPException(422, "Could not read this image. Try a JPEG or PNG photo.")
+    finally:
+        del data                                          # drop the photo
+    return result
+
+
+# The phone web page (front end) is served from /web if it exists.
+if WEB.exists():
+    app.mount("/static", StaticFiles(directory=WEB), name="static")
+
+    @app.get("/")
+    def index():
+        return FileResponse(WEB / "index.html")

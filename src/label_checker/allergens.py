@@ -230,3 +230,32 @@ def build_allergen(name: str, extra_names: list[str] | None = None) -> Allergen:
     names = _clean([name] + from_tree + (extra_names or []))
     return Allergen(key=key, display_name=name.strip().capitalize(),
                     level="taxonomy" if from_tree else "user", names=names)
+
+
+# ---------------------------------------------------------------------------------------------
+# Ready-made name lists for common allergies OUTSIDE the core 9 (shown to the user, who can edit them).
+# From general knowledge; measured on VALIDATION in scripts/evaluate_other_allergens.py and
+# scripts/evaluate_indian_allergens.py. These are still "not fully checked" (never green when not found).
+# ---------------------------------------------------------------------------------------------
+PRESET_NAMES = {
+    "mustard": ["mustard", "mustard seed", "mustard oil", "mustard flour", "rai", "sarson"],
+    "celery": ["celery", "celeriac", "celery seed", "celery salt", "celery powder"],
+    "lupin": ["lupin", "lupine", "lupin flour", "lupine flour", "lupin protein", "lupini"],
+    "sulphites": ["sulphites", "sulfites", "sulphite", "sulfite", "sulphur dioxide", "sulfur dioxide",
+                  "metabisulphite", "metabisulfite", "bisulphite", "bisulfite", "e220", "e221", "e222", "e223",
+                  "e224", "e225", "e226", "e227", "e228"],
+    "chickpea": ["chickpea", "besan", "gram flour", "bengal gram", "chana", "chana dal", "kabuli chana",
+                 "garbanzo", "chick pea"],
+    "lentils": ["lentil", "masoor", "masoor dal", "masur", "red lentil", "green lentil", "brown lentil"],
+    "black gram": ["black gram", "urad", "urad dal", "urd", "black matpe", "black lentil"],
+    "buckwheat": ["buckwheat", "kuttu", "kuttu atta", "buckwheat flour", "kotu"],
+    "coconut": ["coconut", "copra", "nariyal", "desiccated coconut", "coconut oil", "coconut milk"],
+    "corn": ["corn", "maize", "cornflour", "corn starch", "cornstarch", "makka", "polenta"],
+}
+
+
+def build_profile_allergen(name: str, extra_names: list[str] | None = None) -> Allergen:
+    """Like build_allergen, but also adds the ready-made name list when one exists."""
+    key = name.strip().lower()
+    preset = PRESET_NAMES.get(key, [])
+    return build_allergen(name, extra_names=preset + list(extra_names or []))
