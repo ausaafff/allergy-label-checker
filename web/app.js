@@ -180,13 +180,13 @@ async function checkPhoto(file) {
   hideError();
   $("review").hidden = true;
   setBusy(true, file);
-  const slow = setTimeout(() => { $("busy-slow").hidden = false; }, 6000);
+  const slow = setTimeout(() => { $("busy-slow").hidden = false; }, 5000);
   try {
     const small = await shrink(file);
     const form = new FormData();
     form.append("photo", small, "label.jpg");
     form.append("allergies", JSON.stringify(allergyPayload()));
-    const result = await api("/api/check-photo", { method: "POST", body: form });
+    const result = await api("/api/check-photo", { method: "POST", body: form }, 240000);
     current = { result, fromPhoto: true, confirmed: false };
     showReview();
   } catch (e) {

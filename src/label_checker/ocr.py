@@ -141,15 +141,27 @@ def read_photo(data: bytes, recipe: str = "soft_gray", psm: int = 6, vocab: dict
         engine = default_engine()
     if engine == "tesseract":
         run = lambda im: ocr_image(im, recipe, psm)
+        # quick reading for choosing the angle: grey + contrast, WITHOUT the usual enlarging step
+        quick = lambda im: pytesseract.image_to_string(ImageOps.autocontrast(ImageOps.grayscale(im), cutoff=1),
+                                                      lang="eng", config=f"--psm {psm}")
     else:
         from .ocr_engines import ENGINES
-        run = ENGINES[engine]
+        run = quick = ENGINES[engine]
     best_text = run(img)
     best_score = _food_word_score(best_text, vocab)
     if best_score < READABLE_FOOD_WORDS and vocab:
+        # Choose the angle on a SMALL copy (fast), then read the full photo only once at that angle.
+        # (Reading the full photo 3 more times took ~3.5 minutes on the free cloud server's tiny CPU.)
+        small = img.copy()
+        small.thumbnail((1200, 1200))
+        upright_small = _food_word_score(quick(small), vocab)
+        best_angle, best_small = 0, upright_small
         for angle in (90, 270, 180):
-            text = run(img.rotate(angle, expand=True))
-            score = _food_word_score(text, vocab)
-            if score > best_score:
-                best_text, best_score = text, score
+            score = _food_word_score(quick(small.rotate(angle, expand=True)), vocab)
+            if score > best_small:
+                best_angle, best_small = angle, score
+        if best_angle:
+            text = run(img.rotate(best_angle, expand=True))
+            if _food_word_score(text, vocab) > best_score:
+                best_text = text
     return best_text

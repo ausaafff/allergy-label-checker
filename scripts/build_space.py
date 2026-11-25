@@ -1,4 +1,5 @@
-"""Phase 5, step 4: build the folder that is uploaded to Hugging Face Spaces (free cloud hosting).
+"""Phase 5, step 4: build the folder that is deployed to the cloud (Render free tier; Hugging Face Docker Spaces
+now need a paid PRO plan, found 2026-11-25).
 
 Creates deploy/space/ (git-ignored) with ONLY what the online app needs:
   src/label_checker/ (code), web/ (phone page), models/ (ML model 16 MB, list finder 2 MB, thresholds),
@@ -49,10 +50,14 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY --chown=user . .
 USER user
 
-ENV PYTHONPATH=/app/src LABEL_CHECKER_OCR=tesseract PYTHONUNBUFFERED=1
+# ONE thread for Tesseract and the maths libraries: on a tiny shared CPU (0.1 CPU on Render free), several
+# threads fighting over the CPU made one photo take 200-500 s instead of ~40 s.
+ENV PYTHONPATH=/app/src LABEL_CHECKER_OCR=tesseract PYTHONUNBUFFERED=1 \\
+    OMP_THREAD_LIMIT=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
 EXPOSE 7860
 # --no-access-log: request details are not logged (photos are never saved or logged)
-CMD ["uvicorn", "label_checker.api:app", "--host", "0.0.0.0", "--port", "7860", "--no-access-log"]
+# Render (and others) tell the app which port to use in $PORT; default 7860.
+CMD ["sh", "-c", "uvicorn label_checker.api:app --host 0.0.0.0 --port ${PORT:-7860} --no-access-log"]
 """)
 
 (OUT / "README.md").write_text("""\
@@ -78,6 +83,20 @@ Your allergy list is stored only on your phone.
 
 Data: Open Food Facts (ODbL / CC BY-SA), including the ingredient-detection dataset (CC BY-SA 4.0).
 """)
+
+# Render "Blueprint": one-click setup of a FREE Docker web service from this folder's GitHub repo.
+(OUT / "render.yaml").write_text("""\
+services:
+  - type: web
+    name: allergy-label-checker
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: LABEL_CHECKER_OCR
+        value: tesseract
+""")
+(OUT / ".gitignore").write_text("__pycache__/\n*.pyc\n.DS_Store\n")
 
 total = sum(f.stat().st_size for f in OUT.rglob("*") if f.is_file())
 print(f"Built {OUT} ({total / 1e6:.1f} MB, {sum(1 for f in OUT.rglob('*') if f.is_file())} files)")
