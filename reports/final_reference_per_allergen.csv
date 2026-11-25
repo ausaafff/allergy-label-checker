@@ -1,0 +1,101 @@
+allergen,n_true,tp,fn,fp,recall,precision,f1,data,system
+milk,68,68,0,8,1.0,0.895,0.945,reference: contains,rules AVOID
+egg,30,30,0,1,1.0,0.968,0.984,reference: contains,rules AVOID
+peanut,13,12,1,1,0.923,0.923,0.923,reference: contains,rules AVOID
+tree_nuts,24,24,0,3,1.0,0.889,0.941,reference: contains,rules AVOID
+soy,63,63,0,1,1.0,0.984,0.992,reference: contains,rules AVOID
+wheat_gluten,71,71,0,1,1.0,0.986,0.993,reference: contains,rules AVOID
+fish,17,17,0,4,1.0,0.81,0.895,reference: contains,rules AVOID
+shellfish,9,9,0,1,1.0,0.9,0.947,reference: contains,rules AVOID
+sesame,16,16,0,0,1.0,1.0,1.0,reference: contains,rules AVOID
+ALL (micro),311,310,1,20,0.997,0.939,0.967,reference: contains,rules AVOID
+milk,68,68,0,20,1.0,0.773,0.872,reference: contains,rules any warning
+egg,30,30,0,8,1.0,0.789,0.882,reference: contains,rules any warning
+peanut,13,13,0,16,1.0,0.448,0.619,reference: contains,rules any warning
+tree_nuts,24,24,0,18,1.0,0.571,0.727,reference: contains,rules any warning
+soy,63,63,0,15,1.0,0.808,0.894,reference: contains,rules any warning
+wheat_gluten,71,71,0,9,1.0,0.888,0.941,reference: contains,rules any warning
+fish,17,17,0,6,1.0,0.739,0.85,reference: contains,rules any warning
+shellfish,9,9,0,4,1.0,0.692,0.818,reference: contains,rules any warning
+sesame,16,16,0,11,1.0,0.593,0.745,reference: contains,rules any warning
+ALL (micro),311,311,0,107,1.0,0.744,0.853,reference: contains,rules any warning
+milk,68,67,1,13,0.985,0.838,0.906,reference: contains,ML
+egg,30,29,1,6,0.967,0.829,0.893,reference: contains,ML
+peanut,13,11,2,12,0.846,0.478,0.611,reference: contains,ML
+tree_nuts,24,23,1,10,0.958,0.697,0.807,reference: contains,ML
+soy,63,60,3,4,0.952,0.938,0.945,reference: contains,ML
+wheat_gluten,71,68,3,7,0.958,0.907,0.932,reference: contains,ML
+fish,17,15,2,6,0.882,0.714,0.789,reference: contains,ML
+shellfish,9,8,1,4,0.889,0.667,0.762,reference: contains,ML
+sesame,16,16,0,9,1.0,0.64,0.78,reference: contains,ML
+ALL (micro),311,297,14,71,0.955,0.807,0.875,reference: contains,ML
+milk,68,68,0,21,1.0,0.764,0.866,reference: contains,rules + ML
+egg,30,30,0,8,1.0,0.789,0.882,reference: contains,rules + ML
+peanut,13,13,0,16,1.0,0.448,0.619,reference: contains,rules + ML
+tree_nuts,24,24,0,18,1.0,0.571,0.727,reference: contains,rules + ML
+soy,63,63,0,15,1.0,0.808,0.894,reference: contains,rules + ML
+wheat_gluten,71,71,0,11,1.0,0.866,0.928,reference: contains,rules + ML
+fish,17,17,0,9,1.0,0.654,0.791,reference: contains,rules + ML
+shellfish,9,9,0,5,1.0,0.643,0.783,reference: contains,rules + ML
+sesame,16,16,0,11,1.0,0.593,0.745,reference: contains,rules + ML
+ALL (micro),311,311,0,114,1.0,0.732,0.845,reference: contains,rules + ML
+milk,68,63,5,5,0.926,0.926,0.926,reference: contains,Open Food Facts tags
+egg,30,27,3,1,0.9,0.964,0.931,reference: contains,Open Food Facts tags
+peanut,13,11,2,1,0.846,0.917,0.88,reference: contains,Open Food Facts tags
+tree_nuts,24,22,2,4,0.917,0.846,0.88,reference: contains,Open Food Facts tags
+soy,63,52,11,3,0.825,0.945,0.881,reference: contains,Open Food Facts tags
+wheat_gluten,71,67,4,3,0.944,0.957,0.95,reference: contains,Open Food Facts tags
+fish,17,16,1,1,0.941,0.941,0.941,reference: contains,Open Food Facts tags
+shellfish,9,9,0,2,1.0,0.818,0.9,reference: contains,Open Food Facts tags
+sesame,16,15,1,7,0.938,0.682,0.79,reference: contains,Open Food Facts tags
+ALL (micro),311,282,29,27,0.907,0.913,0.91,reference: contains,Open Food Facts tags
+milk,82,70,12,6,0.854,0.921,0.886,reference: any warning for everything the label mentions,rules AVOID
+egg,38,31,7,0,0.816,1.0,0.899,reference: any warning for everything the label mentions,rules AVOID
+peanut,29,13,16,0,0.448,1.0,0.619,reference: any warning for everything the label mentions,rules AVOID
+tree_nuts,43,26,17,1,0.605,0.963,0.743,reference: any warning for everything the label mentions,rules AVOID
+soy,78,64,14,0,0.821,1.0,0.902,reference: any warning for everything the label mentions,rules AVOID
+wheat_gluten,80,71,9,1,0.888,0.986,0.934,reference: any warning for everything the label mentions,rules AVOID
+fish,20,17,3,4,0.85,0.81,0.83,reference: any warning for everything the label mentions,rules AVOID
+shellfish,13,10,3,0,0.769,1.0,0.869,reference: any warning for everything the label mentions,rules AVOID
+sesame,28,16,12,0,0.571,1.0,0.727,reference: any warning for everything the label mentions,rules AVOID
+ALL (micro),411,318,93,12,0.774,0.964,0.859,reference: any warning for everything the label mentions,rules AVOID
+milk,82,82,0,6,1.0,0.932,0.965,reference: any warning for everything the label mentions,rules any warning
+egg,38,38,0,0,1.0,1.0,1.0,reference: any warning for everything the label mentions,rules any warning
+peanut,29,29,0,0,1.0,1.0,1.0,reference: any warning for everything the label mentions,rules any warning
+tree_nuts,43,41,2,1,0.953,0.976,0.964,reference: any warning for everything the label mentions,rules any warning
+soy,78,78,0,0,1.0,1.0,1.0,reference: any warning for everything the label mentions,rules any warning
+wheat_gluten,80,79,1,1,0.988,0.988,0.988,reference: any warning for everything the label mentions,rules any warning
+fish,20,19,1,4,0.95,0.826,0.884,reference: any warning for everything the label mentions,rules any warning
+shellfish,13,13,0,0,1.0,1.0,1.0,reference: any warning for everything the label mentions,rules any warning
+sesame,28,27,1,0,0.964,1.0,0.982,reference: any warning for everything the label mentions,rules any warning
+ALL (micro),411,406,5,12,0.988,0.971,0.979,reference: any warning for everything the label mentions,rules any warning
+milk,82,76,6,4,0.927,0.95,0.938,reference: any warning for everything the label mentions,ML
+egg,38,35,3,0,0.921,1.0,0.959,reference: any warning for everything the label mentions,ML
+peanut,29,23,6,0,0.793,1.0,0.885,reference: any warning for everything the label mentions,ML
+tree_nuts,43,32,11,1,0.744,0.97,0.842,reference: any warning for everything the label mentions,ML
+soy,78,64,14,0,0.821,1.0,0.902,reference: any warning for everything the label mentions,ML
+wheat_gluten,80,72,8,3,0.9,0.96,0.929,reference: any warning for everything the label mentions,ML
+fish,20,17,3,4,0.85,0.81,0.83,reference: any warning for everything the label mentions,ML
+shellfish,13,11,2,1,0.846,0.917,0.88,reference: any warning for everything the label mentions,ML
+sesame,28,25,3,0,0.893,1.0,0.943,reference: any warning for everything the label mentions,ML
+ALL (micro),411,355,56,13,0.864,0.965,0.912,reference: any warning for everything the label mentions,ML
+milk,82,82,0,7,1.0,0.921,0.959,reference: any warning for everything the label mentions,rules + ML
+egg,38,38,0,0,1.0,1.0,1.0,reference: any warning for everything the label mentions,rules + ML
+peanut,29,29,0,0,1.0,1.0,1.0,reference: any warning for everything the label mentions,rules + ML
+tree_nuts,43,41,2,1,0.953,0.976,0.964,reference: any warning for everything the label mentions,rules + ML
+soy,78,78,0,0,1.0,1.0,1.0,reference: any warning for everything the label mentions,rules + ML
+wheat_gluten,80,79,1,3,0.988,0.963,0.975,reference: any warning for everything the label mentions,rules + ML
+fish,20,19,1,7,0.95,0.731,0.826,reference: any warning for everything the label mentions,rules + ML
+shellfish,13,13,0,1,1.0,0.929,0.963,reference: any warning for everything the label mentions,rules + ML
+sesame,28,27,1,0,0.964,1.0,0.982,reference: any warning for everything the label mentions,rules + ML
+ALL (micro),411,406,5,19,0.988,0.955,0.971,reference: any warning for everything the label mentions,rules + ML
+milk,82,75,7,7,0.915,0.915,0.915,reference: any warning for everything the label mentions,Open Food Facts tags
+egg,38,33,5,3,0.868,0.917,0.892,reference: any warning for everything the label mentions,Open Food Facts tags
+peanut,29,24,5,6,0.828,0.8,0.814,reference: any warning for everything the label mentions,Open Food Facts tags
+tree_nuts,43,40,3,8,0.93,0.833,0.879,reference: any warning for everything the label mentions,Open Food Facts tags
+soy,78,66,12,5,0.846,0.93,0.886,reference: any warning for everything the label mentions,Open Food Facts tags
+wheat_gluten,80,74,6,3,0.925,0.961,0.943,reference: any warning for everything the label mentions,Open Food Facts tags
+fish,20,18,2,0,0.9,1.0,0.947,reference: any warning for everything the label mentions,Open Food Facts tags
+shellfish,13,13,0,0,1.0,1.0,1.0,reference: any warning for everything the label mentions,Open Food Facts tags
+sesame,28,25,3,4,0.893,0.862,0.877,reference: any warning for everything the label mentions,Open Food Facts tags
+ALL (micro),411,368,43,36,0.895,0.911,0.903,reference: any warning for everything the label mentions,Open Food Facts tags

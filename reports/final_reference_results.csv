@@ -1,0 +1,11 @@
+data,system,n_true,recall,precision,f1,missed,false alarms
+reference: contains,rules AVOID,311,0.997,0.939,0.967,1,20
+reference: contains,rules any warning,311,1.0,0.744,0.853,0,107
+reference: contains,ML,311,0.955,0.807,0.875,14,71
+reference: contains,rules + ML,311,1.0,0.732,0.845,0,114
+reference: contains,Open Food Facts tags,311,0.907,0.913,0.91,29,27
+reference: any warning for everything the label mentions,rules AVOID,411,0.774,0.964,0.859,93,12
+reference: any warning for everything the label mentions,rules any warning,411,0.988,0.971,0.979,5,12
+reference: any warning for everything the label mentions,ML,411,0.864,0.965,0.912,56,13
+reference: any warning for everything the label mentions,rules + ML,411,0.988,0.955,0.971,5,19
+reference: any warning for everything the label mentions,Open Food Facts tags,411,0.895,0.911,0.903,43,36
