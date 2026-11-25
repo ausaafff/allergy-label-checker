@@ -302,6 +302,8 @@ listed again as limitations below.
 
 ## 8. Future work
 
+### 8.1 Improving the checker
+
 Ordered by how much each would help:
 
 1. **Better phone OCR.**
@@ -318,6 +320,62 @@ Ordered by how much each would help:
 6. **Barcode scan:** look up the product in Open Food Facts and compare with the photo. Two sources are safer than one.
 7. **Learn from mistakes:** an opt-in "this was wrong" button (text only, never photos) to grow the test set.
 8. **A stronger model** (a small transformer) for damaged text. It must still run free and fast.
+
+### 8.2 Skincare and chemical allergens
+
+Many people react to chemicals in skincare, soap, shampoo, hair dye and other daily products. The same app idea
+works for them, and it fits our design well:
+
+- **Labels are more standard than food labels.** Cosmetics list ingredients with fixed **INCI names** (the official
+  international ingredient names, e.g. *Methylisothiazolinone*, *Parfum*, *Linalool*). A fixed vocabulary is easier
+  to match than free-text food labels.
+- **Free data exists.** **Open Beauty Facts** is the sister database of Open Food Facts for cosmetics, with the same
+  kind of export and licence. Our download, cleaning and split pipeline can be reused.
+- **We already detect cosmetics.** During data cleaning we recognised cosmetic products by their INCI words in order
+  to *remove* them. The same idea can be used to *recognise* them.
+
+**Common skin allergens to cover first:**
+
+| Group | Examples of label names |
+|---|---|
+| Preservatives (isothiazolinones) | methylisothiazolinone (MI), methylchloroisothiazolinone (MCI) |
+| Formaldehyde releasers | DMDM hydantoin, quaternium-15, imidazolidinyl urea |
+| Fragrance allergens | linalool, limonene, geraniol, citral, eugenol, "parfum / fragrance" |
+| Parabens | methylparaben, propylparaben |
+| Hair dye | p-phenylenediamine (PPD), toluene-2,5-diamine |
+| Others | lanolin, cocamidopropyl betaine, propylene glycol |
+
+**What is different from food:**
+
+- **"Fragrance / parfum" hides many chemicals**, like a "may contain" line on food. It should give **Be careful**.
+- **Reactions are usually slower and milder** (contact dermatitis rather than anaphylaxis). The wording can be
+  calmer, but the rule "when unsure, warn" stays.
+- **Many users have a patch-test result list from a dermatologist.** Letting them type or photograph that list
+  would set up their profile in one step.
+- **Some allergens are never listed** (e.g. nickel in metal parts), so the app must say what it cannot check.
+- **Photos are harder:** tiny text on curved bottles, and the list is often only on the outer box.
+- **It must be measured before it is trusted:** a new AI- or human-checked reference set from Open Beauty Facts,
+  test data used once, exactly as for food. Until then it is a "basic check".
+
+### 8.3 Growing beyond a niche app
+
+The app currently helps a small group (people with food allergies who photograph labels). Ranked by impact for the
+effort, these additions would make it useful to many more people:
+
+| # | Idea | Why it matters |
+|---|---|---|
+| 1 | **Barcode scan** (look up Open Food Facts / Open Beauty Facts; photo only as a fallback) | Instant and needs no OCR, our weakest link. Most packs have a barcode. **Biggest win.** |
+| 2 | **Diets, not just allergies**: vegan, vegetarian, Jain (no onion/garlic), halal, lactose-free, gluten-free | Turns "people with allergies" into "anyone who reads labels"; very relevant in India |
+| 3 | **Family profiles** (me, my child, my parent) | Parents are the biggest group checking labels for someone else |
+| 4 | **Hindi and regional-language interface** | The matcher already knows Indian ingredient names; the interface should speak the user's language too |
+| 5 | **History and a "safe for me" list** (stored only on the phone) | No need to rescan products bought every week |
+| 6 | **Native phone OCR** (iOS Live Text / Android ML Kit) | The biggest photo-accuracy jump (Apple Vision: 85% vs 65% for the current phone reader) |
+| 7 | **Accessibility**: read the result aloud, large text | Elderly users and people with poor eyesight |
+| 8 | **Medicines** (lactose, gluten or peanut oil in tablets) | Was in the original brief as "later" |
+| 9 | **Give back**: send label corrections to Open Food Facts | Improves the free data everyone, including this app, relies on |
+
+Each new feature should follow the same rules as the rest of the project: free tools and data, nothing stored off
+the phone, and every claim measured on data that was not used to build it.
 
 ## 9. How to reproduce
 
