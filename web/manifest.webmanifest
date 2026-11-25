@@ -1,0 +1,13 @@
+{
+  "name": "Allergy Label Checker",
+  "short_name": "Label Check",
+  "description": "Take a photo of a food label and check it against your allergies. Not medical advice.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f6f7f5",
+  "theme_color": "#1f6f5c",
+  "icons": [
+    {"src": "/static/icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "/static/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+  ]
+}

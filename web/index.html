@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Allergy Label Checker</title>
+  <meta name="description" content="Take a photo of a food label and check it against your allergies.">
+  <meta name="theme-color" content="#1f6f5c">
+  <link rel="manifest" href="/static/manifest.webmanifest">
+  <link rel="icon" href="/static/icon-192.png">
+  <link rel="apple-touch-icon" href="/static/icon-180.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Label Check">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <header class="top">
+    <h1>Allergy Label Checker</h1>
+    <p class="disclaimer" role="note">⚠️ Not medical advice. Always check the real label.</p>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab" role="tab" data-tab="profile" aria-selected="false">My allergies <span id="allergy-count" class="count">0</span></button>
+    <button class="tab" role="tab" data-tab="scan" aria-selected="true">Check a label</button>
+  </nav>
+
+  <main>
+    <!-- ============ MY ALLERGIES ============ -->
+    <section id="tab-profile" class="panel" hidden>
+      <h2>Your allergies</h2>
+      <p class="hint">Saved only on this phone.</p>
+
+      <h3>Fully checked <span class="badge ok">tested</span></h3>
+      <div id="core-list" class="chips"></div>
+
+      <h3>Other allergies <span class="badge warn">not fully checked</span></h3>
+      <p class="hint">For these, the app can only search for the names listed. If none is found it shows
+        <b>CAUTION</b>, never SAFE.</p>
+      <div id="preset-list" class="chips"></div>
+
+      <form id="add-form" class="add-row" autocomplete="off">
+        <input id="add-input" type="text" placeholder="Add any allergy, e.g. kiwi" maxlength="60" aria-label="Add an allergy">
+        <button type="submit" class="btn small">Add</button>
+      </form>
+
+      <div id="my-other"></div>
+    </section>
+
+    <!-- ============ CHECK A LABEL ============ -->
+    <section id="tab-scan" class="panel">
+      <div id="no-allergies" class="callout warn" hidden>
+        First choose your allergies in <a href="#" data-goto="profile">My allergies</a>.
+      </div>
+
+      <div id="scan-start">
+        <label class="btn big primary" for="cam-input">📷 Take photo of the ingredients</label>
+        <input id="cam-input" type="file" accept="image/*" capture="environment" hidden>
+        <div class="row2">
+          <label class="btn" for="gallery-input">🖼️ Choose photo</label>
+          <input id="gallery-input" type="file" accept="image/*" hidden>
+          <button id="type-btn" class="btn" type="button">⌨️ Type ingredients</button>
+        </div>
+
+        <details class="tips">
+          <summary>Tips for a good photo</summary>
+          <ul>
+            <li>Get close: the ingredient list should fill most of the photo.</li>
+            <li>Hold the phone straight and keep the text the right way up.</li>
+            <li>Avoid glare: tilt shiny packs a little away from the light.</li>
+            <li>On curved bottles, photograph the flattest part (or take two photos).</li>
+            <li>Include the "May contain" / allergy advice lines.</li>
+          </ul>
+        </details>
+      </div>
+
+      <div id="busy" class="busy" hidden>
+        <img id="preview" alt="Your photo" class="preview">
+        <div class="spinner" aria-hidden="true"></div>
+        <p id="busy-msg">Reading the label…</p>
+        <p class="hint" id="busy-slow" hidden>The free server may be waking up. The first check can take up to a minute.</p>
+      </div>
+
+      <div id="review" hidden>
+        <div id="result-card" class="result" role="status" aria-live="polite"></div>
+        <div id="confirm-box" class="callout info" hidden>
+          <p><b>Photo results must be confirmed.</b> Compare the text below with the label. Fix any mistakes, then press
+            <b>Check this text</b>.</p>
+          <button id="confirm-btn" class="btn small" type="button">✔ The text matches the label</button>
+        </div>
+        <ul id="notes" class="notes"></ul>
+        <ul id="verdicts" class="verdicts"></ul>
+
+        <label for="ing-text" class="label">Ingredient text <span class="hint">(edit it if the camera misread anything)</span></label>
+        <textarea id="ing-text" rows="7" spellcheck="false"></textarea>
+        <details id="all-text-box">
+          <summary>Show all text the camera read</summary>
+          <pre id="all-text"></pre>
+        </details>
+        <div class="row2">
+          <button id="recheck-btn" class="btn primary" type="button">Check this text</button>
+          <button id="again-btn" class="btn" type="button">New label</button>
+        </div>
+        <p class="hint" id="checked-list"></p>
+      </div>
+
+      <div id="error" class="callout bad" hidden></div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p><b>Not medical advice. Always check the real label.</b></p>
+    <p>Data: <a href="https://world.openfoodfacts.org" target="_blank" rel="noopener">Open Food Facts</a> (ODbL / CC BY-SA),
+      including the ingredient-detection dataset (CC BY-SA 4.0). Photos are processed in memory and never saved.</p>
+  </footer>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
