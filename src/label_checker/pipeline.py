@@ -1,0 +1,107 @@
+"""The full checker: photo (or text) -> SAFE / CAUTION / AVOID per allergy, with reasons.
+
+  photo --(ocr.py)--> OCR text --(extract.py)--> ingredient list (+ allergy statements)
+        --(matcher.py rules)--> AVOID / CAUTION / SAFE
+        + ML model (core 9 only): model positive but rules found nothing  -> CAUTION ("possible ...")
+        + whole-text scan: allergen found only OUTSIDE the list            -> CAUTION ("elsewhere on the pack")
+        + almost nothing readable                                          -> CAUTION ("could not read")
+Nothing is saved: photos are processed in memory.
+"""
+from __future__ import annotations
+
+import json
+import re
+from dataclasses import dataclass, field
+from functools import lru_cache
+from pathlib import Path
+
+import joblib
+
+from .allergens import Allergen
+from .extract import Extraction, LineModel, extract
+from .matcher import AVOID, CAUTION, SAFE, CheckResult, check
+from .parser import normalise
+
+ROOT = Path(__file__).resolve().parents[2]
+MIN_LETTERS = 15     # fewer letters than this = we could not read the label
+
+
+@dataclass
+class AllergyVerdict:
+    allergen: Allergen
+    status: str
+    reasons: list[str] = field(default_factory=list)
+
+
+@dataclass
+class Analysis:
+    overall: str
+    verdicts: dict[str, AllergyVerdict]
+    ocr_text: str
+    extraction: Extraction
+    notes: list[str] = field(default_factory=list)
+
+
+@lru_cache(maxsize=1)
+def load_models():
+    """(ML bundle, thresholds, line extractor) or Nones if not trained yet."""
+    m = ROOT / "models"
+    ml = joblib.load(m / "ml_model.joblib") if (m / "ml_model.joblib").exists() else None
+    th = json.loads((m / "thresholds.json").read_text()) if (m / "thresholds.json").exists() else None
+    ext = joblib.load(m / "extractor.joblib") if (m / "extractor.joblib").exists() else None
+    return ml, th, ext
+
+
+def _ml_positive(text: str, keys: list[str]) -> dict[str, float]:
+    ml, th, _ = load_models()
+    if ml is None or th is None:
+        return {}
+    X = ml["vectorizer"].transform([normalise(text)[:ml["max_chars"]]])
+    out = {}
+    for k in keys:
+        if k in ml["models"]:
+            p = float(ml["models"][k].predict_proba(X)[0, 1])
+            if p >= th[k]:
+                out[k] = p
+    return out
+
+
+def analyse_text(text: str, profile: list[Allergen], use_extraction: bool = True, use_ml: bool = True,
+                 use_whole_text: bool = True) -> Analysis:
+    text = text or ""
+    _, _, line_model = load_models()
+    ex = extract(text, line_model) if use_extraction else Extraction(text, "whole text", (0, len(text)))
+    notes = []
+    if len(re.findall(r"[A-Za-z]", text)) < MIN_LETTERS:
+        notes.append("Almost no text could be read. Take a sharper, closer photo, or type the ingredients.")
+
+    main: CheckResult = check(ex.text, profile)
+    whole: CheckResult | None = check(text, profile) if (use_whole_text and ex.method != "whole text") else None
+    ml_hits = _ml_positive(ex.text, [a.key for a in profile if a.level == "core"]) if use_ml else {}
+
+    verdicts = {}
+    for a in profile:
+        r = main.per_allergen[a.key]
+        status, reasons = r.status, [r.reason]
+        if status == SAFE and a.key in ml_hits:
+            status = CAUTION
+            reasons = [f"Possible {a.display_name.lower()}: our model thinks the text may contain it "
+                       f"({ml_hits[a.key]:.0%} sure), maybe hidden by damaged text. Check the label."]
+        if status == SAFE and whole is not None and whole.per_allergen[a.key].status != SAFE:
+            status = CAUTION
+            f = whole.per_allergen[a.key].findings
+            word = f[0].word if f else a.display_name.lower()
+            reasons = [f"'{word}' is mentioned elsewhere on the pack (outside the ingredient list). Check the label."]
+        if notes and status == SAFE:
+            status = CAUTION
+            reasons = ["Could not read the label well enough to be sure."]
+        verdicts[a.key] = AllergyVerdict(a, status, reasons)
+
+    order = {SAFE: 0, CAUTION: 1, AVOID: 2}
+    overall = max((v.status for v in verdicts.values()), key=order.get, default=CAUTION)
+    return Analysis(overall, verdicts, text, ex, notes)
+
+
+def analyse_photo(data: bytes, profile: list[Allergen], **kw) -> Analysis:
+    from .ocr import read_photo
+    return analyse_text(read_photo(data), profile, **kw)
