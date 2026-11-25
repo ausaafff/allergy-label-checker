@@ -107,4 +107,5 @@ for i in man.index:
         lines.append(f"- typed: {' '.join(str(man.ingredients_text[i]).split())[:250]}")
         lines.append(f"- OCR:   {' '.join(man.ocr_text[i].split())[:250]}\n")
 (ROOT / "reports" / "phase4_photo_failures.md").write_text("\n".join(lines) + "\n")
-print(f"\nPhotos with at least one miss: {sum(1 for l in lines if l.startswith(\"## \"))}  -> reports/phase4_photo_failures.md")
+n_missed_photos = sum(1 for line in lines if line.startswith("## "))
+print(f"\nPhotos with at least one miss: {n_missed_photos}  -> reports/phase4_photo_failures.md")
