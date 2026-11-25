@@ -31,3 +31,14 @@ def test_no_marker_falls_back_to_whole_text():
 def test_serving_suggestion_is_not_part_of_the_list():
     e = extract_rules("INGREDIENTS: sugar, wheat flour. Serving idea: top with sesame seeds.")
     assert "sesame" not in e.text.lower()
+
+
+def test_ocr_damaged_heading_is_found():
+    # Student's peanut-butter photo: OCR read "INGREDIENTS" as "INEREDIENTS".
+    e = extract_rules("Nutrition 190 kcal\nINEREDIENTS: ROASTED PEANUTS, SUGAR, SALT.\nVisit us at jif.com")
+    assert e.text.upper().startswith("ROASTED PEANUTS")
+
+
+def test_blank_line_ends_the_list():
+    e = extract_rules("Ingredients: almonds, cashews, peanuts\n\nA great addition to your cheese board.")
+    assert "cheese" not in e.text.lower()

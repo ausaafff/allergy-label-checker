@@ -31,6 +31,22 @@ STOP_RE = re.compile(
 MAX_LIST_CHARS = 2500
 
 
+def find_marker(text: str, start: int = 0, end: int | None = None):
+    """Find an "Ingredients" heading, also when OCR damaged it ("INEREDIENTS", "lngredents", "Ingred1ents"):
+    any word within 2 letter-edits of "ingredients"/"ingredient". Returns (start, end_after_colon) or None."""
+    from .matcher import _edit_distance
+    end = len(text) if end is None else end
+    m = START_RE.search(text, start, end)
+    if m:
+        return m.start(), m.end()
+    for w in re.finditer(r"[A-Za-z0-9|]{8,14}", text[start:end]):
+        word = w.group().lower().translate(str.maketrans("01|5", "olls"))
+        if min(_edit_distance(word, "ingredients", 2), _edit_distance(word, "ingredient", 2)) <= 2:
+            after = re.match(r"\s*[:;.\-]?\s*", text[start + w.end():])
+            return start + w.start(), start + w.end() + (after.end() if after else 0)
+    return None
+
+
 @dataclass
 class Extraction:
     text: str               # the ingredient list (+ following allergy statements)
@@ -53,12 +69,15 @@ def _add_allergy_statements(text: str, end: int) -> int:
 
 # ------------------------------------------------------------------ A. rules
 def extract_rules(text: str) -> Extraction | None:
-    m = START_RE.search(text)
+    m = find_marker(text)
     if not m:
         return None
-    start = m.end()
+    start = m[1]
     stop = STOP_RE.search(text, start + 3)
     end = stop.start() if stop else len(text)
+    blank = re.search(r"\n\s*\n", text[start + 3:])      # a blank line = end of this text block / column
+    if blank:
+        end = min(end, start + 3 + blank.start())
     end = min(end, start + MAX_LIST_CHARS)
     full_end = _add_allergy_statements(text, end)
     body = text[start:full_end].strip()
@@ -124,10 +143,20 @@ def extract_model(text: str, model: LineModel) -> Extraction | None:
     if not blocks:
         return None
     i, j, _ = max(blocks, key=lambda b: b[2])          # the block the model is most confident about
+    # The model is sometimes unsure about the heading line itself ("INEREDIENTS: ROASTED PEANUTS, ..."):
+    # if the line just above the block has an (OCR-damaged) "Ingredients" heading, start from that heading.
+    # (look up to 3 lines up, skipping blank lines between OCR columns)
+    for back in range(1, 4):
+        k = i - back
+        if k < 0:
+            break
+        if find_marker(text, spans[k][0], spans[k][1]):
+            i = k
+            break
     start, end = spans[i][0], spans[j][1]
-    m = START_RE.match(text, start) or START_RE.search(text[start:min(end, start + 40)])
+    m = find_marker(text, start, min(end, start + 60))
     if m:                                              # drop an "Ingredients:" prefix inside the block
-        start = start + m.end() if not START_RE.match(text, start) else m.end()
+        start = m[1]
     full_end = _add_allergy_statements(text, end)
     return Extraction(text[start:full_end].strip(), "model", (start, end))
 
