@@ -166,6 +166,11 @@ def check(text_or_parsed, profile: list[Allergen]) -> CheckResult:
                         findings.append(Finding(a.key, "unsure", w, item))
                 for name, raw in _fuzzy_matches(item, a, counts):
                     findings.append(Finding(a.key, "fuzzy", f"{raw} (looks like '{name}')", item))
+                if a.group_names:
+                    group_words = Allergen(a.key, a.display_name, a.level, a.group_names, a.not_names)
+                    for w in _exact_matches(item, group_words):
+                        if not _exact_matches(item, a):
+                            findings.append(Finding(a.key, "group", w, item))
 
         kinds = {f.kind for f in findings}
         if "contains" in kinds:
@@ -177,9 +182,10 @@ def check(text_or_parsed, profile: list[Allergen]) -> CheckResult:
             f = findings[0]
             reason = {"may_contain": f"May contain {a.display_name.lower()}: warning mentions '{f.word}'.",
                       "unsure": f"Possible {a.display_name.lower()}: '{f.text}' does not say its source.",
-                      "fuzzy": f"Possible {a.display_name.lower()}: '{f.word}' in '{f.text}' (text may be damaged)."
+                      "fuzzy": f"Possible {a.display_name.lower()}: '{f.word}' in '{f.text}' (text may be damaged).",
+                      "group": f"The label mentions '{f.text}', which may include {a.display_name.lower()}."
                       }[f.kind]
-        elif a.level != "core":
+        elif a.level not in ("core", "member"):
             status = CAUTION
             reason = (f"{a.display_name} not found in: {', '.join(a.names[:8])}"
                       f"{'...' if len(a.names) > 8 else ''}. We cannot fully check {a.display_name.lower()}, "

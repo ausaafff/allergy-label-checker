@@ -128,3 +128,31 @@ def test_treenuts_written_as_one_word():
 
 def test_eu_gluten_wording():
     assert status("Rice. May contain cereals containing gluten.", "wheat_gluten") == CAUTION
+
+
+# --- single foods inside a tested group (student's phone test: "cashew" gave CAUTION) ---
+
+def test_cashew_member_found_is_avoid():
+    cashew = build_allergen("cashew")
+    assert cashew.level == "member" and cashew.group == "tree_nuts"
+    assert check("Roasted Cashews (85%), salt", [cashew]).overall == AVOID
+    assert check("Kaju katli: kaju, sugar, ghee", [build_allergen("kaju")]).overall == AVOID
+
+
+def test_cashew_general_nut_words_are_caution():
+    cashew = build_allergen("cashew")
+    r = check("Oats, sugar. May contain nuts.", [cashew]).per_allergen["cashew"]
+    assert r.status == CAUTION and "may include cashew" in r.reason
+
+
+def test_cashew_other_nut_is_not_a_cashew_warning():
+    assert check("Almonds, salt", [build_allergen("cashew")]).overall == SAFE
+
+
+def test_cashew_no_nuts_at_all_is_safe():
+    assert check("Rice, water, salt", [build_allergen("cashew")]).overall == SAFE
+
+
+def test_prawn_member_and_coconut_not_a_nut():
+    assert check("Jhinga masala: prawns, onion", [build_allergen("prawn")]).overall == AVOID
+    assert check("Coconut, sugar", [build_allergen("cashew")]).overall == SAFE

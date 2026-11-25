@@ -6,7 +6,8 @@ Design (see CLAUDE.md, "user profile with ANY allergy"):
   * Our 9 CORE allergens come from reference/RULEBOOK.md (written before any checking) plus common
     Indian label names (added afterwards from general knowledge; listed separately below so this is visible).
   * Any OTHER allergy can be built from the Open Food Facts ingredient family tree, or from names the user types.
-  * level = "core" (fully tested), "taxonomy" or "user" (not tested by us -> never shown as green SAFE).
+  * level = "core" (fully tested), "member" (one food inside a core group, e.g. cashew in tree nuts: uses the
+    tested group knowledge, so it can be SAFE), "taxonomy" or "user" (not tested -> never shown as green SAFE).
 """
 from __future__ import annotations
 
@@ -27,6 +28,8 @@ class Allergen:
     names: tuple[str, ...]        # words/phrases that mean this allergen
     not_names: tuple[str, ...] = field(default_factory=tuple)     # look-alikes that are NOT it
     unsure_names: tuple[str, ...] = field(default_factory=tuple)  # might be it -> CAUTION
+    group: str | None = None                                       # "member" allergies: the core group (e.g. tree_nuts)
+    group_names: tuple[str, ...] = field(default_factory=tuple)   # general group words ("nuts") -> CAUTION
 
 
 def _clean(words) -> tuple[str, ...]:
@@ -207,6 +210,64 @@ def taxonomy_names(term: str) -> list[str]:
     return names
 
 
+# ---------------------------------------------------------------------------------------------
+# Single foods INSIDE one of our 9 tested groups (found on the student's phone: "cashew" was treated as an
+# unknown allergy with one name). Each gets its own names (incl. Indian names) and is linked to its group:
+#   its own names            -> AVOID ("roasted cashews")
+#   general group words      -> CAUTION ("may contain nuts" may include cashew)
+#   nothing from the group   -> SAFE is allowed (the tested group check found nothing)
+# ---------------------------------------------------------------------------------------------
+MEMBERS = {
+    # tree nuts
+    "cashew": ("tree_nuts", ["cashew", "cashew nut", "cashew paste", "cashew butter", "cashew milk", "kaju"]),
+    "almond": ("tree_nuts", ["almond", "almond flour", "almond oil", "almond butter", "almond milk", "almond paste",
+                             "marzipan", "frangipane", "amaretto", "badam"]),
+    "walnut": ("tree_nuts", ["walnut", "walnut oil", "akhrot"]),
+    "pistachio": ("tree_nuts", ["pistachio", "pista"]),
+    "hazelnut": ("tree_nuts", ["hazelnut", "filbert", "gianduja", "hazelnut paste"]),
+    "pecan": ("tree_nuts", ["pecan"]),
+    "macadamia": ("tree_nuts", ["macadamia"]),
+    "brazil nut": ("tree_nuts", ["brazil nut"]),
+    "pine nut": ("tree_nuts", ["pine nut", "pignoli", "pinoli", "chilgoza"]),
+    # shellfish
+    "shrimp": ("shellfish", ["shrimp", "prawn", "jhinga", "shrimp paste", "shrimp powder"]),
+    "crab": ("shellfish", ["crab", "crab meat", "crab extract"]),
+    "lobster": ("shellfish", ["lobster", "langoustine"]),
+    "oyster": ("shellfish", ["oyster", "oyster sauce", "oyster extract"]),
+    "mussel": ("shellfish", ["mussel"]),
+    "clam": ("shellfish", ["clam", "clam juice"]),
+    "squid": ("shellfish", ["squid", "calamari", "cuttlefish"]),
+    # fish
+    "salmon": ("fish", ["salmon"]),
+    "tuna": ("fish", ["tuna", "bonito"]),
+    "cod": ("fish", ["cod", "codfish", "bacalao"]),
+    "anchovy": ("fish", ["anchovy", "anchovies", "worcestershire", "worcester sauce", "fish sauce"]),
+}
+MEMBER_ALIASES = {"cashews": "cashew", "cashew nut": "cashew", "cashew nuts": "cashew", "kaju": "cashew",
+                  "almonds": "almond", "badam": "almond", "walnuts": "walnut", "akhrot": "walnut",
+                  "pistachios": "pistachio", "pista": "pistachio", "hazelnuts": "hazelnut", "pecans": "pecan",
+                  "brazil nuts": "brazil nut", "pine nuts": "pine nut", "prawn": "shrimp", "prawns": "shrimp",
+                  "shrimps": "shrimp", "jhinga": "shrimp", "crabs": "crab", "lobsters": "lobster",
+                  "oysters": "oyster", "mussels": "mussel", "clams": "clam", "calamari": "squid"}
+GROUP_WORDS = {
+    "tree_nuts": ["nut", "tree nut", "nut oil", "nut paste", "mixed nuts", "praline"],
+    "shellfish": ["shellfish", "crustacean", "crustacea", "mollusc", "mollusk", "seafood"],
+    "fish": ["fish", "fish oil", "fish gelatin", "fish gelatine", "fish extract", "fish stock", "fish protein",
+             "surimi", "seafood"],
+}
+
+
+def _member_allergen(member: str, extra_names: list[str] | None) -> Allergen:
+    group, names = MEMBERS[member]
+    core = core_allergens()[group]
+    others = [n for m, (g, ns) in MEMBERS.items() if g == group and m != member for n in ns]
+    # look-alikes: the group's look-alikes + the OTHER members' names (so "nut" inside "brazil nut" is not
+    # read as a general nut word when the allergy is cashew)
+    return Allergen(key=member.replace(" ", "_"), display_name=member.capitalize(), level="member",
+                    names=_clean(names + list(extra_names or [])), not_names=_clean(list(core.not_names) + others),
+                    group=group, group_names=_clean(GROUP_WORDS[group]))
+
+
 def build_allergen(name: str, extra_names: list[str] | None = None) -> Allergen:
     """Turn whatever the user typed into an Allergen.
 
@@ -219,6 +280,9 @@ def build_allergen(name: str, extra_names: list[str] | None = None) -> Allergen:
                "soya": "soy", "soybean": "soy", "soybeans": "soy", "shellfish": "shellfish",
                "crustaceans": "shellfish", "molluscs": "shellfish", "dairy": "milk"}
     key = aliases.get(key, key)
+    member = MEMBER_ALIASES.get(name.strip().lower(), name.strip().lower())
+    if member in MEMBERS:
+        return _member_allergen(member, extra_names)
     core = core_allergens()
     if key in core:
         a = core[key]

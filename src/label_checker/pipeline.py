@@ -88,7 +88,9 @@ def analyse_text(text: str, profile: list[Allergen], use_extraction: bool = True
 
     main: CheckResult = check(ex.text, profile)
     whole: CheckResult | None = check(text, profile) if (use_whole_text and ex.method != "whole text") else None
-    ml_hits = _ml_positive(ex.text, [a.key for a in profile if a.level == "core"]) if use_ml else {}
+    ml_keys = {a.key: (a.key if a.level == "core" else a.group) for a in profile if a.level in ("core", "member")}
+    group_hits = _ml_positive(ex.text, sorted(set(ml_keys.values()))) if use_ml else {}
+    ml_hits = {k: group_hits[g] for k, g in ml_keys.items() if g in group_hits}
 
     verdicts = {}
     for a in profile:

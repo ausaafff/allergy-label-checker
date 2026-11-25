@@ -49,7 +49,7 @@ def _profile(allergies: list[AllergyIn]):
 
 
 def _result(a: Analysis, engine: str | None = None) -> dict:
-    core = [v.allergen.display_name for v in a.verdicts.values() if v.allergen.level == "core"]
+    core = [v.allergen.display_name for v in a.verdicts.values() if v.allergen.level in ("core", "member")]
     return {
         "overall": a.overall,
         "verdicts": [{"key": k, "name": v.allergen.display_name, "level": v.allergen.level, "status": v.status,
@@ -86,6 +86,8 @@ def allergens():
 def allergy_names(a: AllergyIn):
     al = build_profile_allergen(a.name, a.extra_names)
     note = ("Fully checked (tested on real data)." if al.level == "core" else
+            f"Checked with our tested {al.group.replace('_', ' ')} knowledge: its own names give AVOID, general words "
+            f"like '{al.group_names[0]}' give CAUTION." if al.level == "member" else
             "Not fully checked: if it is not found, the app shows CAUTION, never SAFE. "
             "Add other names you know (ask your doctor).")
     return {"key": al.key, "name": al.display_name, "level": al.level, "names": list(al.names), "note": note}
