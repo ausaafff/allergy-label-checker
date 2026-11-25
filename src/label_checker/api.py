@@ -6,6 +6,7 @@ Endpoints (each is one address the phone page can call):
   POST /api/allergy-names   -> the list of names we will search for, for ANY allergy the user types
   POST /api/check-text      -> check an ingredient text (e.g. after the user corrected the OCR text)
   POST /api/check-photo     -> photo -> OCR -> ingredient list -> check
+  POST /api/check-barcode   -> barcode -> Open Food Facts database -> check (only the barcode is sent to OFF)
 
 Privacy (rule 2): photos are read into memory, processed, and dropped. Nothing is written to disk, and request
 bodies are never logged. Profiles live on the phone; the server receives only the allergy names per request.
@@ -20,6 +21,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
+from . import barcode as bc
 from .allergens import CORE_KEYS, MEMBERS, PRESET_NAMES, build_profile_allergen, core_allergens
 from .ocr import default_engine
 from .pipeline import Analysis, analyse_photo, analyse_text, load_models
@@ -121,6 +123,32 @@ async def check_photo(photo: UploadFile = File(...), allergies: str = Form(...))
     finally:
         del data                                          # drop the photo
     return result
+
+
+class CheckBarcodeIn(BaseModel):
+    barcode: str = Field(min_length=1, max_length=20)
+    allergies: list[AllergyIn] = Field(min_length=1, max_length=40)
+
+
+@app.post("/api/check-barcode")
+def check_barcode(body: CheckBarcodeIn):
+    code = body.barcode.strip()
+    if not bc.valid_barcode(code):
+        raise HTTPException(422, "That barcode was not read correctly. Try again, or scan the label.")
+    try:
+        p = bc.fetch_product(code)
+    except ConnectionError:
+        raise HTTPException(503, "The product database could not be reached. Try again, or scan the label.")
+    if p is None:
+        return {"found": False, "checkable": False, "barcode": code,
+                "message": "This product is not in the Open Food Facts database yet. Scan the label instead."}
+    if not bc.english_ingredients(p):
+        info = bc.product_info(code, p, "")
+        return {"found": True, "checkable": False, "barcode": code, "product": info.__dict__,
+                "message": "This product has no English ingredient list in the database. Scan the label instead."}
+    a, info = bc.analyse_product(code, p, _profile(body.allergies))
+    return {"found": True, "checkable": True, "barcode": code, "product": info.__dict__,
+            "source": "Open Food Facts database (typed by volunteers; may be out of date)", **_result(a)}
 
 
 # The phone web page (front end) is served from /web if it exists.
