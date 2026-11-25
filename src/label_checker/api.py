@@ -58,6 +58,7 @@ def _result(a: Analysis, engine: str | None = None) -> dict:
         "ingredient_text": a.extraction.text,
         "list_found_by": a.extraction.method,
         "notes": a.notes,
+        "photo_warnings": a.photo_warnings,
         "fully_checked": core,
         "ocr_engine": engine,
         "disclaimer": DISCLAIMER,

@@ -40,6 +40,7 @@ class Analysis:
     ocr_text: str
     extraction: Extraction
     notes: list[str] = field(default_factory=list)
+    photo_warnings: list[str] = field(default_factory=list)    # photo-quality tips (blur, dark, glare, small)
 
 
 @lru_cache(maxsize=1)
@@ -104,7 +105,7 @@ def analyse_text(text: str, profile: list[Allergen], use_extraction: bool = True
             reasons = [f"'{word}' is mentioned elsewhere on the pack (outside the ingredient list). Check the label."]
         if notes and status == SAFE:
             status = CAUTION
-            reasons = ["Not checked reliably: " + notes[0]]
+            reasons = ["Not checked: the label could not be read reliably (see the message above)."]
         verdicts[a.key] = AllergyVerdict(a, status, reasons)
 
     order = {SAFE: 0, CAUTION: 1, AVOID: 2}
@@ -113,5 +114,8 @@ def analyse_text(text: str, profile: list[Allergen], use_extraction: bool = True
 
 
 def analyse_photo(data: bytes, profile: list[Allergen], engine: str = "auto", **kw) -> Analysis:
-    from .ocr import read_photo
-    return analyse_text(read_photo(data, engine=engine), profile, from_photo=True, **kw)
+    from .ocr import load_image, read_photo
+    from .quality import photo_metrics, photo_warnings
+    a = analyse_text(read_photo(data, engine=engine), profile, from_photo=True, **kw)
+    a.photo_warnings = photo_warnings(photo_metrics(load_image(data)))
+    return a

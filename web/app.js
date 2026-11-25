@@ -266,6 +266,9 @@ function showReview(keepText = false) {
   card.append(big, sub);
 
   $("confirm-box").hidden = !(fromPhoto && !confirmed);
+  const tips = (fromPhoto && result.photo_warnings) || [];
+  $("photo-tips").hidden = tips.length === 0;
+  $("photo-tips-list").replaceChildren(...tips.map((t) => { const li = document.createElement("li"); li.textContent = t; return li; }));
   $("notes").replaceChildren(...(result.notes || []).map((n) => { const li = document.createElement("li"); li.textContent = n; return li; }));
 
   const verdicts = [...result.verdicts].sort((a, b) => ORDER[shown(b.status)] - ORDER[shown(a.status)]);
