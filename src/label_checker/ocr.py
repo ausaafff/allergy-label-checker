@@ -111,7 +111,21 @@ def ocr_image(img: Image.Image, recipe: str = "soft_gray", psm: int = 6) -> str:
 READABLE_FOOD_WORDS = 15   # chosen on the 40 VALIDATION photos (scripts in Phase 5 step notes)
 
 
-def read_photo(data: bytes, recipe: str = "soft_gray", psm: int = 6, vocab: dict | None = None) -> str:
+def default_engine() -> str:
+    """Apple Vision on a Mac (best on the 40 validation photos: allergen recall 84.6% vs Tesseract 71.2%),
+    Tesseract everywhere else."""
+    import platform
+    if platform.system() == "Darwin":
+        try:
+            import ocrmac  # noqa: F401
+            return "apple_vision"
+        except ImportError:
+            pass
+    return "tesseract"
+
+
+def read_photo(data: bytes, recipe: str = "soft_gray", psm: int = 6, vocab: dict | None = None,
+               engine: str = "auto") -> str:
     """Bytes of a photo -> OCR text. Nothing is written to disk.
     If the first reading has few real food words, the photo may be sideways or upside down
     (found on the student's own photo IMG_9654): try 90/270/180 degrees and keep the best reading."""
@@ -119,11 +133,18 @@ def read_photo(data: bytes, recipe: str = "soft_gray", psm: int = 6, vocab: dict
         from .matcher import _word_counts
         vocab = _word_counts()
     img = load_image(data)
-    best_text = ocr_image(img, recipe, psm)
+    if engine == "auto":
+        engine = default_engine()
+    if engine == "tesseract":
+        run = lambda im: ocr_image(im, recipe, psm)
+    else:
+        from .ocr_engines import ENGINES
+        run = ENGINES[engine]
+    best_text = run(img)
     best_score = _food_word_score(best_text, vocab)
     if best_score < READABLE_FOOD_WORDS and vocab:
         for angle in (90, 270, 180):
-            text = ocr_image(img.rotate(angle, expand=True), recipe, psm)
+            text = run(img.rotate(angle, expand=True))
             score = _food_word_score(text, vocab)
             if score > best_score:
                 best_text, best_score = text, score

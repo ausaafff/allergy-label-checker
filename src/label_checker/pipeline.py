@@ -112,6 +112,6 @@ def analyse_text(text: str, profile: list[Allergen], use_extraction: bool = True
     return Analysis(overall, verdicts, text, ex, notes)
 
 
-def analyse_photo(data: bytes, profile: list[Allergen], **kw) -> Analysis:
+def analyse_photo(data: bytes, profile: list[Allergen], engine: str = "auto", **kw) -> Analysis:
     from .ocr import read_photo
-    return analyse_text(read_photo(data), profile, from_photo=True, **kw)
+    return analyse_text(read_photo(data, engine=engine), profile, from_photo=True, **kw)
