@@ -1,0 +1,7 @@
+data,n,method,recall,precision,found a list (%)
+dev,507,A. rules,0.789,0.547,81.7
+dev,507,B. line model,0.891,0.769,89.9
+test (all languages),556,A. rules,0.862,0.563,87.2
+test (all languages),556,B. line model,0.929,0.767,88.6
+test (English lists),136,A. rules,0.902,0.739,94.1
+test (English lists),136,B. line model,0.965,0.865,95.6
