@@ -11,9 +11,9 @@ Systems compared (answer key = Open Food Facts "contains", product level):
   * ML                   : model probability >= threshold
   * rules + ML           : rules give any warning OR the model is positive  (the combination for the app)
 Damage levels: clean text (all 48,841 validation products) and simulated OCR damage 3% / 8%
-(the same 10,000-product sample as scripts/rules_under_ocr_noise.py).
+(the same 10,000-product sample as scripts/3_ml/rules_under_ocr_noise.py).
 
-Run:     .venv/bin/python scripts/evaluate_ml.py
+Run:     .venv/bin/python scripts/3_ml/evaluate_ml.py
 Output:  reports/phase3_validation_comparison.csv, models/thresholds.json
 """
 import json

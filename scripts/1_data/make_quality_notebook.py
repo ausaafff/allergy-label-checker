@@ -1,8 +1,8 @@
 """Builds notebooks/02_data_quality.ipynb.
 
-Run:  .venv/bin/python scripts/make_quality_notebook.py
+Run:  .venv/bin/python scripts/1_data/make_quality_notebook.py
 Then: .venv/bin/jupyter nbconvert --to notebook --execute --inplace notebooks/02_data_quality.ipynb
-(Run scripts/clean_data.py first.)
+(Run scripts/1_data/clean_data.py first.)
 """
 from pathlib import Path
 
@@ -15,7 +15,7 @@ cells.append(md("""# 02 · Data quality: how we cleaned the data, and what is st
 
 A model learns whatever is in its data, mistakes included. So before training anything, we
 **measured** every data problem we could find and fixed what we could. The cleaning is done by
-`scripts/clean_data.py`; this notebook shows the **results** and **real examples** of each rule.
+`scripts/1_data/clean_data.py`; this notebook shows the **results** and **real examples** of each rule.
 
 **Words used here**
 - **Duplicate**: the same ingredient text on several products (e.g. one recipe sold under many barcodes).
@@ -160,6 +160,6 @@ Sample 1 is how we **discovered** the cosmetics problem. Each later sample was d
 - **"Correct" means "what the label says"**, not what is physically in the food."""))
 
 nb = nbf.v4.new_notebook(cells=cells, metadata={"kernelspec": {"name": "python3", "display_name": "Python 3"}})
-out = Path(__file__).resolve().parent.parent / "notebooks" / "02_data_quality.ipynb"
+out = Path(__file__).resolve().parents[2] / "notebooks" / "02_data_quality.ipynb"
 nbf.write(nb, out)
 print(f"Wrote {out}")

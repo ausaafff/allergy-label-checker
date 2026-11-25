@@ -298,8 +298,8 @@ def build_allergen(name: str, extra_names: list[str] | None = None) -> Allergen:
 
 # ---------------------------------------------------------------------------------------------
 # Ready-made name lists for common allergies OUTSIDE the core 9 (shown to the user, who can edit them).
-# From general knowledge; measured on VALIDATION in scripts/evaluate_other_allergens.py and
-# scripts/evaluate_indian_allergens.py. These are still "not fully checked" (never green when not found).
+# From general knowledge; measured on VALIDATION in scripts/2_rules/evaluate_other_allergens.py and
+# scripts/2_rules/evaluate_indian_allergens.py. These are still "not fully checked" (never green when not found).
 # ---------------------------------------------------------------------------------------------
 PRESET_NAMES = {
     "mustard": ["mustard", "mustard seed", "mustard oil", "mustard flour", "rai", "sarson"],

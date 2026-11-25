@@ -6,7 +6,7 @@ install the Tesseract program. Vercel serves:
   app.py             -> the FastAPI checker (Vercel's FastAPI entry point) for the "/api/..." requests
   src/, models/, data/  -> code + small models + word lists, bundled into the function (vercel.json includeFiles)
 
-Run:     .venv/bin/python scripts/build_vercel.py
+Run:     .venv/bin/python scripts/5_app/build_vercel.py
 Deploy:  cd deploy/vercel && npx vercel@66.6.0 deploy --prod
 """
 import json

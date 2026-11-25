@@ -7,7 +7,7 @@ Score = "word recall": share of the words (3+ letters) in Open Food Facts' typed
 appear in the OCR text. (The typed list is itself not perfect, but it is the best reference we have.)
 Only photos tagged as English ingredient photos are scored.
 
-Run:     .venv/bin/python scripts/tune_ocr.py
+Run:     .venv/bin/python scripts/4_photos/tune_ocr.py
 Output:  reports/phase4_ocr_tuning.csv
 """
 import os

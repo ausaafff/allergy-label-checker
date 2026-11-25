@@ -5,14 +5,14 @@
   glare     : share of pixels that are pure white (light reflected off shiny plastic)
   short side: the photo's smaller side in pixels (very small images cannot be read)
 Measured on a copy shrunk to 1000 px (long side), so the numbers do not depend on the camera.
-The cut-offs below were chosen on the 40 VALIDATION photos (scripts/tune_quality.py).
+The cut-offs below were chosen on the 40 VALIDATION photos (scripts/4_photos/tune_quality.py).
 """
 from __future__ import annotations
 
 import numpy as np
 from PIL import Image, ImageOps
 
-# Chosen on the 40 VALIDATION photos (scripts/tune_quality.py). They are TIPS, not safety rules: on the
+# Chosen on the 40 VALIDATION photos (scripts/4_photos/tune_quality.py). They are TIPS, not safety rules: on the
 # validation photos many badly read photos looked fine (other language / other pack version).
 MIN_SHORT_SIDE = 400      # px      flagged photos: 62% of words read vs 77% for the rest
 MIN_SHARPNESS = 10.0      # no truly blurry validation photo existed; sharp ones blurred on purpose failed below ~10

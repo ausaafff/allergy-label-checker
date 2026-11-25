@@ -20,7 +20,7 @@ This is NOT a simple random split. Four protections:
      has enough shellfish/sesame/fish examples to measure.
   4. Repeatable: fixed random seed, same result every run (checked at the end).
 
-Run:     .venv/bin/python scripts/split_data.py
+Run:     .venv/bin/python scripts/1_data/split_data.py
 Output:  data/processed/splits.parquet   (text_group -> split)
          reports/split_summary.csv       (allergen counts per part)
          reports/split_checks.txt        (leakage and repeatability checks)

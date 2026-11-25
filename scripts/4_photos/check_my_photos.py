@@ -7,7 +7,7 @@
        biscuits.jpg,"milk;wheat_gluten;soy"
        chips.jpg,""
    (allergen names: milk, egg, peanut, tree_nuts, soy, wheat_gluten, fish, shellfish, sesame)
-3. Run:  .venv/bin/python scripts/check_my_photos.py [auto|tesseract|apple_vision|rapidocr]   (auto = Apple Vision on a Mac)
+3. Run:  .venv/bin/python scripts/4_photos/check_my_photos.py [auto|tesseract|apple_vision]   (auto = Apple Vision on a Mac)
 Output: printed per photo + reports/my_photos_results.md (text only, no images).
 """
 import csv

@@ -3,7 +3,7 @@
 Uses a fixed random sample of 10,000 VALIDATION products and three damage levels (0%, 3%, 8% of characters).
 Answer key = Open Food Facts "contains" labels (same as Phase 2).
 
-Run:     .venv/bin/python scripts/rules_under_ocr_noise.py
+Run:     .venv/bin/python scripts/3_ml/rules_under_ocr_noise.py
 Output:  reports/phase3_rules_under_noise.csv
 """
 import random

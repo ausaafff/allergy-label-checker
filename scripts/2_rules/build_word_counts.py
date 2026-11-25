@@ -5,7 +5,7 @@ The matcher uses this to decide if an unknown-looking word is a misspelling of a
   * "salt"  is extremely common -> a real word, NOT a damaged "malt"  -> ignore
 Only the TRAIN split is used, so validation/test stay unseen.
 
-Run:     .venv/bin/python scripts/build_word_counts.py
+Run:     .venv/bin/python scripts/2_rules/build_word_counts.py
 Output:  data/processed/word_counts.json   ({word: number of train lists containing it}, words seen >= 2 times)
 """
 import collections

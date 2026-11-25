@@ -7,7 +7,7 @@ Answer key = Open Food Facts labels (majority-voted). Three questions per allerg
   D. "may, fair" : same as C, but only for products whose TEXT contains a warning phrase. (Most OFF "may contain"
                    tags come from outside the ingredient text, which no text-reader can see.)
 
-Run:     .venv/bin/python scripts/evaluate_rules.py [validation|test]
+Run:     .venv/bin/python scripts/2_rules/evaluate_rules.py [validation|test]
 Output:  reports/phase2_<split>_scores.csv, reports/phase2_<split>_errors.md (examples of misses)
 """
 import sys

@@ -1,7 +1,7 @@
 # Doing better with mobile photos
 
 ## 1. OCR engine comparison (40 VALIDATION photos, no test photos)
-`scripts/compare_ocr_engines.py` -> `reports/ocr_engine_comparison.csv`. Allergen recall = of the allergens the
+`scripts/4_photos/compare_ocr_engines.py` -> `reports/ocr_engine_comparison.csv`. Allergen recall = of the allergens the
 checker finds in the typed text, how many got a warning from the photo (full pipeline).
 
 | Engine | Words read | Allergen recall | Found in text itself | Missed | Wrong green SAFE | s/photo |

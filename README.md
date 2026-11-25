@@ -1,49 +1,46 @@
 # Allergy Label Risk Checker
 
-Take a photo of a food label, choose your allergies, and get a result:
-**SAFE** (green), **CAUTION** (yellow), or **AVOID** (red). The app also shows which ingredient caused the warning and why.
+Take a photo of a food label, and the app tells you if it is safe for **your** allergies:
+🔴 **Don't eat this** · 🟡 **Be careful** · 🟢 **Looks safe**, together with the exact word that caused the warning.
+
+**Try it:** https://allergy-label-checker.vercel.app  
+**Full report** (data, methods, results, mistakes, future work): [REPORT.md](REPORT.md)
 
 > ⚠️ **Not medical advice. Always check the real label.**
 
-Covers English labels and 9 allergens: milk, egg, peanut, tree nuts, soy, wheat/gluten, fish, shellfish, sesame.
+## Run it on your Mac
+```bash
+brew install tesseract
+/opt/homebrew/bin/python3.12 -m venv .venv
+.venv/bin/pip install -r requirements.txt && .venv/bin/pip install -e .
+.venv/bin/python scripts/1_data/check_setup.py        # should end with "Setup is ready!"
+.venv/bin/uvicorn label_checker.api:app --reload      # open http://localhost:8000
+```
+The app needs the trained models in `models/`. They are not in git, so build them once with `./reproduce.sh`.
+On a Mac, photos are read with Apple Vision.
 
-## Safety rules
-- Missing an allergen is worse than a false alarm. When the app is unsure, it says **CAUTION**.
-- Photos are processed in memory only and are **never saved**.
+## Reproduce every result
+```bash
+./reproduce.sh --dry-run    # list the 30 steps
+./reproduce.sh              # run everything (several hours: downloads + training)
+```
 
-## Setup (macOS, Apple Silicon)
-1. Install Tesseract OCR (skip this if you already have it): `brew install tesseract`
-2. Create the virtual environment and install packages:
-   ```bash
-   /opt/homebrew/bin/python3.12 -m venv .venv
-   .venv/bin/pip install -r requirements.txt
-   ```
-3. Check that everything works:
-   ```bash
-   .venv/bin/python scripts/check_setup.py
-   ```
-   It should end with `All checks passed. Setup is ready!`
-
-## Folder map
-| Folder | What goes there |
+## Project map
+| Folder | Contents |
 |---|---|
-| `data/raw/` | Downloaded data (not saved in git, too big) |
-| `data/processed/` | Cleaned data and train/validation/test splits (not in git) |
-| `notebooks/` | Jupyter notebooks for exploring data |
-| `src/label_checker/` | The project's Python code |
-| `scripts/` | Small runnable helper scripts |
-| `tests/` | Automatic tests |
-| `reports/` | Results tables and the final report |
+| `src/label_checker/` | the checker (allergen names, parser, matcher, OCR, list finder, API) |
+| `scripts/1_data` … `5_app` | one folder per project phase |
+| `reports/` | result tables used in REPORT.md |
+| `reference/` | rulebook + AI-checked reference labels |
+| `notebooks/` | data exploration |
+| `web/` | the phone app |
+| `tests/` | automatic tests: `.venv/bin/python -m pytest` |
 
-## Progress
-- [x] Phase 0: Setup
-- [ ] Phase 1: Get and understand the data
-- [ ] Phase 2: Rule-based checker
-- [ ] Phase 3: Machine learning model
-- [ ] Phase 4: Reading real photos (OCR)
-- [ ] Phase 5: Streamlit web app
-- [ ] Phase 6: Report
+## Update the live app
+```bash
+.venv/bin/python scripts/5_app/build_vercel.py && cd deploy/vercel && npx vercel@66.6.0 deploy --prod --yes
+```
 
 ## Credits
-Food data comes from [Open Food Facts](https://world.openfoodfacts.org/), a free, open database made by volunteers.
-The data is available under the [Open Database License (ODbL)](https://opendatacommons.org/licenses/odbl/1-0/).
+Data and photos: [Open Food Facts](https://world.openfoodfacts.org) (ODbL / CC BY-SA), including the
+ingredient-detection dataset (CC BY-SA 4.0). OCR: Tesseract / Tesseract.js.

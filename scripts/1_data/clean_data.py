@@ -22,7 +22,7 @@ Rules (in order):
   6. Labels: if an allergen is in both "contains" and "may contain", it counts
      as "contains" only (AVOID beats CAUTION).
 
-Run:     .venv/bin/python scripts/clean_data.py
+Run:     .venv/bin/python scripts/1_data/clean_data.py
 Output:  data/processed/clean.parquet, data/processed/conflicts.parquet,
          data/processed/group_members.parquet (barcode + brand of every product per example),
          reports/cleaning_counts.csv

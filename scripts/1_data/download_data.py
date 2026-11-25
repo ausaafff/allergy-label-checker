@@ -12,7 +12,7 @@ We keep ALL products (about 4.9 million), but only the ~12 columns we need
 (the export has 211 columns). An `is_india` column lets us look at Indian
 products separately.
 
-Run with:  .venv/bin/python scripts/download_data.py
+Run with:  .venv/bin/python scripts/1_data/download_data.py
 Output:    data/raw/off_products.parquet
 """
 from pathlib import Path
@@ -21,7 +21,7 @@ import time
 
 import duckdb
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parents[2]
 RAW = ROOT / "data" / "raw"
 CSV_URL = "https://static.openfoodfacts.org/data/en.openfoodfacts.org.products.csv.gz"
 CSV_GZ = RAW / "en.openfoodfacts.org.products.csv.gz"

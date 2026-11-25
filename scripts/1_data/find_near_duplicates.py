@@ -13,7 +13,7 @@ Method:
     similarity for the 30 best candidates of each text.
   * Every pair with similarity >= THRESHOLD is saved; split_data.py keeps each pair together.
 
-Run:     .venv/bin/python scripts/find_near_duplicates.py [limit]
+Run:     .venv/bin/python scripts/1_data/find_near_duplicates.py [limit]
 Output:  data/processed/near_duplicate_pairs.parquet  (text_group_a, text_group_b, similarity)
 """
 import sys

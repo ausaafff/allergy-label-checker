@@ -13,7 +13,7 @@ Committed to git BEFORE its first run. Thresholds are frozen (models/thresholds.
 
 Systems: rules AVOID | rules any warning | ML | rules + ML (any rule warning OR model positive).
 
-Run:     .venv/bin/python scripts/final_evaluation.py
+Run:     .venv/bin/python scripts/3_ml/final_evaluation.py
 Output:  reports/final_test_results.csv, reports/final_reference_results.csv
 """
 import json

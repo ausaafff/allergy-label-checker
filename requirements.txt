@@ -1,5 +1,4 @@
-# Phase 0-1 packages (exact versions, so results are reproducible).
-# More are added as later phases need them.
+# Exact versions, so results are reproducible.
 duckdb==2.0.1        # reads only the parts of big data files we need
 pandas==3.1.1        # tables of data in Python
 pyarrow==26.0.1      # reads/writes parquet files
@@ -10,11 +9,9 @@ pillow==13.0.0       # opens and edits images in memory
 pytest==9.2.0        # runs our tests
 py3langid==0.4.0    # free language detector (which language is this text?)
 scikit-learn==1.9.1 # machine learning tools (TF-IDF, models)
-rapidocr_onnxruntime==1.4.4   # alternative OCR engine (compared, not used by default)
 ocrmac==1.0.1 ; sys_platform == 'darwin'                    # Apple Vision OCR (Mac only, default on Mac)
 pyobjc-framework-Vision==13.1 ; sys_platform == 'darwin'
 fastapi==0.165.0             # web server (API) for the mobile app
 uvicorn==0.54.0              # runs the web server
 python-multipart==0.0.34     # receives photo uploads
 httpx==0.28.1                # used by API tests
-huggingface_hub==2.4.0       # uploads the app to Hugging Face Spaces (deploy tool)

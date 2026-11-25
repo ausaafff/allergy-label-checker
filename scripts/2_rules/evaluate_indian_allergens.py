@@ -11,7 +11,7 @@ Two settings:
   1. automatic : names from the OFF ingredient family tree only (what every user gets).
   2. + Indian names : plus common Indian/other names a user (or their doctor) could add.
 
-Run:     .venv/bin/python scripts/evaluate_indian_allergens.py
+Run:     .venv/bin/python scripts/2_rules/evaluate_indian_allergens.py
 Output:  reports/indian_allergens_validation.csv
 """
 import duckdb

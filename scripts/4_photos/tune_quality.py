@@ -3,7 +3,7 @@
 For every photo: quality measurements + how well it was read (word recall with the default OCR engine).
 Then, for each check, how many photos it flags and how well those flagged photos were read.
 
-Run:     .venv/bin/python scripts/tune_quality.py
+Run:     .venv/bin/python scripts/4_photos/tune_quality.py
 """
 import re
 

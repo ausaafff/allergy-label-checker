@@ -1,6 +1,6 @@
 """Builds notebooks/01_explore_data.ipynb (the notebook text lives here so it is easy to review).
 
-Run:  .venv/bin/python scripts/make_explore_notebook.py
+Run:  .venv/bin/python scripts/1_data/make_explore_notebook.py
 Then: .venv/bin/jupyter nbconvert --to notebook --execute --inplace notebooks/01_explore_data.ipynb
 """
 from pathlib import Path
@@ -195,6 +195,6 @@ The numbers above all come from running this notebook on the real data. Next ste
 **train / validation / test** sets."""))
 
 nb = nbf.v4.new_notebook(cells=cells, metadata={"kernelspec": {"name": "python3", "display_name": "Python 3"}})
-out = Path(__file__).resolve().parent.parent / "notebooks" / "01_explore_data.ipynb"
+out = Path(__file__).resolve().parents[2] / "notebooks" / "01_explore_data.ipynb"
 nbf.write(nb, out)
 print(f"Wrote {out}")

@@ -1,15 +1,13 @@
 """Other free OCR engines, compared with Tesseract for phone photos. All run locally, in memory.
 
   * "tesseract"   : the classic engine (made for scanned pages).
-  * "rapidocr"    : RapidOCR = PaddleOCR deep-learning models run with onnxruntime (~16 MB, any computer).
   * "apple_vision": the OCR built into macOS (same family as the iPhone's "Live Text"); Mac only.
 
-The deep-learning engines return separate text BOXES; `_boxes_to_text` puts them back into lines,
+(RapidOCR was also compared, 61.5% recall, and removed; see reports/ocr_engine_comparison.csv.)
+Apple Vision returns separate text BOXES; `_boxes_to_text` puts them back into lines,
 top to bottom and left to right, so the parser sees normal reading order.
 """
 from __future__ import annotations
-
-from functools import lru_cache
 
 import numpy as np
 from PIL import Image
@@ -76,23 +74,6 @@ def _boxes_to_text(boxes: list[tuple[float, float, float, float, str]]) -> str:
     return "\n\n".join(_lines_of(c[2]) for c in columns)
 
 
-@lru_cache(maxsize=1)
-def _rapid():
-    from rapidocr_onnxruntime import RapidOCR
-    return RapidOCR()
-
-
-def ocr_rapid(img: Image.Image) -> str:
-    img = _resize(img.convert("RGB"))
-    result, _ = _rapid()(np.asarray(img))
-    boxes = []
-    for points, text, score in result or []:
-        ys = [p[1] for p in points]
-        xs = [p[0] for p in points]
-        boxes.append((min(ys), max(ys), min(xs), max(xs), text))
-    return _boxes_to_text(boxes)
-
-
 def ocr_apple(img: Image.Image) -> str:
     from ocrmac import ocrmac
     img = img.convert("RGB")
@@ -107,6 +88,5 @@ def ocr_apple(img: Image.Image) -> str:
 
 ENGINES = {
     "tesseract": lambda img: ocr_image(img),
-    "rapidocr": ocr_rapid,
     "apple_vision": ocr_apple,
 }

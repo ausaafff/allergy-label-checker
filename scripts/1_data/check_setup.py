@@ -1,6 +1,6 @@
 """Phase 0 smoke test: checks that Python, our packages, and Tesseract OCR all work.
 
-Run with:  .venv/bin/python scripts/check_setup.py
+Run with:  .venv/bin/python scripts/1_data/check_setup.py
 """
 import importlib
 import sys

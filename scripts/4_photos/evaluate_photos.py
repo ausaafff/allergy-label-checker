@@ -9,7 +9,7 @@ Answer keys:
   2. All photos: compared with what the same pipeline says on Open Food Facts' TYPED ingredient text
      ("how much do we lose by reading a photo instead of typed text?").
 
-Run:     .venv/bin/python scripts/evaluate_photos.py
+Run:     .venv/bin/python scripts/4_photos/evaluate_photos.py
 Output:  reports/phase4_photo_results.csv, reports/phase4_photo_failures.md, data/processed/photo_ocr.parquet
 """
 import os

@@ -10,7 +10,7 @@ Score = character overlap with the marked list:
  precision is slightly under-counted by design.)
 Also reported: "found" = we extracted something that overlaps the marked list at all.
 
-Run:     .venv/bin/python scripts/train_extractor.py
+Run:     .venv/bin/python scripts/4_photos/train_extractor.py
 Output:  models/extractor.joblib, reports/phase4_extraction.csv
 """
 import gzip

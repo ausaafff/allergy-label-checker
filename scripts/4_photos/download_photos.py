@@ -11,7 +11,7 @@ Full-size images are used (".full.jpg"), because OCR needs sharp text.
 Also: `--tuning` downloads 40 random VALIDATION photos into data/raw/photos_val/, used ONLY to choose image
 clean-up / OCR settings, so the 200 test photos are never used for tuning.
 
-Run:     .venv/bin/python scripts/download_photos.py [--tuning]
+Run:     .venv/bin/python scripts/4_photos/download_photos.py [--tuning]
 Output:  data/raw/photos/<code>.jpg and data/raw/photos/manifest.csv   (or data/raw/photos_val/ with --tuning)
 """
 import sys

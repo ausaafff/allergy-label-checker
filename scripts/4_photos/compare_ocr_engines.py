@@ -11,7 +11,7 @@ For each engine:
   * false SAFE    : of the times the photo result is SAFE for an allergen, how often the typed text disagrees
   * seconds per photo (after the engine is loaded)
 
-Run:     .venv/bin/python scripts/compare_ocr_engines.py
+Run:     .venv/bin/python scripts/4_photos/compare_ocr_engines.py
 Output:  reports/ocr_engine_comparison.csv
 """
 import os

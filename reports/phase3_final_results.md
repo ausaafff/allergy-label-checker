@@ -1,6 +1,6 @@
 # Phase 3: final results (rules vs ML vs rules + ML)
 
-One-time evaluation with `scripts/final_evaluation.py`, committed **before** its first run (commit `dd396d7`),
+One-time evaluation with `scripts/3_ml/final_evaluation.py`, committed **before** its first run (commit `dd396d7`),
 thresholds frozen from validation (`reports/frozen_thresholds.json`). Nothing was changed after seeing these numbers.
 
 "Recall" = share of real allergens that got a warning. "Precision" = share of warnings that were real.

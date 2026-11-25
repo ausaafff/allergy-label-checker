@@ -6,7 +6,7 @@ allergens), so we can measure how well a user's non-core allergy would be detect
   2. + USER NAMES: plus common other names a doctor might give the user (simulating the "add your own names" box).
 Answer key = Open Food Facts `allergens_en` of the example's representative product (not majority-voted).
 
-Run:     .venv/bin/python scripts/evaluate_other_allergens.py
+Run:     .venv/bin/python scripts/2_rules/evaluate_other_allergens.py
 Output:  reports/other_allergens_validation.csv
 """
 import duckdb

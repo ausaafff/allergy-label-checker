@@ -13,7 +13,7 @@
 * The TF-IDF matrix is cached in models/ so it is only computed once.
 * Labels = Open Food Facts "contains" (majority-voted). Validation/test are NOT touched here.
 
-Run:     .venv/bin/python scripts/train_ml.py [allergen ...]   (no names = all 9)
+Run:     .venv/bin/python scripts/3_ml/train_ml.py [allergen ...]   (no names = all 9)
 Output:  models/ml_model.joblib  (vectorizer + models; not in git, rebuild with this script)
 """
 import random

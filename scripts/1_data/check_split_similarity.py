@@ -2,7 +2,7 @@
 
 Compares our careful split with a simple random split (pass "random" as 2nd argument).
 Similarity = cosine of 4-character TF-IDF vectors (1.0 = identical letter patterns).
-Run:  .venv/bin/python scripts/check_split_similarity.py 2000 [random]
+Run:  .venv/bin/python scripts/1_data/check_split_similarity.py 2000 [random]
 """
 import sys, time, duckdb, numpy as np
 from sklearn.feature_extraction.text import TfidfVectorizer

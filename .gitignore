@@ -21,8 +21,11 @@ __pycache__/
 # Created automatically by "pip install -e ."
 *.egg-info/
 
-# Trained models are large; rebuild with scripts/train_ml.py
+# Trained models are large; rebuild with ./reproduce.sh
 models/
 
-# Built deploy folder (rebuild with scripts/build_space.py)
+# Built deploy folder (rebuild with scripts/5_app/build_vercel.py)
 deploy/
+
+# Generated from private photos
+reports/my_photos_results*.md

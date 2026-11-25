@@ -2,7 +2,7 @@
 
 Pipeline (fixed and committed before the run, commit `409efa9`): image clean-up (`soft_gray`) → Tesseract OCR
 (psm 6) → find the ingredient list (line model) → rules + ML + whole-text scan → SAFE / CAUTION / AVOID.
-All numbers come from `scripts/evaluate_photos.py` (full table: `reports/phase4_photo_results.csv`).
+All numbers come from `scripts/4_photos/evaluate_photos.py` (full table: `reports/phase4_photo_results.csv`).
 
 ## 1. Step results
 | Step | Data | Result |
