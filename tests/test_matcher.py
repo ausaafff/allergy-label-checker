@@ -156,3 +156,9 @@ def test_cashew_no_nuts_at_all_is_safe():
 def test_prawn_member_and_coconut_not_a_nut():
     assert check("Jhinga masala: prawns, onion", [build_allergen("prawn")]).overall == AVOID
     assert check("Coconut, sugar", [build_allergen("cashew")]).overall == SAFE
+
+
+def test_cashew_caution_when_ocr_glues_tree_nuts():
+    # Phone OCR read "Soy & Tree Nuts" as "Soy&TreeNuts" on the student's protein-bar photo.
+    r = check("Peanut protein. May contain traces of Soy&TreeNuts.", [build_allergen("cashew")]).per_allergen["cashew"]
+    assert r.status == CAUTION

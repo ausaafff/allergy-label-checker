@@ -250,7 +250,7 @@ MEMBER_ALIASES = {"cashews": "cashew", "cashew nut": "cashew", "cashew nuts": "c
                   "shrimps": "shrimp", "jhinga": "shrimp", "crabs": "crab", "lobsters": "lobster",
                   "oysters": "oyster", "mussels": "mussel", "clams": "clam", "calamari": "squid"}
 GROUP_WORDS = {
-    "tree_nuts": ["nut", "tree nut", "nut oil", "nut paste", "mixed nuts", "praline"],
+    "tree_nuts": ["nut", "tree nut", "treenut", "nut oil", "nut paste", "mixed nuts", "praline"],
     "shellfish": ["shellfish", "crustacean", "crustacea", "mollusc", "mollusk", "seafood"],
     "fish": ["fish", "fish oil", "fish gelatin", "fish gelatine", "fish extract", "fish stock", "fish protein",
              "surimi", "seafood"],

@@ -20,7 +20,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from .allergens import CORE_KEYS, PRESET_NAMES, build_profile_allergen, core_allergens
+from .allergens import CORE_KEYS, MEMBERS, PRESET_NAMES, build_profile_allergen, core_allergens
 from .ocr import default_engine
 from .pipeline import Analysis, analyse_photo, analyse_text, load_models
 
@@ -53,7 +53,7 @@ def _result(a: Analysis, engine: str | None = None) -> dict:
     return {
         "overall": a.overall,
         "verdicts": [{"key": k, "name": v.allergen.display_name, "level": v.allergen.level, "status": v.status,
-                      "reasons": v.reasons} for k, v in a.verdicts.items()],
+                      "reasons": v.reasons, "evidence": v.evidence} for k, v in a.verdicts.items()],
         "ocr_text": a.ocr_text,
         "ingredient_text": a.extraction.text,
         "list_found_by": a.extraction.method,
@@ -78,6 +78,7 @@ def health():
 def allergens():
     core = core_allergens()
     return {"core": [{"key": k, "name": core[k].display_name} for k in CORE_KEYS],
+            "members": [{"name": m, "group": core[g].display_name} for m, (g, _) in MEMBERS.items()],
             "presets": [{"name": n, "names": names} for n, names in PRESET_NAMES.items()],
             "disclaimer": DISCLAIMER, "credits": CREDITS}
 

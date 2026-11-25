@@ -31,6 +31,17 @@ class AllergyVerdict:
     allergen: Allergen
     status: str
     reasons: list[str] = field(default_factory=list)
+    evidence: str = ""          # a few words for the screen, e.g. "roasted cashews" or "may contain: nuts"
+
+
+def _evidence(r) -> str:
+    """Short phrase showing WHERE on the label the allergen was found (the words the user should check)."""
+    if not r.findings:
+        return ""
+    order = ["contains", "may_contain", "group", "unsure", "fuzzy"]
+    f = sorted(r.findings, key=lambda x: order.index(x.kind))[0]
+    return {"contains": f.text, "may_contain": f"may contain: {f.text}", "group": f"mentions: {f.text}",
+            "unsure": f"{f.text} (source not stated)", "fuzzy": f"unclear word: {f.word.split(' (')[0]}"}[f.kind]
 
 
 @dataclass
@@ -95,20 +106,27 @@ def analyse_text(text: str, profile: list[Allergen], use_extraction: bool = True
     verdicts = {}
     for a in profile:
         r = main.per_allergen[a.key]
-        status, reasons = r.status, [r.reason]
+        status, reasons, evidence = r.status, [r.reason], _evidence(r)
+        if not r.findings and a.level not in ("core", "member"):
+            evidence = "not found (basic check only)"
+        elif status == SAFE:
+            evidence = "not found"
         if status == SAFE and a.key in ml_hits:
             status = CAUTION
             reasons = [f"Possible {a.display_name.lower()}: our model thinks the text may contain it "
                        f"({ml_hits[a.key]:.0%} sure), maybe hidden by damaged text. Check the label."]
+            evidence = "possibly there (unclear text)"
         if status == SAFE and whole is not None and whole.per_allergen[a.key].status != SAFE:
             status = CAUTION
             f = whole.per_allergen[a.key].findings
             word = f[0].word if f else a.display_name.lower()
             reasons = [f"'{word}' is mentioned elsewhere on the pack (outside the ingredient list). Check the label."]
+            evidence = f"elsewhere on pack: {word}"
         if notes and status == SAFE:
             status = CAUTION
             reasons = ["Not checked: the label could not be read reliably (see the message above)."]
-        verdicts[a.key] = AllergyVerdict(a, status, reasons)
+            evidence = "could not read the label"
+        verdicts[a.key] = AllergyVerdict(a, status, reasons, evidence)
 
     order = {SAFE: 0, CAUTION: 1, AVOID: 2}
     overall = max((v.status for v in verdicts.values()), key=order.get, default=CAUTION)
