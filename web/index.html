@@ -30,6 +30,7 @@
         <ul class="points">
           <li>🔒 Your allergies stay on this phone</li>
           <li>📷 Photos are never saved</li>
+          <li>▥ Or scan the barcode</li>
           <li>⚡ Set up once, then just scan</li>
         </ul>
         <button id="start-btn" class="btn primary wide" type="button">Get started</button>
@@ -74,6 +75,7 @@
           <span>Scan ingredients</span>
         </label>
         <input id="cam-input" type="file" accept="image/*" capture="environment" hidden>
+        <button id="barcode-btn" class="btn wide barcode-btn" type="button"><span aria-hidden="true">▥</span> Scan barcode</button>
         <div class="alt-row">
           <label for="gallery-input" class="link-btn">Choose photo</label>
           <input id="gallery-input" type="file" accept="image/*" hidden>
@@ -105,6 +107,10 @@
       </div>
 
       <div id="result" hidden>
+        <div id="product" class="product" hidden>
+          <div id="product-name" class="product-name"></div>
+          <div id="product-src" class="muted small"></div>
+        </div>
         <div id="card" class="card" role="status" aria-live="polite">
           <div id="card-icon" class="card-icon"></div>
           <div>
@@ -118,12 +124,26 @@
         <ul id="rows" class="rows"></ul>
 
         <button id="retake-btn" class="btn primary wide" type="button" hidden>📷 Retake photo</button>
+        <button id="label-instead-btn" class="btn primary wide" type="button" hidden>📷 Scan the label instead</button>
         <button id="again-btn" class="btn wide" type="button">📷 Scan another label</button>
       </div>
 
       <p id="error" class="error" hidden></p>
     </section>
   </main>
+
+  <!-- ============ BARCODE CAMERA (full screen) ============ -->
+  <div id="bc-view" class="bc-view" hidden>
+    <video id="bc-video" playsinline muted></video>
+    <div class="bc-frame" aria-hidden="true"></div>
+    <p id="bc-msg" class="bc-msg">Point the camera at the barcode</p>
+    <form id="bc-form" class="bc-form" autocomplete="off">
+      <input id="bc-input" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="14"
+             placeholder="Or type the number" aria-label="Barcode number">
+      <button type="submit" class="btn primary">Check</button>
+    </form>
+    <button id="bc-cancel" class="btn wide" type="button">Cancel</button>
+  </div>
 
   <footer class="foot">
     Not medical advice. Always check the real label. ·
@@ -137,6 +157,8 @@
       label.</p>
     <p><b>Privacy:</b> your allergy list is stored only on this phone. Photos are never saved: they are read on your
       phone (or, on a private server, in memory only).</p>
+    <p><b>Barcode scan:</b> only the barcode number is sent to Open Food Facts to look up the ingredients. The database
+      is written by volunteers and can be incomplete or out of date, so check the pack.</p>
     <p><b>Data:</b> <a href="https://world.openfoodfacts.org" target="_blank" rel="noopener">Open Food Facts</a>
       (ODbL / CC BY-SA), including the ingredient-detection dataset (CC BY-SA 4.0).</p>
     <form method="dialog"><button class="btn wide">Close</button></form>

@@ -5,6 +5,9 @@
  * - Photos are never saved: read on the phone (Vercel) or in the server's memory (Mac).
  * - A clear photo with none of the allergens is shown green at once (student's decision, 2026-11-25).
  *   A photo that could not be read well gives "Couldn't read the label" + Retake, never a guess.
+ * - Barcode: the camera reads the barcode (built-in BarcodeDetector where the browser has it, otherwise the free
+ *   ZXing library, loaded only when needed: iPhone Safari has no built-in reader). Only the NUMBER goes to the server,
+ *   which looks the product up in Open Food Facts.
  */
 "use strict";
 
@@ -16,7 +19,7 @@ const ORDER = { AVOID: 0, CAUTION: 1, SAFE: 2 };
 let catalogue = { core: [], members: [], presets: [] };
 let profile = loadProfile();     // { core: [keys], members: [names], others: [{name, extra_names}], onboarded }
 let photoMode = "server";        // "server" (Mac reads photos) or "phone" (this phone reads them)
-let current = null;              // { result, fromPhoto }
+let current = null;              // { result, fromPhoto, fromBarcode }
 let ready = Promise.resolve();   // resolves when the server's health + catalogue have been loaded
 
 // ------------------------------------------------------------ storage (never crash if blocked)
@@ -218,31 +221,128 @@ $("again-btn").addEventListener("click", () => {
   window.scrollTo({ top: 0, behavior: "smooth" });
 });
 $("retake-btn").addEventListener("click", () => $("cam-input").click());
+$("label-instead-btn").addEventListener("click", () => $("cam-input").click());
+
+// ------------------------------------------------------------ barcode
+const ZXING_URL = "https://cdn.jsdelivr.net/npm/@zxing/browser@0.2.1/umd/zxing-browser.min.js";
+let bcStop = null;                 // stops the camera
+
+// Same check as the server: right length and correct last (check) digit, so camera misreads are skipped.
+function validBarcode(code) {
+  if (!/^(\d{8}|\d{12,14})$/.test(code) || /^0+$/.test(code)) return false;
+  const d = [...code].map(Number), check = d.pop();
+  const total = d.reverse().reduce((s, x, i) => s + x * (i % 2 === 0 ? 3 : 1), 0);
+  return (10 - (total % 10)) % 10 === check;
+}
+
+function loadScript(src) {
+  return new Promise((res, rej) => {
+    if ([...document.scripts].some((s) => s.src === src)) return res();
+    const s = document.createElement("script");
+    s.src = src; s.onload = res; s.onerror = () => rej(new Error("load"));
+    document.head.append(s);
+  });
+}
+
+async function openBarcode() {
+  $("bc-view").hidden = false; $("bc-input").value = "";
+  $("bc-msg").textContent = "Starting the camera…";
+  const video = $("bc-video");
+  let done = false;
+  const found = (code) => {
+    if (done || !validBarcode(code)) return;     // misread: keep scanning
+    done = true; closeBarcode(); checkBarcode(code);
+  };
+  try {
+    const formats = "BarcodeDetector" in window ? await BarcodeDetector.getSupportedFormats() : [];
+    if (formats.includes("ean_13")) {                         // built-in reader (e.g. Chrome on Android)
+      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false });
+      video.srcObject = stream; await video.play();
+      const det = new BarcodeDetector({ formats: ["ean_13", "ean_8", "upc_a", "upc_e"].filter((f) => formats.includes(f)) });
+      const timer = setInterval(async () => {
+        try { (await det.detect(video)).forEach((b) => found(b.rawValue)); } catch (e) { /* frame not ready */ }
+      }, 250);
+      bcStop = () => { clearInterval(timer); stream.getTracks().forEach((t) => t.stop()); video.srcObject = null; };
+    } else {                                                  // iPhone Safari etc.: ZXing library
+      await loadScript(ZXING_URL);
+      if (done || $("bc-view").hidden) return;                // user cancelled while loading
+      const reader = new ZXingBrowser.BrowserMultiFormatReader();
+      const controls = await reader.decodeFromConstraints({ video: { facingMode: "environment" }, audio: false }, video,
+        (result) => { if (result) found(result.getText()); });
+      bcStop = () => controls.stop();
+      if ($("bc-view").hidden) closeBarcode();
+    }
+    if (!done) $("bc-msg").textContent = "Point the camera at the barcode";
+  } catch (e) {
+    $("bc-msg").textContent = e && e.message === "load"
+      ? "Could not load the barcode reader. Type the number below."
+      : "Camera not available. Type the number printed under the barcode.";
+  }
+}
+
+function closeBarcode() {
+  if (bcStop) { try { bcStop(); } catch (e) { /* already stopped */ } bcStop = null; }
+  $("bc-view").hidden = true;
+}
+
+async function checkBarcode(code) {
+  setBusy(true);
+  $("busy-msg").textContent = "Looking up the product…";
+  await ready.catch(() => {});
+  try {
+    const result = await postJSON("/api/check-barcode", { barcode: code, allergies: payload() }, 60000);
+    current = { result, fromPhoto: false, fromBarcode: true };
+    render();
+  } catch (e) { showError(e.message); }
+  finally { setBusy(false); }
+}
+
+$("barcode-btn").addEventListener("click", openBarcode);
+$("bc-cancel").addEventListener("click", closeBarcode);
+$("bc-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const code = $("bc-input").value.replace(/\D/g, "");
+  if (!validBarcode(code)) { $("bc-msg").textContent = "That number doesn't look right. Check the digits under the barcode."; return; }
+  closeBarcode(); checkBarcode(code);
+});
 
 // ------------------------------------------------------------ result
 function render() {
-  const { result, fromPhoto } = current;
-  const notes = [...(result.notes || []), ...((fromPhoto && result.photo_warnings) || [])];
-  const unreadable = (result.notes || []).length > 0 && result.overall !== "AVOID";
+  const { result, fromPhoto, fromBarcode } = current;
+  const unreadable = fromPhoto && (result.notes || []).length > 0 && result.overall !== "AVOID";
+  const notChecked = fromBarcode && result.checkable === false;
   const names = (s) => result.verdicts.filter((v) => v.status === s).map((v) => v.name);
 
-  const card = unreadable
+  // product name + where the data came from (barcode only)
+  $("product").hidden = !(fromBarcode && result.product);
+  if (fromBarcode && result.product) {
+    const pr = result.product;
+    $("product-name").textContent = [pr.name, pr.brand].filter(Boolean).join(" · ") || `Barcode ${pr.barcode}`;
+    const link = document.createElement("a");
+    link.href = pr.url; link.target = "_blank"; link.rel = "noopener"; link.textContent = "View";
+    $("product-src").replaceChildren(
+      `From the Open Food Facts database${pr.last_modified ? `, updated ${pr.last_modified}` : ""} · `, link);
+  }
+
+  const card = notChecked
+    ? ["UNREAD", "📦", result.found ? "Can't check this one" : "Product not found", result.message]
+    : unreadable
     ? ["UNREAD", "📷", "Couldn't read the label", "Take the photo again: closer, straight and without glare."]
     : result.overall === "AVOID"
       ? ["AVOID", "⛔", "Don't eat this", `Contains ${names("AVOID").join(", ")}`]
       : result.overall === "CAUTION"
         ? ["CAUTION", "⚠️", "Be careful", `Check: ${names("CAUTION").join(", ")}`]
-        : ["SAFE", "✅", "Looks safe", "None of your allergens were found"];
+        : ["SAFE", "✅", "Looks safe", fromBarcode ? "None of your allergens in the database list" : "None of your allergens were found"];
   $("card").className = `card ${card[0]}`;
   $("card-icon").textContent = card[1]; $("card-title").textContent = card[2]; $("card-sub").textContent = card[3];
 
   // photo tips only when the photo was hard to read
-  const tips = unreadable ? ((fromPhoto && result.photo_warnings) || []) : [];
+  const tips = unreadable ? ((fromPhoto && result.photo_warnings) || []) : fromBarcode ? (result.notes || []) : [];
   $("photo-notes").hidden = tips.length === 0;
   $("photo-notes").replaceChildren(...tips.map((n) => { const p = document.createElement("p"); p.textContent = n; return p; }));
 
-  $("rows").hidden = unreadable;
-  const rows = [...result.verdicts].sort((a, b) => ORDER[a.status] - ORDER[b.status]);
+  $("rows").hidden = unreadable || notChecked;
+  const rows = [...(result.verdicts || [])].sort((a, b) => ORDER[a.status] - ORDER[b.status]);
   $("rows").replaceChildren(...rows.map((v) => {
     const li = document.createElement("li");
     const btn = document.createElement("button"); btn.type = "button"; btn.className = "row-btn";
@@ -261,7 +361,9 @@ function render() {
   }));
 
   $("retake-btn").hidden = !(unreadable && fromPhoto);
+  $("label-instead-btn").hidden = !notChecked;
   $("again-btn").hidden = unreadable && fromPhoto;
+  $("again-btn").textContent = fromBarcode ? "Scan another product" : "📷 Scan another label";
   $("scan-box").hidden = true;
   $("result").hidden = false;
 }
