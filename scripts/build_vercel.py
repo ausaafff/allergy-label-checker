@@ -3,7 +3,7 @@
 On Vercel the PHONE reads the photo (Tesseract.js, web/phone_ocr.js) and sends only text, because Vercel cannot
 install the Tesseract program. Vercel serves:
   public/            -> the phone page (index.html at "/", other files at "/static/...")
-  api/index.py       -> a Python function running our FastAPI checker for every "/api/..." request
+  app.py             -> the FastAPI checker (Vercel's FastAPI entry point) for the "/api/..." requests
   src/, models/, data/  -> code + small models + word lists, bundled into the function (vercel.json includeFiles)
 
 Run:     .venv/bin/python scripts/build_vercel.py
@@ -16,8 +16,12 @@ from importlib.metadata import version
 from label_checker.data import ROOT
 
 OUT = ROOT / "deploy" / "vercel"
+# Rebuild everything EXCEPT the Vercel project link (.vercel/) and its local token file (.env.local).
+KEEP = {".vercel", ".env.local", ".gitignore"}
 if OUT.exists():
-    shutil.rmtree(OUT)
+    for item in OUT.iterdir():
+        if item.name not in KEEP:
+            shutil.rmtree(item) if item.is_dir() else item.unlink()
 (OUT / "src").mkdir(parents=True)
 
 shutil.copytree(ROOT / "src" / "label_checker", OUT / "src" / "label_checker",
@@ -35,12 +39,13 @@ for f in (ROOT / "web").iterdir():
     if f.is_file():
         shutil.copy2(f, OUT / "public" / ("index.html" if f.name == "index.html" else f"static/{f.name}"))
 
-(OUT / "api").mkdir()
-(OUT / "api" / "index.py").write_text('''"""Vercel Python function: our FastAPI checker. The phone reads photos (no Tesseract program on Vercel)."""
+# FastAPI on Vercel: ONE entry file (app.py) exporting `app`; Vercel sends every non-static request to it.
+# (A first try used api/index.py + a rewrite rule: the function then saw the wrong path and answered 404.)
+(OUT / "app.py").write_text('''"""Vercel entry point: our FastAPI checker. The phone reads photos (no Tesseract program on Vercel)."""
 import os
 import sys
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(ROOT, "src"))
 os.environ.setdefault("LABEL_CHECKER_OCR", "none")
 
@@ -53,10 +58,9 @@ packages = ["fastapi", "pydantic", "python-multipart", "pillow", "numpy", "scipy
 (OUT / ".python-version").write_text("3.12\n")
 
 (OUT / "vercel.json").write_text(json.dumps({
-    "rewrites": [{"source": "/api/(.*)", "destination": "/api/index"}],
-    "functions": {"api/index.py": {"includeFiles": "{src,models,data}/**", "maxDuration": 60}},
+    "functions": {"app.py": {"includeFiles": "{src,models,data}/**", "maxDuration": 60}},
 }, indent=2) + "\n")
-(OUT / ".vercelignore").write_text("__pycache__\n*.pyc\n.DS_Store\n")
+(OUT / ".vercelignore").write_text("__pycache__\n*.pyc\n.DS_Store\n.env*\n.vercel\n")   # never upload tokens
 
 total = sum(f.stat().st_size for f in OUT.rglob("*") if f.is_file())
 print(f"Built {OUT} ({total / 1e6:.1f} MB, {sum(1 for f in OUT.rglob('*') if f.is_file())} files)")
