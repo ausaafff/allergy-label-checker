@@ -104,8 +104,9 @@ rules are expected to agree with it (see 4.2).
 The checker has five parts. Each one is a file in `src/label_checker/`.
 
 ```
-photo ──► OCR (read text) ──► find the ingredient list ──► parser ──► matcher (rules) + ML ──► result per allergy
-            ocr.py               extract.py                 parser.py    matcher.py   ml in pipeline.py
+photo ─► OCR ─► find the ingredient list ─► parser ─► rules + ML ─► result per allergy
+         ocr.py    extract.py                parser.py   matcher.py
+                                                         pipeline.py
 ```
 
 ### 3.1 Allergen name lists (`allergens.py`)
@@ -321,8 +322,8 @@ Ordered by how much each would help:
 ## 9. How to reproduce
 
 ```bash
-./reproduce.sh --dry-run   # list all 30 steps
-./reproduce.sh             # run them (several hours; downloads are skipped if already present)
+./reproduce.sh --dry-run   # list all 31 steps
+./reproduce.sh             # run them (several hours)
 ```
 
 The full run includes downloading 1.5 GB, cleaning and splitting the data, the notebooks, rules, ML training,
@@ -335,7 +336,7 @@ a few numbers may differ slightly.
 | Folder | Contents |
 |---|---|
 | `src/label_checker/` | the checker: allergens, parser, matcher, OCR, list finder, photo quality, pipeline, API |
-| `scripts/1_data … 5_app/` | one folder per phase; every result is made by one of these |
+| `scripts/1_data … 6_report/` | one folder per phase; every result is made by one of these |
 | `reports/` | all result tables (CSV / Markdown) quoted in this report |
 | `reference/` | rulebook + AI-checked reference labels (frozen) |
 | `notebooks/` | data exploration and data quality |

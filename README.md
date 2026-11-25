@@ -21,7 +21,7 @@ On a Mac, photos are read with Apple Vision.
 
 ## Reproduce every result
 ```bash
-./reproduce.sh --dry-run    # list the 30 steps
+./reproduce.sh --dry-run    # list the 31 steps
 ./reproduce.sh              # run everything (several hours: downloads + training)
 ```
 
