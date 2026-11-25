@@ -27,9 +27,9 @@ def test_check_text_avoid_with_reason():
     assert r.json()["overall"] == "AVOID" and "whey" in v["reasons"][0]
 
 
-def test_other_allergy_never_green():
-    r = client.post("/api/check-text", json={"text": "apple, banana", "allergies": [{"name": "kiwi"}]})
-    assert r.json()["overall"] == "CAUTION"
+def test_basic_check_allergy_not_found_is_marked():
+    r = client.post("/api/check-text", json={"text": "apple, banana", "allergies": [{"name": "kiwi"}]}).json()
+    assert r["overall"] == "SAFE" and r["verdicts"][0]["evidence"] == "not found (basic check)"
 
 
 def test_allergy_names_shows_list_and_level():
@@ -62,3 +62,8 @@ def test_phone_mode_when_server_cannot_read_photos(monkeypatch):
     r = client.post("/api/check-photo", files={"photo": ("x.png", b"123", "image/png")},
                     data={"allergies": json.dumps([{"name": "milk"}])})
     assert r.status_code == 503
+
+
+def test_short_typed_text_is_checked_not_called_unreadable():
+    r = client.post("/api/check-text", json={"text": "Milk", "allergies": [{"name": "milk"}]}).json()
+    assert r["overall"] == "AVOID" and r["notes"] == []

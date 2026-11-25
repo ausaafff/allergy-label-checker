@@ -61,10 +61,11 @@ def test_common_words_are_not_treated_as_misspellings():
     assert status("Mild salsa, tomato", "milk") == SAFE                 # mild is not milk
 
 
-def test_not_core_allergy_not_found_is_caution_never_safe():
+def test_basic_check_allergy_not_found_is_safe_but_marked():
+    # Changed by the student's decision (2026-11-25): basic-check allergies may be green, clearly marked.
     kiwi = build_allergen("kiwi", extra_names=["chinese gooseberry"])
     r = check("Apple, banana, sugar", [kiwi])
-    assert r.overall == CAUTION
+    assert r.overall == SAFE and "basic check" in r.per_allergen["kiwi"].reason.lower()
 
 
 def test_not_core_allergy_found_is_avoid():

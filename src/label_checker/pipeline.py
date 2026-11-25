@@ -84,7 +84,7 @@ def analyse_text(text: str, profile: list[Allergen], use_extraction: bool = True
     _, _, line_model = load_models()
     ex = extract(text, line_model) if use_extraction else Extraction(text, "whole text", (0, len(text)))
     notes = []
-    if len(re.findall(r"[A-Za-z]", text)) < MIN_LETTERS:
+    if from_photo and len(re.findall(r"[A-Za-z]", text)) < MIN_LETTERS:   # photos only: "Milk" typed is fine
         notes.append("Almost no text could be read. Take a sharper, closer photo, or type the ingredients.")
     elif from_photo:
         # Phase 4 showed SAFE-from-photo was wrong 10.7% of the time, so photos need extra caution.
@@ -108,7 +108,7 @@ def analyse_text(text: str, profile: list[Allergen], use_extraction: bool = True
         r = main.per_allergen[a.key]
         status, reasons, evidence = r.status, [r.reason], _evidence(r)
         if not r.findings and a.level not in ("core", "member"):
-            evidence = "not found (basic check only)"
+            evidence = "not found (basic check)"
         elif status == SAFE:
             evidence = "not found"
         if status == SAFE and a.key in ml_hits:

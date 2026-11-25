@@ -4,9 +4,8 @@ For each allergy in the user's profile:
   AVOID   (red)    : an allergen name is in the ingredients, or in a "Contains: ..." statement.
   CAUTION (yellow) : only in a "may contain" warning, OR only an unsure word ("lecithin" with no source),
                      OR only a probable misspelling ("pearut" -> peanut). A guess is never treated as certain.
-                     Also: any allergy that is NOT one of our 9 core allergens and was not found
-                     (we cannot fully check it -> never green).
-  SAFE    (green)  : core allergen, nothing found.
+  SAFE    (green)  : nothing found. For "basic check" allergies (not one of our tested groups) the reason says
+                     which names were searched (student's decision, 2026-11-25; earlier these were never green).
 The overall result is the worst of all allergies. Every finding keeps the word that caused it (the "why").
 """
 from __future__ import annotations
@@ -186,10 +185,10 @@ def check(text_or_parsed, profile: list[Allergen]) -> CheckResult:
                       "group": f"The label mentions '{f.text}', which may include {a.display_name.lower()}."
                       }[f.kind]
         elif a.level not in ("core", "member"):
-            status = CAUTION
-            reason = (f"{a.display_name} not found in: {', '.join(a.names[:8])}"
-                      f"{'...' if len(a.names) > 8 else ''}. We cannot fully check {a.display_name.lower()}, "
-                      f"read the label yourself.")
+            # Student's decision (2026-11-25): a basic-check allergy that is not found may be green, clearly marked.
+            status = SAFE
+            reason = (f"No {a.display_name.lower()} found. Basic check: we searched for "
+                      f"{', '.join(a.names[:8])}{'...' if len(a.names) > 8 else ''}.")
         elif notes:
             status = CAUTION
             reason = "No ingredients could be read."

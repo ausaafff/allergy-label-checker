@@ -3,15 +3,15 @@
  * Flow: first time -> welcome -> pick allergies -> scan.  Every time after -> straight to scan.
  * - The allergy profile is saved ONLY on this phone (localStorage). No account.
  * - Photos are never saved: read on the phone (Vercel) or in the server's memory (Mac).
- * - Safety rule: a photo result is never shown green until the user confirms the text matches the label.
- *   If an allergen is already found (red/amber), the result is shown at once (no extra tap).
+ * - A clear photo with none of the allergens is shown green at once (student's decision, 2026-11-25).
+ *   A photo that could not be read well gives "Couldn't read the label" + Retake, never a guess.
  */
 "use strict";
 
 const STORE_KEY = "allergyProfile.v2";
 const OLD_KEY = "allergyProfile.v1";
 const $ = (id) => document.getElementById(id);
-const ORDER = { AVOID: 0, CAUTION: 1, NOTFOUND: 2, SAFE: 3 };
+const ORDER = { AVOID: 0, CAUTION: 1, SAFE: 2 };
 
 let catalogue = { core: [], members: [], presets: [] };
 let profile = loadProfile();     // { core: [keys], members: [names], others: [{name, extra_names}], onboarded }
@@ -153,7 +153,7 @@ async function shrink(file, maxSide = 2000) {
 
 function setBusy(on) {
   $("busy").hidden = !on;
-  if (on) { $("scan-box").hidden = true; $("result").hidden = true; $("error").hidden = true; }
+  if (on) { $("scan-box").hidden = true; $("result").hidden = true; $("error").hidden = true; $("type-box").hidden = true; }
 }
 
 async function scan(file) {
@@ -174,7 +174,7 @@ async function scan(file) {
       form.append("allergies", JSON.stringify(payload()));
       result = await api("/api/check-photo", { method: "POST", body: form }, 240000);
     }
-    current = { result, fromPhoto: true, confirmed: false };
+    current = { result, fromPhoto: true };
     render();
   } catch (e) {
     showError(e.message);
@@ -188,80 +188,65 @@ $("cam-input").addEventListener("change", (e) => { scan(e.target.files[0]); e.ta
 $("gallery-input").addEventListener("change", (e) => { scan(e.target.files[0]); e.target.value = ""; });
 $("tips-btn").addEventListener("click", () => { $("tips").hidden = !$("tips").hidden; });
 
-async function checkText(confirmed) {
+async function checkTyped() {
   const text = $("ing-text").value.trim();
-  if (!text) { showError("Type or paste the ingredient list first."); return; }
-  const btn = confirmed ? $("confirm-btn") : $("recheck-btn");
-  const label = btn.textContent;
+  if (!text) { $("ing-text").focus(); return; }
+  const btn = $("type-check");
   btn.disabled = true; btn.textContent = "Checking…";
   try {
     const result = await postJSON("/api/check-text", { text, allergies: payload(), from_photo: false }, 60000);
-    result.ocr_text = current && current.result ? current.result.ocr_text : text;
-    current = { result, fromPhoto: false, confirmed: true };
-    render(true);
+    current = { result, fromPhoto: false };
+    $("type-box").hidden = true;
+    render();
   } catch (e) { showError(e.message); }
-  finally { btn.disabled = false; btn.textContent = label; }
+  finally { btn.disabled = false; btn.textContent = "Check"; }
 }
-$("confirm-btn").addEventListener("click", () => checkText(true));
-$("recheck-btn").addEventListener("click", () => checkText(false));
+$("type-check").addEventListener("click", checkTyped);
 $("type-btn").addEventListener("click", () => {
-  current = { result: null, fromPhoto: false, confirmed: true };
-  $("scan-box").hidden = true; $("result").hidden = false; $("error").hidden = true;
-  $("card").hidden = true; $("rows").hidden = true; $("photo-notes").hidden = true;
-  $("text-toggle-label").textContent = "Type or paste the ingredients";
-  openText(true); $("confirm-btn").hidden = true; $("recheck-btn").textContent = "Check";
-  $("ing-text").value = ""; $("ing-text").focus();
+  $("scan-box").hidden = true; $("result").hidden = true; $("error").hidden = true;
+  $("type-box").hidden = false; $("ing-text").value = ""; $("ing-text").focus();
 });
+$("type-cancel").addEventListener("click", () => { $("type-box").hidden = true; $("scan-box").hidden = false; });
 $("again-btn").addEventListener("click", () => {
   current = null; $("result").hidden = true; $("scan-box").hidden = false; $("error").hidden = true;
   window.scrollTo({ top: 0, behavior: "smooth" });
 });
-
-function openText(open) {
-  $("text-panel").hidden = !open;
-  $("text-toggle").setAttribute("aria-expanded", String(open));
-}
-$("text-toggle").addEventListener("click", () => openText($("text-panel").hidden));
+$("retake-btn").addEventListener("click", () => $("cam-input").click());
 
 // ------------------------------------------------------------ result
-function render(keepText = false) {
-  const { result, fromPhoto, confirmed } = current;
-  const statuses = result.verdicts.map((v) => v.status);
-  const needsConfirm = fromPhoto && !confirmed && result.overall === "SAFE";
-  const shown = (s) => (fromPhoto && !confirmed && s === "SAFE" ? "NOTFOUND" : s);
-
+function render() {
+  const { result, fromPhoto } = current;
+  const notes = [...(result.notes || []), ...((fromPhoto && result.photo_warnings) || [])];
+  const unreadable = (result.notes || []).length > 0 && result.overall !== "AVOID";
   const names = (s) => result.verdicts.filter((v) => v.status === s).map((v) => v.name);
-  const card = needsConfirm
-    ? ["CONFIRM", "🔍", "Check the text first", "Nothing found yet. Make sure the text below matches the label."]
+
+  const card = unreadable
+    ? ["UNREAD", "📷", "Couldn't read the label", "Take the photo again: closer, straight and without glare."]
     : result.overall === "AVOID"
       ? ["AVOID", "⛔", "Don't eat this", `Contains ${names("AVOID").join(", ")}`]
       : result.overall === "CAUTION"
-        ? ["CAUTION", "⚠️", "Be careful", (result.notes || []).length
-            ? "Couldn't read the label clearly. Retake the photo or fix the text below."
-            : `Check: ${names("CAUTION").join(", ")}`]
+        ? ["CAUTION", "⚠️", "Be careful", `Check: ${names("CAUTION").join(", ")}`]
         : ["SAFE", "✅", "Looks safe", "None of your allergens were found"];
   $("card").className = `card ${card[0]}`;
-  $("card").hidden = false;
   $("card-icon").textContent = card[1]; $("card-title").textContent = card[2]; $("card-sub").textContent = card[3];
 
-  const notes = [...(result.notes || []), ...((fromPhoto && result.photo_warnings) || [])];
-  $("photo-notes").hidden = notes.length === 0;
-  $("photo-notes").replaceChildren(...notes.map((n) => { const p = document.createElement("p"); p.textContent = n; return p; }));
+  // photo tips only when the photo was hard to read
+  const tips = unreadable ? ((fromPhoto && result.photo_warnings) || []) : [];
+  $("photo-notes").hidden = tips.length === 0;
+  $("photo-notes").replaceChildren(...tips.map((n) => { const p = document.createElement("p"); p.textContent = n; return p; }));
 
-  const rows = [...result.verdicts].sort((a, b) => ORDER[shown(a.status)] - ORDER[shown(b.status)]);
-  $("rows").hidden = false;
+  $("rows").hidden = unreadable;
+  const rows = [...result.verdicts].sort((a, b) => ORDER[a.status] - ORDER[b.status]);
   $("rows").replaceChildren(...rows.map((v) => {
-    const st = shown(v.status);
     const li = document.createElement("li");
     const btn = document.createElement("button"); btn.type = "button"; btn.className = "row-btn";
-    const dot = document.createElement("span"); dot.className = `dot ${st}`;
+    const dot = document.createElement("span"); dot.className = `dot ${v.status}`;
     const mid = document.createElement("span");
     const name = document.createElement("span"); name.className = "row-name"; name.textContent = v.name;
-    const ev = document.createElement("span"); ev.className = "row-ev";
-    ev.textContent = st === "NOTFOUND" ? "not found in the text read" : (v.evidence || "");
+    const ev = document.createElement("span"); ev.className = "row-ev"; ev.textContent = v.evidence || "";
     mid.append(name, ev);
-    const pill = document.createElement("span"); pill.className = `row-status ${st}`;
-    pill.textContent = { AVOID: "AVOID", CAUTION: "CAREFUL", SAFE: "OK", NOTFOUND: "—" }[st];
+    const pill = document.createElement("span"); pill.className = `row-status ${v.status}`;
+    pill.textContent = { AVOID: "Avoid", CAUTION: "Careful", SAFE: "OK" }[v.status];
     btn.append(dot, mid, pill);
     const why = document.createElement("div"); why.className = "why"; why.hidden = true; why.textContent = v.reasons[0];
     btn.addEventListener("click", () => { why.hidden = !why.hidden; });
@@ -269,12 +254,8 @@ function render(keepText = false) {
     return li;
   }));
 
-  if (!keepText) $("ing-text").value = result.ingredient_text || result.ocr_text || "";
-  $("text-toggle-label").textContent = needsConfirm ? "Does this match the label?" : "Text read from the label (tap to fix)";
-  $("text-box").classList.toggle("attention", needsConfirm);
-  $("confirm-btn").hidden = !needsConfirm;
-  $("recheck-btn").textContent = "Re-check text";
-  openText(needsConfirm);
+  $("retake-btn").hidden = !(unreadable && fromPhoto);
+  $("again-btn").hidden = unreadable && fromPhoto;
   $("scan-box").hidden = true;
   $("result").hidden = false;
 }

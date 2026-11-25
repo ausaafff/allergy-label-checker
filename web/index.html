@@ -6,7 +6,7 @@
   <meta name="color-scheme" content="light">
   <title>Label Check</title>
   <meta name="description" content="Take a photo of a food label and check it against your allergies.">
-  <meta name="theme-color" content="#ffffff">
+  <meta name="theme-color" content="#f7f5f0">
   <link rel="manifest" href="/static/manifest.webmanifest">
   <link rel="icon" href="/static/icon-192.png">
   <link rel="apple-touch-icon" href="/static/icon-180.png">
@@ -96,6 +96,15 @@
         <p id="busy-slow" class="muted small" hidden>The first photo also downloads the reader (once).</p>
       </div>
 
+      <div id="type-box" class="type-box" hidden>
+        <label for="ing-text" class="type-label">Type or paste the ingredients</label>
+        <textarea id="ing-text" rows="6" spellcheck="false"></textarea>
+        <div class="row2">
+          <button id="type-cancel" class="btn" type="button">Cancel</button>
+          <button id="type-check" class="btn primary" type="button">Check</button>
+        </div>
+      </div>
+
       <div id="result" hidden>
         <div id="card" class="card" role="status" aria-live="polite">
           <div id="card-icon" class="card-icon"></div>
@@ -109,19 +118,7 @@
 
         <ul id="rows" class="rows"></ul>
 
-        <div id="text-box" class="text-box">
-          <button id="text-toggle" class="text-toggle" type="button" aria-expanded="false">
-            <span id="text-toggle-label">Text read from the label</span><span class="chev">›</span>
-          </button>
-          <div id="text-panel" hidden>
-            <textarea id="ing-text" rows="6" spellcheck="false" aria-label="Ingredient text"></textarea>
-            <div class="row2">
-              <button id="confirm-btn" class="btn primary" type="button" hidden>✓ Matches the label</button>
-              <button id="recheck-btn" class="btn" type="button">Re-check text</button>
-            </div>
-          </div>
-        </div>
-
+        <button id="retake-btn" class="btn primary wide" type="button" hidden>📷 Retake photo</button>
         <button id="again-btn" class="btn wide" type="button">📷 Scan another label</button>
       </div>
 
