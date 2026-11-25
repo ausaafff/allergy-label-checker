@@ -74,6 +74,9 @@ step "FINAL photo evaluation (200 test photos)"            $PY scripts/4_photos/
 # ---- Phase 5: app package
 step "Build the Vercel app folder"                         $PY scripts/5_app/build_vercel.py
 
+# ---- Phase 7: new features
+step "Barcode scan on 300 validation products (live OFF, cached)" $PY scripts/7_features/evaluate_barcode.py
+
 # ---- Phase 6: report
 step "Make REPORT.pdf from REPORT.md"                      $PY scripts/6_report/make_pdf.py
 

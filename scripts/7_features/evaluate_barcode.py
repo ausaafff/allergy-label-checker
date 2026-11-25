@@ -87,7 +87,7 @@ def main():
             a_txt = analyse_text(r.ingredients_text, profile, use_extraction=False)
             row.update(same_text=norm(text) == norm(r.ingredients_text), items=info.items,
                        age_years=info.age_years, short=info.items < bc.MIN_ITEMS,
-                       old=info.age_years is None or info.age_years > bc.MAX_AGE_YEARS)
+                       old=info.age_years is None or info.age_years > bc.OLD_ENTRY_YEARS)
             for k in keys:
                 vb, vt = a_bar.verdicts[k], a_txt.verdicts[k]
                 row[f"bar_{k}"], row[f"txt_{k}"], row[f"ev_{k}"] = vb.status, vt.status, vb.evidence
@@ -147,9 +147,9 @@ def report(df, keys):
         "## 5. How often the extra safety rules fire", "",
         f"| Rule | Products / pairs |", "|---|---|",
         f"| Short list (< {bc.MIN_ITEMS} ingredients) | {pct(int(ok.short.sum()), len(ok))} products |",
-        f"| Old entry (> {bc.MAX_AGE_YEARS} years since update) | {pct(int(ok.old.sum()), len(ok))} products |",
+        f"| Old entry (> {bc.OLD_ENTRY_YEARS} years since update; shown as a date only, no longer changes the result) | {pct(int(ok.old.sum()), len(ok))} products |",
         f"| Database tag turned a 'not found' into CAUTION | {pct(tag_fired, len(pairs))} pairs |",
-        f"| 'Entry unsure' (short/old) turned a 'not found' into CAUTION | {pct(unsure, len(pairs))} pairs |",
+        f"| 'Entry unsure' (short list) turned a 'not found' into CAUTION | {pct(unsure, len(pairs))} pairs |",
         f"| Whole product green (all 9 SAFE): barcode route | {pct(int(green_prod), len(ok))} |",
         f"| Whole product green (all 9 SAFE): text route | {pct(int(green_txt), len(ok))} |", "",
         f"Age of entries (years since last update): median {ages.median():.1f}, "

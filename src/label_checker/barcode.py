@@ -8,9 +8,11 @@ Safety rules on top of the normal checker (a result can only get MORE careful, n
   1. Database allergen tag for your allergy, but the text has nothing          -> CAUTION ("sources disagree")
   2. Database "traces" tag for your allergy, text has nothing                  -> CAUTION ("may contain")
   3. Very short list (fewer than MIN_ITEMS ingredients) -> maybe incomplete     -> SAFE becomes CAUTION
-  4. Not updated for MAX_AGE_YEARS years -> recipe may have changed             -> SAFE becomes CAUTION
-  5. No English ingredient text / product not found -> not checked, scan the label instead.
-MIN_ITEMS and MAX_AGE_YEARS are design choices (safety first), not tuned numbers.
+  4. No English ingredient text / product not found -> not checked, scan the label instead.
+MIN_ITEMS is a design choice (safety first), not a tuned number.
+The entry's age is SHOWN (last-updated date) but does not change the result: an 'older than 5 years -> CAUTION'
+rule fired on 37% of 300 validation products and caught no extra allergens (reports/barcode_results.md), so the
+student chose to drop it (2026-11-26).
 
 Privacy: only the barcode number is sent to Open Food Facts (never the user's allergies or photos).
 """
@@ -32,7 +34,7 @@ FIELDS = ("code,product_name,brands,lang,ingredients_text,ingredients_text_en,al
           "last_modified_t")
 USER_AGENT = "AllergyLabelChecker/1.0 (student project)"     # OFF asks apps to name themselves
 MIN_ITEMS = 3
-MAX_AGE_YEARS = 5
+OLD_ENTRY_YEARS = 5          # only for reporting how many entries are old; does not change results
 
 # Open Food Facts allergen tag(s) for each allergen key. Anything else: "en:<key>" (e.g. en:celery, en:mustard).
 OFF_TAGS = {"milk": ["en:milk"], "egg": ["en:eggs"], "peanut": ["en:peanuts"], "tree_nuts": ["en:nuts"],
@@ -118,9 +120,6 @@ def analyse_product(code: str, p: dict, profile: list[Allergen], now: float | No
     if info.items < MIN_ITEMS:
         notes.append(f"The database lists only {info.items} ingredient(s); the entry may be incomplete. "
                      "Check the pack.")
-    if info.age_years is None or info.age_years > MAX_AGE_YEARS:
-        notes.append("This database entry has not been updated for a long time; the recipe may have changed. "
-                     "Check the pack.")
 
     allergen_tags, trace_tags = set(p.get("allergens_tags") or []), set(p.get("traces_tags") or [])
     for key, v in a.verdicts.items():
@@ -138,7 +137,7 @@ def analyse_product(code: str, p: dict, profile: list[Allergen], now: float | No
                 "database tag: may contain")
         elif v.status == SAFE and notes:
             a.verdicts[key] = AllergyVerdict(v.allergen, CAUTION, [
-                f"Not found in the database text, but the entry may be incomplete or old. Check the pack."],
+                f"Not found in the database text, but the entry may be incomplete. Check the pack."],
                 "not found (database entry unsure)")
 
     a.notes = notes + a.notes

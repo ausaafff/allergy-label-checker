@@ -20,7 +20,7 @@ Live English text identical to the snapshot text (after lower-casing, ignoring p
 
 ## 3. Barcode result vs checking the snapshot text (per allergen)
 
-Same result: 1678/2673 (62.8%). Barcode MORE careful: 995/2673 (37.2%). Barcode LESS careful (dangerous direction): 0/2673 (0.0%).
+Same result: 2443/2673 (91.4%). Barcode MORE careful: 230/2673 (8.6%). Barcode LESS careful (dangerous direction): 0/2673 (0.0%).
 
 ## 4. Against Open Food Facts' own labels (snapshot; agreement with OFF, not truth)
 
@@ -32,10 +32,10 @@ Any warning (CAUTION or AVOID) by barcode route: 420/420 (100.0%); by text route
 | Rule | Products / pairs |
 |---|---|
 | Short list (< 3 ingredients) | 25/297 (8.4%) products |
-| Old entry (> 5 years since update) | 110/297 (37.0%) products |
+| Old entry (> 5 years since update; shown as a date only, no longer changes the result) | 110/297 (37.0%) products |
 | Database tag turned a 'not found' into CAUTION | 24/2673 (0.9%) pairs |
-| 'Entry unsure' (short/old) turned a 'not found' into CAUTION | 971/2673 (36.3%) pairs |
-| Whole product green (all 9 SAFE): barcode route | 58/297 (19.5%) |
+| 'Entry unsure' (short list) turned a 'not found' into CAUTION | 206/2673 (7.7%) pairs |
+| Whole product green (all 9 SAFE): barcode route | 86/297 (29.0%) |
 | Whole product green (all 9 SAFE): text route | 98/297 (33.0%) |
 
 Age of entries (years since last update): median 1.8, 90th percentile 6.6, max 9.7.

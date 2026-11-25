@@ -48,10 +48,11 @@ def test_member_uses_group_tag():
     assert a.verdicts["cashew"].status == "CAUTION"
 
 
-def test_short_or_old_entry_never_safe():
+def test_short_entry_never_safe_but_old_entry_can_be():
     prof = [build_profile_allergen("milk", [])]
     assert bc.analyse_product("3017620422003", product("sugar, palm oil"), prof)[0].overall == "CAUTION"
-    assert bc.analyse_product("3017620422003", product("sugar, oil, salt", age_days=6 * 365), prof)[0].overall == "CAUTION"
+    old, info = bc.analyse_product("3017620422003", product("sugar, oil, salt", age_days=6 * 365), prof)
+    assert old.overall == "SAFE" and info.age_years > 5 and info.last_modified      # date shown, result unchanged
     assert bc.analyse_product("3017620422003", product("sugar, oil, salt"), prof)[0].overall == "SAFE"
 
 
