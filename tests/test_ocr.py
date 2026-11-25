@@ -24,3 +24,10 @@ def test_reads_dark_text_on_light():
 
 def test_reads_white_text_on_dark_background():
     assert "MILK" in read_photo(_label_png("INGREDIENTS: SUGAR, MILK", fg="white", bg="black")).upper()
+
+
+def test_sideways_photo_is_rotated_and_read():
+    img = Image.open(io.BytesIO(_label_png("INGREDIENTS: SUGAR, WHEAT FLOUR, MILK POWDER, SALT, PALM OIL, COCOA"))).rotate(90, expand=True)
+    buf = io.BytesIO(); img.save(buf, format="PNG")
+    vocab = {w: 1000 for w in ["ingredients", "sugar", "wheat", "flour", "milk", "powder", "salt", "palm", "oil", "cocoa"]}
+    assert "WHEAT" in read_photo(buf.getvalue(), vocab=vocab).upper()

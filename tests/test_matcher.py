@@ -120,3 +120,11 @@ def test_user_added_e_number_is_found():
 
 def test_e_number_does_not_change_lecithin_rule():
     assert status("Sugar, emulsifier (e322)", "soy") == SAFE          # unchanged behaviour for the core 9
+
+
+def test_treenuts_written_as_one_word():
+    assert status("Sugar. May contain traces of Soy&TreeNuts.", "tree_nuts") == CAUTION
+
+
+def test_eu_gluten_wording():
+    assert status("Rice. May contain cereals containing gluten.", "wheat_gluten") == CAUTION

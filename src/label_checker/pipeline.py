@@ -67,13 +67,23 @@ def _ml_positive(text: str, keys: list[str]) -> dict[str, float]:
 
 
 def analyse_text(text: str, profile: list[Allergen], use_extraction: bool = True, use_ml: bool = True,
-                 use_whole_text: bool = True) -> Analysis:
+                 use_whole_text: bool = True, from_photo: bool = False) -> Analysis:
     text = text or ""
     _, _, line_model = load_models()
     ex = extract(text, line_model) if use_extraction else Extraction(text, "whole text", (0, len(text)))
     notes = []
     if len(re.findall(r"[A-Za-z]", text)) < MIN_LETTERS:
         notes.append("Almost no text could be read. Take a sharper, closer photo, or type the ingredients.")
+    elif from_photo:
+        # Phase 4 showed SAFE-from-photo was wrong 10.7% of the time, so photos need extra caution.
+        from .matcher import _word_counts
+        from .ocr import READABLE_FOOD_WORDS, _food_word_score
+        if _food_word_score(text, _word_counts()) < READABLE_FOOD_WORDS:
+            notes.append("The photo could not be read well (few recognisable food words). "
+                         "Retake it closer, straight and without glare, or correct the text.")
+        elif ex.method == "whole text":
+            notes.append("No ingredient list was found in the photo (no 'Ingredients' heading). "
+                         "Check that the photo shows the ingredients, or correct the text.")
 
     main: CheckResult = check(ex.text, profile)
     whole: CheckResult | None = check(text, profile) if (use_whole_text and ex.method != "whole text") else None
@@ -94,7 +104,7 @@ def analyse_text(text: str, profile: list[Allergen], use_extraction: bool = True
             reasons = [f"'{word}' is mentioned elsewhere on the pack (outside the ingredient list). Check the label."]
         if notes and status == SAFE:
             status = CAUTION
-            reasons = ["Could not read the label well enough to be sure."]
+            reasons = ["Not checked reliably: " + notes[0]]
         verdicts[a.key] = AllergyVerdict(a, status, reasons)
 
     order = {SAFE: 0, CAUTION: 1, AVOID: 2}
@@ -104,4 +114,4 @@ def analyse_text(text: str, profile: list[Allergen], use_extraction: bool = True
 
 def analyse_photo(data: bytes, profile: list[Allergen], **kw) -> Analysis:
     from .ocr import read_photo
-    return analyse_text(read_photo(data), profile, **kw)
+    return analyse_text(read_photo(data), profile, from_photo=True, **kw)

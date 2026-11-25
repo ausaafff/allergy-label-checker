@@ -108,6 +108,23 @@ def ocr_image(img: Image.Image, recipe: str = "soft_gray", psm: int = 6) -> str:
     return pytesseract.image_to_string(cleaned, lang="eng", config=f"--psm {psm}")
 
 
-def read_photo(data: bytes, recipe: str = "soft_gray", psm: int = 6) -> str:
-    """Bytes of a photo -> OCR text. Nothing is written to disk."""
-    return ocr_image(load_image(data), recipe, psm)
+READABLE_FOOD_WORDS = 15   # chosen on the 40 VALIDATION photos (scripts in Phase 5 step notes)
+
+
+def read_photo(data: bytes, recipe: str = "soft_gray", psm: int = 6, vocab: dict | None = None) -> str:
+    """Bytes of a photo -> OCR text. Nothing is written to disk.
+    If the first reading has few real food words, the photo may be sideways or upside down
+    (found on the student's own photo IMG_9654): try 90/270/180 degrees and keep the best reading."""
+    if vocab is None:
+        from .matcher import _word_counts
+        vocab = _word_counts()
+    img = load_image(data)
+    best_text = ocr_image(img, recipe, psm)
+    best_score = _food_word_score(best_text, vocab)
+    if best_score < READABLE_FOOD_WORDS and vocab:
+        for angle in (90, 270, 180):
+            text = ocr_image(img.rotate(angle, expand=True), recipe, psm)
+            score = _food_word_score(text, vocab)
+            if score > best_score:
+                best_text, best_score = text, score
+    return best_text

@@ -77,7 +77,9 @@ _CORE = {
         display_name="Tree nuts",
         names=["almond", "cashew", "walnut", "pecan", "hazelnut", "filbert", "pistachio", "macadamia",
                "brazil nut", "pine nut", "chestnut", "praline", "marzipan", "frangipane", "nut", "nut oil",
-               "almond oil", "walnut oil", "tree nut", "nut paste", "gianduja"],
+               "almond oil", "walnut oil", "tree nut", "nut paste", "gianduja",
+               # gap found at the Phase 3 test (R154) and again on the student's photo (OCR "Soy&TreeNuts"):
+               "treenut"],
         not_names=["coconut", "nutmeg", "water chestnut", "butternut", "doughnut", "donut", "peanut",
                    "ground nut", "groundnut", "monkey nut", "nut-free", "nut free", "shea nut", "nutrition",
                    "nutritional", "nutrient", "tiger nut", "betel nut", "areca nut", "kola nut", "cola nut",
@@ -97,6 +99,8 @@ _CORE = {
                "farro", "einkorn", "bulgur", "couscous", "seitan", "triticale", "barley", "rye", "malt",
                "malt extract", "malt vinegar", "malted barley", "oat", "oats", "breadcrumb", "bread crumb",
                "bread", "pasta", "noodle", "brewer's yeast", "beer", "ale", "graham",
+               # EU wording; gap found at the Phase 3 test (R146 "cereals" in a warning):
+               "cereals containing gluten", "cereal containing gluten", "gluten cereals",
                # Indian label names (added from general knowledge, after the rulebook):
                "maida", "atta", "sooji", "suji", "rava", "dalia"],
         not_names=["buckwheat", "rice flour", "corn flour", "cornflour", "maize flour", "potato flour",

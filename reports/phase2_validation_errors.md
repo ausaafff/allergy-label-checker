@@ -36,16 +36,16 @@ Up to 8 random examples per allergen. Remember: OFF labels have mistakes too.
 - แป้งสาลี / Wheat Flour น้ำตาล/Sugar มาการีน / Margarine ไข่ไก่ / Eggs เม็ดช็อกโกแลตชิพ | Chocolate Chips เม็ดมะม่วงหิมพานต์ / Cashew Nut ครีมเทียม / Cream Powder ผงโกโก้/Cocoa Powder อิมัลซิไฟเออร์ / Emulsifier (INS 471, INS 322), สาร Raising Agent (INS 500), INS 341), INS 4500) INS สารทำให้คงตัว / 
 - Sugar, cocoa butter, whole milk powder, cream powder (milk), cocoa mass, emulsifier (lecithin), vanillin. Cocoa solids: 30% minimum. Milk solids: 26% minimum.
 
-## tree_nuts: 82 products
+## tree_nuts: 73 products
 
-- _WHEAT_ Flour (_WHEAT_ Flour, Calcium Carbonate, Iron, Niacin, Thiamin), Rapeseed Oil, Sugar, Clotted Cream (4 %) (_MlLK_), Butter (_MlLK_), Salt, Natural Flavouring.
-- Cardamom Bun (Wheat Flour, Water, Sugar, Margarine (Palm Oil, Rapeseed Oil, Water, Salt, Emulsifiers: Lecithins, Mono - and Diglycerides of Fatty Acids, Polyglycerol Esters of Fatty Acids; Acidity Regulator: Citric Acid, Natural Flavouring), Apricot Kernels, Egg, Butter (Milk), Yeast, Bakery Mix (Wh
-- sugar, whole egg , wheat flour , butter (7%), cream (7%), glucose syrup, schmand ( milk ), chocolate (6%) (sugar, cocoa mass, cocoa butter, emulsifier soy lecithins ), vegetable oil (rape), milk chocolate (49%) (sugar, cocoa butter, whole milk powder, cocoa mass, emulsifier soy lecithins ), heavily 
-- Fresh Coriander Leaves(30%), Green Chilli(15%), Tamarind(6%), Ginger(5%), Coconut(5%), Water, Corn Oil, Salt, Sugar, Onion, Black Pepper, Cumin, Acidity Regulator(INS 260), Emulsifier (INS 415), Preservative (INS 211), Permitted Food Colour(INS 133 & INS 102). ALLERGEN : Contains Treenuts. The produ
-- water, strawberries (10.9%) (fruit (7%), concentrate juice (3.9%)), peeled soybeans (9.7%), sugar/sugar, acidity regulators (citric acid, sodium citrates, malic acid), stabiliser (pectin), tricalcium phosphate, beetroot extract, natural flavouring, sea salt, carrot extract, antioxidants (tocopherol-
-- glucose-fructose syrup, rye flour , 10 % honey, sugar, baking powders: carbonates, sodium diphosphates, aromas, 0,1 %), spices,
-- 45% cacao, milk powder, sugar, pure cocoa butter, GMO-free soya lecithin
-- cane sugar, defatted cocoa, natural (22%), cream, cereal kola-malted (wheat flour, malt extract from barley, natural aroma: kola nut extract), mineral salts (calcium, phosphorus), flavourings,salt
+- nutritional value 100 g 2320 kj 557 kcal energy value fat 36 g of which saturates 14 g carbohydrates 49 g of which sugars 47 g fiber protein salt 3.9 g 7.7 g 0.20 g 16.7 g 387 kj 93 kcal 5 903189 076314 ,gt, 6.0 g 2.4g 8.19 7.9g 0.6g 1.3 g 0.03 g reference intake of an average adult (8400 kj/2000 kc
+- natural , artificial flavours, cellulose gum, xanthan gun acesulfame potassium, sucralose, non-medicinal ingredients: natural and artificial flavours, carboxymethylcellulose, xanthan gum, acesulfame-k, sucralose, solat 140 mg 56 mg allergen warning: contains milk and soy, this product was made in a 
+- SUGAR, APRICOT KERNELS, WHEAT FLOUR, EGG WHITE, AMMONIUM BICARBONATE (AS LEAVENING AGENT), ARTIFICIAL FLAVOR.
+- Sugar, vegetable fat (palm, palmkernel, coconut), liquid whole eggs, wheat flour, vegetable oil (rapeseed), soybeans, glucose syrup, apricot kernel, wheat starch, stabilizers (sorbitol, glycerol, invertase), soy flour, skimmed milk powder, reduced fat cocoa powder, water, thickener (xanthan gum), em
+- Plant Protein Blend (Pea Protein Isolate, Soya Protein Nuggets (Soya Protein Isolate), Soya Protein Isolate), Chicory Root Fibre, Milk Alternative Chocolate Coating 20% (Cocoa Butter, Soya Flour, Xylitol, Cocoa Mass, Emulsifier: Sunflower Lecithin, Natural Vanilla Flavouring), Caramel Layer (Chicory
+- Spices (cumin crushed, coriander powder), onion, vegetable oil (cotton seed oil), tomato powder, cashewnuts, whey powder, salt, ginger, garlic, melon seeds, milk powder, paprika oleoresin, citric acid ( e 330).
+- whole oats (59%), sugar, sunflower oil, honey (3%), salt, molasses, emulsifier: sunflower lecithin, baking powder: sodium bicarbonate,
+- whole wheat 48%, rice 32%, chocolate 18% (sugar, cocoa paste, cocoa butter, concentrated butter (contains milk ), lean cocoa powder, emulsifier (sunflower lecithin)), sugar, invert sugar syrup, extract of malted barley , salt, glucose syrup, chocolate with cocoa content of 51% minimum,
 
 ## soy: 115 products
 
