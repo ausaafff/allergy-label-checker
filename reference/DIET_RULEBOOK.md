@@ -87,3 +87,12 @@ VALIDATION ingredient lists:
   `en:vegetarian` / `en:non-vegetarian` analysis tags (agreement with OFF, not truth; OFF's vegetarian includes egg,
   so compare it with our **eggetarian**). Jain and halal have no free answer key: an AI-checked sample with written
   reasons, labelled as such.
+
+## Changes (dated; the text above stays as frozen)
+
+- **2026-11-26 (while writing the code, before any measurement):** taxonomy `maybe` is used only where the taxonomy
+  marks that exact ingredient (117 vegetarian / 126 vegan names), NOT inherited by children (774 / 895 names).
+  Reason: inherited `maybe` made general words like "oil" and every fruit flavouring CAUTION. `no` is still
+  inherited. Plain "flavouring" follows the student's natural-flavouring decision (CAUTION for vegan and halal
+  only). A plant source named right next to a CAUTION word (e.g. "groundnut protein", "pea protein") counts like
+  "vegetable".
