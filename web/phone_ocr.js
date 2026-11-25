@@ -1,0 +1,154 @@
+/* Reading a photo ON THE PHONE (used when the server cannot read photos, e.g. on Vercel).
+ *
+ * Mirrors the Python version (src/label_checker/ocr.py + quality.py):
+ *   1. turn the photo the right way up (camera rotation info) and resize (width >= 1600, longest side <= 3200),
+ *   2. "soft grey" clean-up: grey + stretch contrast (ignore 1% darkest/brightest) + flip white-on-dark text,
+ *   3. Tesseract.js (the same Tesseract engine, compiled to run in the browser), page mode 6,
+ *   4. if few common food words were read: try 90/270/180 degrees on a SMALL copy, re-read once at the best angle,
+ *   5. photo-quality tips (blur, dark, glare, small) with the same cut-offs as the Python version.
+ * The photo never leaves the phone; only the text is sent to the checker.
+ */
+"use strict";
+
+const PhoneOCR = (() => {
+  const TESSERACT_URL = "https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js";
+  const READABLE_FOOD_WORDS = 15;
+  let workerPromise = null;
+  let foodWords = null;
+
+  function loadScript(src) {
+    return new Promise((resolve, reject) => {
+      if (window.Tesseract) return resolve();
+      const s = document.createElement("script");
+      s.src = src; s.onload = resolve; s.onerror = () => reject(new Error("Could not load the text reader. Check your internet connection."));
+      document.head.appendChild(s);
+    });
+  }
+
+  async function getWorker(onProgress) {
+    if (!workerPromise) {
+      workerPromise = (async () => {
+        await loadScript(TESSERACT_URL);
+        const worker = await Tesseract.createWorker("eng", 1, {
+          logger: (m) => onProgress && m.status && onProgress(m.status, m.progress || 0),
+        });
+        await worker.setParameters({ tessedit_pageseg_mode: "6" });
+        return worker;
+      })().catch((e) => { workerPromise = null; throw e; });
+    }
+    return workerPromise;
+  }
+
+  async function getFoodWords() {
+    if (!foodWords) {
+      const r = await fetch("/static/food_words.json");
+      foodWords = new Set(await r.json());
+    }
+    return foodWords;
+  }
+
+  function foodWordScore(text, words) {
+    return (text.toLowerCase().match(/[a-z]{3,}/g) || []).filter((w) => words.has(w)).length;
+  }
+
+  // ---------- image helpers (canvas) ----------
+  function toCanvas(source, w, h, angle = 0) {
+    const c = document.createElement("canvas");
+    const turned = angle === 90 || angle === 270;
+    c.width = turned ? h : w; c.height = turned ? w : h;
+    const g = c.getContext("2d", { willReadFrequently: true });
+    g.translate(c.width / 2, c.height / 2);
+    g.rotate((angle * Math.PI) / 180);
+    g.drawImage(source, -w / 2, -h / 2, w, h);
+    return c;
+  }
+
+  function softGray(canvas) {
+    // grey + contrast stretch (1% cut-off) + invert dark backgrounds, in place
+    const g = canvas.getContext("2d", { willReadFrequently: true });
+    const img = g.getImageData(0, 0, canvas.width, canvas.height);
+    const d = img.data, n = d.length / 4, gray = new Uint8ClampedArray(n), hist = new Uint32Array(256);
+    for (let i = 0; i < n; i++) {
+      const v = Math.round(0.299 * d[4 * i] + 0.587 * d[4 * i + 1] + 0.114 * d[4 * i + 2]);
+      gray[i] = v; hist[v]++;
+    }
+    let lo = 0, hi = 255, acc = 0;
+    while (lo < 255 && (acc += hist[lo]) < n * 0.01) lo++;
+    acc = 0;
+    while (hi > 0 && (acc += hist[hi]) < n * 0.01) hi--;
+    const span = Math.max(hi - lo, 1);
+    let below = 0, median = 0;
+    for (let v = 0; v < 256; v++) { below += hist[v]; if (below >= n / 2) { median = Math.min(255, Math.max(0, Math.round(((v - lo) * 255) / span))); break; } }
+    const invert = median < 110;
+    for (let i = 0; i < n; i++) {
+      let v = ((gray[i] - lo) * 255) / span;
+      v = Math.min(255, Math.max(0, v));
+      if (invert) v = 255 - v;
+      d[4 * i] = d[4 * i + 1] = d[4 * i + 2] = v;
+    }
+    g.putImageData(img, 0, 0);
+    return canvas;
+  }
+
+  function sizeFor(w, h) {                      // same rule as Python _resize
+    let scale = 1;
+    if (w < 1600) scale = 1600 / w;
+    if (Math.max(w, h) * scale > 3200) scale = 3200 / Math.max(w, h);
+    return [Math.round(w * scale), Math.round(h * scale)];
+  }
+
+  // ---------- photo-quality tips (same cut-offs as src/label_checker/quality.py) ----------
+  function qualityTips(bitmap) {
+    const scale = Math.min(1, 1000 / Math.max(bitmap.width, bitmap.height));
+    const w = Math.max(3, Math.round(bitmap.width * scale)), h = Math.max(3, Math.round(bitmap.height * scale));
+    const d = toCanvas(bitmap, w, h).getContext("2d").getImageData(0, 0, w, h).data;
+    const a = new Float32Array(w * h);
+    let sum = 0, white = 0;
+    for (let i = 0; i < w * h; i++) {
+      const v = 0.299 * d[4 * i] + 0.587 * d[4 * i + 1] + 0.114 * d[4 * i + 2];
+      a[i] = v; sum += v; if (v >= 250) white++;
+    }
+    let ls = 0, ls2 = 0, cnt = 0;
+    for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
+      const i = y * w + x;
+      const lap = -4 * a[i] + a[i - w] + a[i + w] + a[i - 1] + a[i + 1];
+      ls += lap; ls2 += lap * lap; cnt++;
+    }
+    const sharpness = ls2 / cnt - (ls / cnt) ** 2, brightness = sum / (w * h), glare = white / (w * h);
+    const tips = [];
+    if (Math.min(bitmap.width, bitmap.height) < 400) tips.push("The image is very small (low resolution). Use the camera instead of a screenshot or web image.");
+    if (sharpness < 10) tips.push("The photo looks blurry. Hold the phone still and tap the screen to focus on the text.");
+    if (brightness < 80) tips.push("The photo is too dark. Move to better light.");
+    if (glare > 0.05) tips.push("Possible glare or a very bright white area. If light reflects on the pack, tilt it or move away from direct light.");
+    return tips;
+  }
+
+  // ---------- main ----------
+  async function read(file, onProgress) {
+    const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
+    const tips = qualityTips(bitmap);
+    const [words, worker] = await Promise.all([getFoodWords(), getWorker(onProgress)]);
+    const [W, H] = sizeFor(bitmap.width, bitmap.height);
+    onProgress && onProgress("reading the label", 0);
+    let text = (await worker.recognize(softGray(toCanvas(bitmap, W, H)))).data.text;
+    let score = foodWordScore(text, words);
+    if (score < READABLE_FOOD_WORDS) {               // maybe sideways or upside down: choose angle on a small copy
+      onProgress && onProgress("checking if the photo is sideways", 0);
+      const s = Math.min(1, 1200 / Math.max(bitmap.width, bitmap.height));
+      const sw = Math.round(bitmap.width * s), sh = Math.round(bitmap.height * s);
+      let bestAngle = 0, bestSmall = foodWordScore((await worker.recognize(softGray(toCanvas(bitmap, sw, sh)))).data.text, words);
+      for (const angle of [90, 270, 180]) {
+        const sc = foodWordScore((await worker.recognize(softGray(toCanvas(bitmap, sw, sh, angle)))).data.text, words);
+        if (sc > bestSmall) { bestAngle = angle; bestSmall = sc; }
+      }
+      if (bestAngle) {
+        const t2 = (await worker.recognize(softGray(toCanvas(bitmap, W, H, bestAngle)))).data.text;
+        if (foodWordScore(t2, words) > score) { text = t2; score = foodWordScore(t2, words); }
+      }
+    }
+    bitmap.close && bitmap.close();
+    return { text, tips };
+  }
+
+  return { read };
+})();

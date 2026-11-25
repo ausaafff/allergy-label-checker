@@ -77,7 +77,7 @@
         <img id="preview" alt="Your photo" class="preview">
         <div class="spinner" aria-hidden="true"></div>
         <p id="busy-msg">Reading the label…</p>
-        <p class="hint" id="busy-slow" hidden>The free server is slow: reading a photo takes about a minute, and up to 2 more minutes if it was asleep. Typing the ingredients is instant.</p>
+        <p class="hint" id="busy-slow" hidden>Reading can take a little while. The first photo also downloads the text reader (about 10 MB, only once).</p>
       </div>
 
       <div id="review" hidden>
@@ -115,9 +115,10 @@
   <footer class="foot">
     <p><b>Not medical advice. Always check the real label.</b></p>
     <p>Data: <a href="https://world.openfoodfacts.org" target="_blank" rel="noopener">Open Food Facts</a> (ODbL / CC BY-SA),
-      including the ingredient-detection dataset (CC BY-SA 4.0). Photos are processed in memory and never saved.</p>
+      including the ingredient-detection dataset (CC BY-SA 4.0). Photos are never saved: they are read on your phone, or (on a private server) in memory only.</p>
   </footer>
 
+  <script src="/static/phone_ocr.js"></script>
   <script src="/static/app.js"></script>
 </body>
 </html>

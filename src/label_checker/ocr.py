@@ -116,7 +116,7 @@ def default_engine() -> str:
     Tesseract everywhere else."""
     import os
     import platform
-    forced = os.environ.get("LABEL_CHECKER_OCR")          # e.g. "tesseract" to copy the cloud behaviour on a Mac
+    forced = os.environ.get("LABEL_CHECKER_OCR")          # "tesseract" (cloud with Tesseract) or "none" (Vercel: phone reads)
     if forced:
         return forced
     if platform.system() == "Darwin":

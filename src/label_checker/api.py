@@ -68,7 +68,10 @@ def _result(a: Analysis, engine: str | None = None) -> dict:
 @app.get("/api/health")
 def health():
     ml, th, ext = load_models()
-    return {"ok": True, "ocr_engine": default_engine(), "ml_model": ml is not None, "list_finder": ext is not None}
+    engine = default_engine()
+    # "phone": this server cannot read photos (e.g. Vercel, no Tesseract): the phone reads them and sends text.
+    return {"ok": True, "ocr_engine": engine, "photo_ocr": "phone" if engine == "none" else "server",
+            "ml_model": ml is not None, "list_finder": ext is not None}
 
 
 @app.get("/api/allergens")
@@ -104,8 +107,11 @@ async def check_photo(photo: UploadFile = File(...), allergies: str = Form(...))
         raise HTTPException(422, "Allergies must be a JSON list like [{\"name\": \"milk\"}].")
     if not items:
         raise HTTPException(422, "Choose at least one allergy.")
+    engine = default_engine()
+    if engine == "none":
+        del data
+        raise HTTPException(503, "This server does not read photos; the phone reads them (see /api/health).")
     try:
-        engine = default_engine()
         result = _result(analyse_photo(data, _profile(items), engine=engine), engine)
     except Exception:
         raise HTTPException(422, "Could not read this image. Try a JPEG or PNG photo.")

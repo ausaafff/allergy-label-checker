@@ -14,6 +14,7 @@ const $ = (id) => document.getElementById(id);
 let catalogue = { core: [], presets: [] };
 let profile = loadProfile();          // { core: ["milk", ...], others: [{name, extra_names, names, level}] }
 let current = null;                   // { result, fromPhoto, confirmed }
+let photoMode = "server";             // "server" = server reads photos (Mac); "phone" = this phone reads them (Vercel)
 
 // ------------------------------------------------------------ storage (may be blocked: never crash)
 function loadProfile() {
@@ -182,11 +183,21 @@ async function checkPhoto(file) {
   setBusy(true, file);
   const slow = setTimeout(() => { $("busy-slow").hidden = false; }, 5000);
   try {
-    const small = await shrink(file);
-    const form = new FormData();
-    form.append("photo", small, "label.jpg");
-    form.append("allergies", JSON.stringify(allergyPayload()));
-    const result = await api("/api/check-photo", { method: "POST", body: form }, 240000);
+    let result;
+    if (photoMode === "phone") {
+      // read the photo HERE on the phone; only the text goes to the checker
+      const { text, tips } = await PhoneOCR.read(file, (status) => { $("busy-msg").textContent = `Reading the label… (${status})`; });
+      result = await api("/api/check-text", { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text, allergies: allergyPayload(), from_photo: true }) }, 60000);
+      result.photo_warnings = tips;
+      result.ocr_engine = "tesseract.js (on this phone)";
+    } else {
+      const small = await shrink(file);
+      const form = new FormData();
+      form.append("photo", small, "label.jpg");
+      form.append("allergies", JSON.stringify(allergyPayload()));
+      result = await api("/api/check-photo", { method: "POST", body: form }, 240000);
+    }
     current = { result, fromPhoto: true, confirmed: false };
     showReview();
   } catch (e) {
@@ -194,6 +205,7 @@ async function checkPhoto(file) {
     $("scan-start").hidden = false;
   } finally {
     clearTimeout(slow);
+    $("busy-msg").textContent = "Reading the label…";
     setBusy(false);
   }
 }
@@ -300,6 +312,8 @@ function hideError() { $("error").hidden = true; }
 (async function init() {
   updateCount();
   try {
+    const health = await api("/api/health", {}, 90000);
+    photoMode = health.photo_ocr || "server";
     catalogue = await api("/api/allergens", {}, 90000);
   } catch (e) {
     showError(`${e.message} (The free server may be waking up: try again in a minute.)`);

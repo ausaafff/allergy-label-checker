@@ -54,3 +54,11 @@ def test_check_photo_in_memory():
 def test_bad_allergies_field_is_rejected():
     r = client.post("/api/check-photo", files={"photo": ("x.png", b"123", "image/png")}, data={"allergies": "milk"})
     assert r.status_code == 422
+
+
+def test_phone_mode_when_server_cannot_read_photos(monkeypatch):
+    monkeypatch.setenv("LABEL_CHECKER_OCR", "none")
+    assert client.get("/api/health").json()["photo_ocr"] == "phone"
+    r = client.post("/api/check-photo", files={"photo": ("x.png", b"123", "image/png")},
+                    data={"allergies": json.dumps([{"name": "milk"}])})
+    assert r.status_code == 503
