@@ -8,9 +8,13 @@ Which photos:
   * plus random TEST products with an ingredients photo (about 20 of them sold in India) to reach 200.
 Full-size images are used (".full.jpg"), because OCR needs sharp text.
 
-Run:     .venv/bin/python scripts/download_photos.py
-Output:  data/raw/photos/<code>.jpg and data/raw/photos/manifest.csv
+Also: `--tuning` downloads 40 random VALIDATION photos into data/raw/photos_val/, used ONLY to choose image
+clean-up / OCR settings, so the 200 test photos are never used for tuning.
+
+Run:     .venv/bin/python scripts/download_photos.py [--tuning]
+Output:  data/raw/photos/<code>.jpg and data/raw/photos/manifest.csv   (or data/raw/photos_val/ with --tuning)
 """
+import sys
 import subprocess
 import time
 
@@ -19,8 +23,10 @@ import pandas as pd
 
 from label_checker.data import ROOT
 
-TARGET, INDIA_EXTRA, SEED = 200, 20, 11
-OUT = ROOT / "data" / "raw" / "photos"
+TUNING = "--tuning" in sys.argv
+TARGET, INDIA_EXTRA, SEED = (40, 4, 12) if TUNING else (200, 20, 11)
+SPLIT = "validation" if TUNING else "test"
+OUT = ROOT / "data" / "raw" / ("photos_val" if TUNING else "photos")
 OUT.mkdir(parents=True, exist_ok=True)
 
 con = duckdb.connect()
@@ -29,12 +35,12 @@ test = con.sql(f"""
     SELECT c.text_group, c.code, c.is_india, c.image_ingredients_url AS url
     FROM read_parquet('{ROOT / "data/processed/clean.parquet"}') c
     JOIN read_parquet('{ROOT / "data/processed/splits.parquet"}') s USING (text_group)
-    WHERE s.split = 'test' AND c.image_ingredients_url IS NOT NULL ORDER BY c.text_group
+    WHERE s.split = '{SPLIT}' AND c.image_ingredients_url IS NOT NULL ORDER BY c.text_group
 """).df()
 key = pd.read_csv(ROOT / "reference/key.csv", dtype=str).fillna("")
 ref_groups = set(key[key.repeat_of == ""].text_group)
 
-ref = test[test.text_group.isin(ref_groups)].assign(source="reference")
+ref = test[test.text_group.isin(ref_groups)].assign(source="reference")   # empty for validation
 rest = test[~test.text_group.isin(ref_groups)]
 india = rest[rest.is_india].sample(min(INDIA_EXTRA, int(rest.is_india.sum())), random_state=SEED).assign(source="random-india")
 others = rest[~rest.text_group.isin(india.text_group)]
