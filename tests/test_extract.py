@@ -26,3 +26,8 @@ def test_ocr_damaged_marker_is_found():
 def test_no_marker_falls_back_to_whole_text():
     e = extract("rice, salt, water")
     assert e.method == "whole text" and e.text == "rice, salt, water"
+
+
+def test_serving_suggestion_is_not_part_of_the_list():
+    e = extract_rules("INGREDIENTS: sugar, wheat flour. Serving idea: top with sesame seeds.")
+    assert "sesame" not in e.text.lower()

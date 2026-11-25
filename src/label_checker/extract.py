@@ -26,6 +26,7 @@ STOP_RE = re.compile(
     r"stor(?:e|age)(?:\s+(?:in|at|instructions))?|keep\s+(?:refrigerated|frozen|in)|best\s+before|use\s+by|"
     r"once\s+opened|manufactured\s+(?:by|for)|distributed\s+by|packed\s+by|produced\s+by|imported\s+by|"
     r"marketed\s+by|net\s+(?:wt|weight|contents)|directions|preparation|instructions|customer\s+(?:care|service)|"
+    r"serving\s+(?:suggestion|idea|tip)s?|recipe|how\s+to\s+(?:use|prepare|serve)|"
     r"www\.|https?:|batch|lot\s*no|mfd|mrp|fssai|lic\.?\s*no|e-?mail)\b")
 MAX_LIST_CHARS = 2500
 
