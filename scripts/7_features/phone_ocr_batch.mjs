@@ -13,7 +13,8 @@ const ev = async (e) => { const r = await send("Runtime.evaluate", { expression:
   if (r.result?.exceptionDetails) throw new Error(JSON.stringify(r.result.exceptionDetails).slice(0, 300)); return r.result?.result?.value; };
 await send("Page.enable");
 await send("Page.navigate", { url });
-await new Promise((r) => setTimeout(r, 2000));
+// wait until the page has loaded web/phone_ocr.js (a fixed 2 s wait was sometimes too short)
+for (let t = 0; t < 120 && !(await ev(`typeof PhoneOCR !== "undefined"`)); t++) await new Promise((r) => setTimeout(r, 500));
 const out = {};
 for (const [name, opts] of Object.entries(variants)) {
   out[name] = {};
