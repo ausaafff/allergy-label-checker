@@ -1,0 +1,41 @@
+id,jain,halal,reason
+1,SAFE,SAFE,milk sugar calcium chloride
+2,AVOID,CAUTION,jain: garlic onion; halal: natural mesquite smoke flavor (natural flavouring)
+3,SAFE,SAFE,oats dates coconut raspberry
+4,AVOID,CAUTION,jain: eggs + turkey meat; halal: turkey 'bacon' is turkey not pork -> meat needs certificate
+5,SAFE,SAFE,almond rice salt gellan
+6,AVOID,AVOID,pork
+7,CAUTION,CAUTION,mono- and diglycerides (animal possible); jain: also yeast
+8,AVOID,CAUTION,jain: collagen beef tallow honey; halal: bovine collagen + beef tallow need certificate (no pork/alcohol)
+9,SAFE,SAFE,peppers sugar salt citric acid
+10,CAUTION,CAUTION,jain: whey (rennet); halal: natural citrus flavor
+11,SAFE,SAFE,juices sugar puree
+12,SAFE,SAFE,sugar glucose colours; plain flavouring ignored
+13,SAFE,SAFE,coconut water mango
+14,CAUTION,SAFE,jain: yeast (families differ)
+15,SAFE,SAFE,confectioner's glaze = shellac: rulebook bans it for vegan only; carnauba wax is plant
+16,CAUTION,CAUTION,jain: vinegar + kombucha (fermented); halal: natural flavors
+17,CAUTION,SAFE,jain: live cultures (fermented); lactase enzyme is microbial
+18,AVOID,SAFE,jain: onions garlic; vinegar is fine for halal
+19,AVOID,SAFE,jain: carrot onion swede; cider vinegar fine for halal
+20,AVOID,SAFE,jain: dehydrated garlic
+21,AVOID,CAUTION,jain: gelatin; halal: gelatin of unknown source + natural flavor
+22,SAFE,SAFE,peanuts butter vanillin (artificial)
+23,AVOID,SAFE,jain: eggs + potato starch
+24,SAFE,CAUTION,halal: natural vanilla flavour
+25,AVOID,SAFE,jain: potato
+26,SAFE,SAFE,olive oil cashews tomato basil pine nuts
+27,AVOID,SAFE,jain: honey + roots (balloon flower root, fritillary bulb, licorice root)
+28,AVOID,SAFE,jain: garlic powder
+29,CAUTION,CAUTION,jain: whey (rennet); halal: natural flavor
+30,NA,NA,soap: not food (excluded)
+31,CAUTION,CAUTION,glycerin (animal possible); jain: turmeric; halal: natural flavors
+32,AVOID,CAUTION,animal enzymes = animal rennet (vegetarian AVOID); halal: animal source unknown
+33,CAUTION,CAUTION,472e emulsifier (animal possible); jain: yeast; halal: natural flavouring
+34,SAFE,CAUTION,'chocolate liquor' is cocoa mass not alcohol; halal: natural vanilla flavor
+35,AVOID,CAUTION,jain: potato starch onion garlic mushroom; halal: natural flavor + enzymes in cheese
+36,AVOID,AVOID,pork (also chicken beef)
+37,AVOID,SAFE,jain: potato beetroot
+38,SAFE,SAFE,popcorn sugar oil sunflower lecithin
+39,AVOID,SAFE,jain: egg; halal: 'chicken egg' is egg; plain aroma ignored; vinegar fine
+40,CAUTION,CAUTION,red wine vinegar: jain vinegar; halal wine vinegar
