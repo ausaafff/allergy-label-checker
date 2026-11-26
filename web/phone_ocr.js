@@ -3,7 +3,7 @@
  * Mirrors the Python version (src/label_checker/ocr.py + quality.py):
  *   1. turn the photo the right way up (camera rotation info) and resize (width >= 1600, longest side <= 3200),
  *   2. "soft grey" clean-up: grey + stretch contrast (ignore 1% darkest/brightest) + flip white-on-dark text,
- *   3. Tesseract.js (the same Tesseract engine, compiled to run in the browser), page mode 4 (one column),
+ *   3. Tesseract.js (the same Tesseract engine, compiled to run in the browser), page mode 6,
  *   4. if few common food words were read: try 90/270/180 degrees on a SMALL copy, re-read once at the best angle,
  *   5. photo-quality tips (blur, dark, glare, small) with the same cut-offs as the Python version.
  * The photo never leaves the phone; only the text is sent to the checker.
@@ -16,9 +16,10 @@
 const PhoneOCR = (() => {
   const TESSERACT_URL = "https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js";
   const READABLE_FOOD_WORDS = 15;
-  // psm "4" (one column of text of varying sizes) chosen on the 40 VALIDATION photos (Phase 7, Part 3):
-  // allergen recall 65.4% -> 76.9%, false SAFE 10.2% -> 7.6%, 2.5 -> 1.5 s/photo (reports/phone_ocr_tuning.csv).
-  const DEFAULTS = { psm: "4", extraPsm: null, prep: "soft", minWidth: 1600, maxSide: 3200, oem: 1 };
+  // psm "6" (one block of text) is kept. Phase 7, Part 3: psm "4" looked better on the 40 VALIDATION photos
+  // (allergen recall 65.4% -> 76.9%) but NOT on the 200 TEST photos (85.9% vs 85.4%, false SAFE 6.7% vs 7.9%;
+  // only faster). Student chose safety: back to psm 6 (reports/phone_ocr_tuning.csv, reports/phone_ocr_test.csv).
+  const DEFAULTS = { psm: "6", extraPsm: null, prep: "soft", minWidth: 1600, maxSide: 3200, oem: 1 };
   const workers = {};            // one Tesseract worker per engine mode (oem)
   let foodWords = null;
 

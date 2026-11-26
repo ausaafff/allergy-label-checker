@@ -78,6 +78,8 @@ step "Build the Vercel app folder"                         $PY scripts/5_app/bui
 step "Barcode scan on 300 validation products (live OFF, cached)" $PY scripts/7_features/evaluate_barcode.py
 step "Diets on validation (OFF tags + pack claims)"         $PY scripts/7_features/evaluate_diets.py
 step "Diets vs AI-checked Jain/halal sample"               $PY scripts/7_features/compare_diet_sample.py
+step "Phone OCR settings on 40 validation photos (Chrome)" $PY scripts/7_features/phone_ocr_batch.py
+step "Phone OCR: one run on test photos"                    $PY scripts/7_features/phone_ocr_batch.py --test
 
 # ---- Phase 6: report
 step "Make REPORT.pdf from REPORT.md"                      $PY scripts/6_report/make_pdf.py

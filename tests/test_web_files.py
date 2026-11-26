@@ -18,4 +18,4 @@ def test_js_is_valid_javascript(name):
 
 def test_phone_ocr_defines_reader_with_chosen_setting():
     s = (WEB / "phone_ocr.js").read_text()
-    assert s.startswith("/* Reading a photo ON THE PHONE") and "const PhoneOCR" in s and 'psm: "4"' in s
+    assert s.startswith("/* Reading a photo ON THE PHONE") and "const PhoneOCR" in s and 'psm: "6"' in s

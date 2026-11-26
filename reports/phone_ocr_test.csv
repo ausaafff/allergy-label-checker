@@ -1,0 +1,3 @@
+setting,photos,mean word recall,allergen recall vs typed,found in text,missed,SAFE answers,false SAFE %,seconds/photo
+baseline psm6 (test),200,0.518,0.859,275,54,805,6.7,2.5
+chosen default psm4 (test),200,0.462,0.854,267,56,706,7.9,1.4
