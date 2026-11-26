@@ -1,0 +1,509 @@
+diet,word,yellow_lists_with_word,only_reason,share_of_all_lists
+vegan,juice,3404,1446,0.0697
+vegan,flavor,2536,1250,0.0519
+vegan,natural flavor,1613,724,0.033
+vegan,natural flavors,1444,600,0.0296
+vegan,flavour,794,355,0.0163
+vegan,chocolate,684,293,0.014
+vegan,flavouring,667,247,0.0137
+vegan,thiamin mononitrate,643,207,0.0132
+vegan,concentrate,547,109,0.0112
+vegan,mustard,520,252,0.0106
+vegan,fat,515,180,0.0105
+vegan,enzymes,400,129,0.0082
+vegan,diglycerides,374,69,0.0077
+vegan,protein,331,82,0.0068
+vegan,vitamin a,317,34,0.0065
+vegan,flavourings,316,114,0.0065
+vegan,alcohol,269,119,0.0055
+vegan,dough,260,37,0.0053
+vegan,natural flavouring,247,96,0.0051
+vegan,sauce,241,76,0.0049
+vegan,monoglycerides,232,38,0.0048
+vegan,glycerin,206,46,0.0042
+vegan,flavoring,205,104,0.0042
+vegan,natural flavour,199,93,0.0041
+vegan,glycerol,177,21,0.0036
+vegan,aroma,167,79,0.0034
+vegan,vitamin d3,142,10,0.0029
+vegan,fruit extract,142,21,0.0029
+vegan,mono and diglycerides,139,36,0.0028
+vegan,enzyme,129,24,0.0026
+vegan,natural flavourings,128,40,0.0026
+vegan,disodium inosinate,122,10,0.0025
+vegan,taurine,122,7,0.0025
+vegan,purée,118,24,0.0024
+vegan,e471,115,25,0.0024
+vegan,natural flavoring,113,45,0.0023
+vegan,natural flavours,113,49,0.0023
+vegan,cholecalciferol,96,9,0.002
+vegan,disodium guanylate,96,4,0.002
+vegan,flavorings,77,47,0.0016
+vegan,l-cysteine,67,5,0.0014
+vegan,stearic acid,66,31,0.0014
+vegan,filling,65,13,0.0013
+vegan,condiment,60,26,0.0012
+vegan,e627,56,0,0.0011
+vegan,e631,52,0,0.0011
+vegan,e322,52,6,0.0011
+vegan,glycerine,51,9,0.001
+vegan,carnitine,51,0,0.001
+vegan,natural flavorings,49,27,0.001
+vegan,aromas,48,13,0.001
+vegan,choline,47,2,0.001
+vegan,pasta,41,16,0.0008
+vegan,e160a,41,2,0.0008
+vegan,natural aroma,41,23,0.0008
+vegan,coating,39,13,0.0008
+vegan,bread,38,15,0.0008
+vegan,e635,36,3,0.0007
+vegan,e472e,30,6,0.0006
+vegan,jam,26,8,0.0005
+vegan,creatine,25,8,0.0005
+vegan,noodle,23,4,0.0005
+vegan,e481,22,1,0.0005
+vegan,e422,22,3,0.0005
+vegan,retinyl acetate,20,0,0.0004
+vegan,e101,18,1,0.0004
+vegan,e160,14,1,0.0003
+vegan,ferment,13,6,0.0003
+vegan,retinyl palmitate,13,0,0.0003
+vegan,natural aromas,12,5,0.0002
+vegan,capsule shell,11,6,0.0002
+vegan,e475,10,2,0.0002
+vegan,crust,9,2,0.0002
+vegan,cysteine,8,1,0.0002
+vegan,e435,8,4,0.0002
+vegan,e491,8,6,0.0002
+vegan,e920,7,0,0.0001
+vegan,e473,6,0,0.0001
+vegan,menaquinone,6,0,0.0001
+vegan,retinol,6,0,0.0001
+vegan,breadcrumbs,6,3,0.0001
+vegan,e472,5,1,0.0001
+vegan,e433,5,1,0.0001
+vegan,e470,5,1,0.0001
+vegan,e304,5,1,0.0001
+vegan,zinc lactate,4,0,0.0001
+vegan,transglutaminase,3,2,0.0001
+vegan,e640,3,1,0.0001
+vegan,e170i,2,0,0.0
+vegan,e477,2,0,0.0
+vegan,e470b,2,1,0.0
+vegan,e472a,2,0,0.0
+vegan,e572,2,0,0.0
+vegan,wort,2,0,0.0
+vegan,lactic ferments,2,1,0.0
+vegan,hydrogenated fat,2,1,0.0
+vegan,e470a,1,0,0.0
+vegan,e472c,1,0,0.0
+vegan,e472b,1,0,0.0
+vegan,scalding,1,1,0.0
+vegan,protein crisp,1,1,0.0
+vegan,e482,1,0,0.0
+vegan,n-acetyl-l-cysteine,1,0,0.0
+vegan,e492,1,0,0.0
+vegan,e493,1,0,0.0
+vegan,e430,1,0,0.0
+vegan,mono- and diglycerides,1,0,0.0
+vegan,e375,1,0,0.0
+vegan,omega-3,1,0,0.0
+vegetarian,juice,4422,3094,0.0905
+vegetarian,whey,2314,471,0.0474
+vegetarian,cheese,2251,382,0.0461
+vegetarian,enzymes,2004,326,0.041
+vegetarian,fat,1552,612,0.0318
+vegetarian,thiamin mononitrate,1181,420,0.0242
+vegetarian,protein,1150,328,0.0235
+vegetarian,diglycerides,1085,347,0.0222
+vegetarian,vitamin a,1071,158,0.0219
+vegetarian,whey powder,921,310,0.0189
+vegetarian,concentrate,774,293,0.0158
+vegetarian,mono and diglycerides,684,206,0.014
+vegetarian,vitamin d3,534,82,0.0109
+vegetarian,sauce,518,171,0.0106
+vegetarian,coating,469,134,0.0096
+vegetarian,monoglycerides,433,77,0.0089
+vegetarian,enzyme,384,97,0.0079
+vegetarian,glycerin,384,195,0.0079
+vegetarian,disodium inosinate,322,35,0.0066
+vegetarian,e471,282,72,0.0058
+vegetarian,glycerol,261,95,0.0053
+vegetarian,filling,234,58,0.0048
+vegetarian,disodium guanylate,224,14,0.0046
+vegetarian,rennet,188,58,0.0038
+vegetarian,dairy,178,66,0.0036
+vegetarian,e322,175,68,0.0036
+vegetarian,purée,170,49,0.0035
+vegetarian,taurine,156,74,0.0032
+vegetarian,cholecalciferol,149,16,0.0031
+vegetarian,glycerine,117,46,0.0024
+vegetarian,l-cysteine,105,6,0.0021
+vegetarian,e160a,93,19,0.0019
+vegetarian,choline,90,9,0.0018
+vegetarian,condiment,88,51,0.0018
+vegetarian,e627,85,7,0.0017
+vegetarian,pasta,85,23,0.0017
+vegetarian,ferment,84,42,0.0017
+vegetarian,carnitine,77,11,0.0016
+vegetarian,e631,72,3,0.0015
+vegetarian,stearic acid,72,57,0.0015
+vegetarian,crust,65,3,0.0013
+vegetarian,e472e,55,9,0.0011
+vegetarian,e635,45,18,0.0009
+vegetarian,jam,43,15,0.0009
+vegetarian,e481,40,3,0.0008
+vegetarian,e422,37,8,0.0008
+vegetarian,creatine,33,17,0.0007
+vegetarian,kefir,32,9,0.0007
+vegetarian,noodle,29,7,0.0006
+vegetarian,e442,28,5,0.0006
+vegetarian,retinyl acetate,26,1,0.0005
+vegetarian,e475,23,6,0.0005
+vegetarian,e473,20,10,0.0004
+vegetarian,hydrogenated fat,19,7,0.0004
+vegetarian,retinyl palmitate,18,1,0.0004
+vegetarian,e160,17,5,0.0003
+vegetarian,e435,14,6,0.0003
+vegetarian,e477,12,0,0.0002
+vegetarian,e491,12,7,0.0002
+vegetarian,capsule shell,12,6,0.0002
+vegetarian,e472,11,2,0.0002
+vegetarian,e470,11,2,0.0002
+vegetarian,breadcrumbs,11,5,0.0002
+vegetarian,e304,11,1,0.0002
+vegetarian,e433,10,1,0.0002
+vegetarian,cysteine,10,2,0.0002
+vegetarian,retinol,10,1,0.0002
+vegetarian,e492,10,0,0.0002
+vegetarian,e472b,9,0,0.0002
+vegetarian,menaquinone,9,2,0.0002
+vegetarian,e920,7,0,0.0001
+vegetarian,e322i,5,1,0.0001
+vegetarian,e472c,5,1,0.0001
+vegetarian,e472a,4,0,0.0001
+vegetarian,e640,4,2,0.0001
+vegetarian,transglutaminase,3,2,0.0001
+vegetarian,coagulating enzyme,3,0,0.0001
+vegetarian,e470a,3,1,0.0001
+vegetarian,omega-3,3,0,0.0001
+vegetarian,e470b,3,2,0.0001
+vegetarian,e170i,2,0,0.0
+vegetarian,mono- and diglycerides,2,0,0.0
+vegetarian,protein crisp,2,1,0.0
+vegetarian,e572,2,2,0.0
+vegetarian,scalding,1,1,0.0
+vegetarian,e1104,1,0,0.0
+vegetarian,e482,1,0,0.0
+vegetarian,n-acetyl-l-cysteine,1,0,0.0
+vegetarian,e494,1,0,0.0
+vegetarian,e493,1,0,0.0
+vegetarian,e430,1,0,0.0
+vegetarian,e375,1,1,0.0
+eggetarian,juice,4921,3306,0.1008
+eggetarian,whey,3157,551,0.0646
+eggetarian,cheese,2815,433,0.0576
+eggetarian,enzymes,2450,358,0.0502
+eggetarian,fat,1889,664,0.0387
+eggetarian,thiamin mononitrate,1640,548,0.0336
+eggetarian,diglycerides,1620,407,0.0332
+eggetarian,vitamin a,1452,184,0.0297
+eggetarian,protein,1441,399,0.0295
+eggetarian,whey powder,1193,355,0.0244
+eggetarian,mono and diglycerides,948,261,0.0194
+eggetarian,concentrate,846,305,0.0173
+eggetarian,vitamin d3,652,91,0.0133
+eggetarian,monoglycerides,602,92,0.0123
+eggetarian,sauce,594,184,0.0122
+eggetarian,coating,576,149,0.0118
+eggetarian,glycerin,555,217,0.0114
+eggetarian,enzyme,490,113,0.01
+eggetarian,filling,445,85,0.0091
+eggetarian,e471,370,80,0.0076
+eggetarian,glycerol,366,110,0.0075
+eggetarian,disodium inosinate,348,40,0.0071
+eggetarian,rennet,261,65,0.0053
+eggetarian,disodium guanylate,233,14,0.0048
+eggetarian,dairy,220,79,0.0045
+eggetarian,e322,216,78,0.0044
+eggetarian,glycerine,203,72,0.0042
+eggetarian,purée,195,51,0.004
+eggetarian,taurine,157,74,0.0032
+eggetarian,cholecalciferol,154,16,0.0032
+eggetarian,pasta,134,25,0.0027
+eggetarian,l-cysteine,125,9,0.0026
+eggetarian,e160a,122,25,0.0025
+eggetarian,condiment,92,53,0.0019
+eggetarian,choline,92,9,0.0019
+eggetarian,ferment,89,44,0.0018
+eggetarian,e627,86,7,0.0018
+eggetarian,carnitine,78,11,0.0016
+eggetarian,crust,77,4,0.0016
+eggetarian,jam,75,22,0.0015
+eggetarian,stearic acid,73,57,0.0015
+eggetarian,e631,72,3,0.0015
+eggetarian,e472e,59,10,0.0012
+eggetarian,e422,55,10,0.0011
+eggetarian,e481,52,4,0.0011
+eggetarian,e635,45,18,0.0009
+eggetarian,e475,44,9,0.0009
+eggetarian,noodle,40,14,0.0008
+eggetarian,kefir,36,10,0.0007
+eggetarian,creatine,35,17,0.0007
+eggetarian,e442,30,5,0.0006
+eggetarian,retinyl acetate,26,1,0.0005
+eggetarian,e477,25,0,0.0005
+eggetarian,hydrogenated fat,24,8,0.0005
+eggetarian,e473,23,10,0.0005
+eggetarian,e435,20,6,0.0004
+eggetarian,e492,20,2,0.0004
+eggetarian,retinyl palmitate,19,1,0.0004
+eggetarian,e160,17,5,0.0003
+eggetarian,e472b,17,0,0.0003
+eggetarian,e491,16,7,0.0003
+eggetarian,breadcrumbs,14,5,0.0003
+eggetarian,e472,13,2,0.0003
+eggetarian,e433,12,2,0.0002
+eggetarian,e470,12,2,0.0002
+eggetarian,e304,12,1,0.0002
+eggetarian,capsule shell,12,6,0.0002
+eggetarian,cysteine,10,2,0.0002
+eggetarian,retinol,10,1,0.0002
+eggetarian,menaquinone,9,2,0.0002
+eggetarian,e920,8,1,0.0002
+eggetarian,e472c,7,1,0.0001
+eggetarian,e472a,5,0,0.0001
+eggetarian,e470a,5,1,0.0001
+eggetarian,e322i,5,1,0.0001
+eggetarian,transglutaminase,4,2,0.0001
+eggetarian,coagulating enzyme,4,0,0.0001
+eggetarian,omega-3,4,0,0.0001
+eggetarian,e640,4,2,0.0001
+eggetarian,e470b,3,2,0.0001
+eggetarian,e170i,2,0,0.0
+eggetarian,mono- and diglycerides,2,0,0.0
+eggetarian,protein crisp,2,1,0.0
+eggetarian,e572,2,2,0.0
+eggetarian,e570,2,0,0.0
+eggetarian,e482,2,0,0.0
+eggetarian,e493,2,0,0.0
+eggetarian,scalding,1,1,0.0
+eggetarian,e1104,1,0,0.0
+eggetarian,n-acetyl-l-cysteine,1,0,0.0
+eggetarian,e494,1,0,0.0
+eggetarian,e430,1,0,0.0
+eggetarian,e434,1,1,0.0
+eggetarian,e160ai,1,0,0.0
+eggetarian,e375,1,1,0.0
+jain,juice,2320,1523,0.0475
+jain,whey,1629,333,0.0334
+jain,yeast,1486,604,0.0304
+jain,fat,1253,481,0.0257
+jain,enzymes,1039,131,0.0213
+jain,cheese,990,175,0.0203
+jain,vitamin a,878,131,0.018
+jain,protein,858,226,0.0176
+jain,diglycerides,841,243,0.0172
+jain,thiamin mononitrate,832,240,0.017
+jain,tapioca,783,369,0.016
+jain,vinegar,735,318,0.015
+jain,whey powder,662,222,0.0136
+jain,mono and diglycerides,561,153,0.0115
+jain,vitamin d3,458,69,0.0094
+jain,turmeric,416,102,0.0085
+jain,ginger,392,201,0.008
+jain,coating,367,80,0.0075
+jain,concentrate,340,128,0.007
+jain,monoglycerides,319,37,0.0065
+jain,glycerin,280,124,0.0057
+jain,enzyme,262,48,0.0054
+jain,e471,233,54,0.0048
+jain,glycerol,208,78,0.0043
+jain,yeast extract,190,32,0.0039
+jain,e322,153,60,0.0031
+jain,filling,146,37,0.003
+jain,dairy,143,50,0.0029
+jain,taurine,136,65,0.0028
+jain,rennet,123,47,0.0025
+jain,cholecalciferol,117,13,0.0024
+jain,sauce,108,42,0.0022
+jain,glycerine,97,36,0.002
+jain,mushroom,82,50,0.0017
+jain,e160a,75,12,0.0015
+jain,l-cysteine,68,4,0.0014
+jain,choline,68,8,0.0014
+jain,fermented,66,25,0.0014
+jain,ferment,65,30,0.0013
+jain,carnitine,65,10,0.0013
+jain,stearic acid,63,47,0.0013
+jain,disodium inosinate,55,3,0.0011
+jain,purée,55,14,0.0011
+jain,e472e,42,1,0.0009
+jain,pasta,38,9,0.0008
+jain,jam,38,12,0.0008
+jain,e481,36,3,0.0007
+jain,e422,32,7,0.0007
+jain,disodium guanylate,31,1,0.0006
+jain,turmeric powder,31,16,0.0006
+jain,condiment,29,13,0.0006
+jain,e627,29,0,0.0006
+jain,e631,28,1,0.0006
+jain,creatine,26,16,0.0005
+jain,e442,25,4,0.0005
+jain,ginger powder,25,11,0.0005
+jain,kefir,23,6,0.0005
+jain,e475,20,2,0.0004
+jain,crust,17,1,0.0003
+jain,retinyl acetate,15,1,0.0003
+jain,e473,15,9,0.0003
+jain,e635,15,3,0.0003
+jain,e160,14,4,0.0003
+jain,retinyl palmitate,14,1,0.0003
+jain,e435,12,6,0.0002
+jain,e491,12,0,0.0002
+jain,capsule shell,12,6,0.0002
+jain,e470,11,2,0.0002
+jain,cysteine,10,2,0.0002
+jain,e477,10,0,0.0002
+jain,e433,9,1,0.0002
+jain,e472,9,0,0.0002
+jain,hydrogenated fat,8,5,0.0002
+jain,e472b,8,0,0.0002
+jain,dried ginger,8,5,0.0002
+jain,e492,8,0,0.0002
+jain,e920,7,0,0.0001
+jain,e304,7,0,0.0001
+jain,retinol,7,0,0.0001
+jain,e322i,5,0,0.0001
+jain,e472c,5,1,0.0001
+jain,menaquinone,5,1,0.0001
+jain,miso,3,1,0.0001
+jain,e470b,3,2,0.0001
+jain,noodle,3,2,0.0001
+jain,coagulating enzyme,2,0,0.0
+jain,breadcrumbs,2,1,0.0
+jain,e472a,2,0,0.0
+jain,e572,2,2,0.0
+jain,e640,2,1,0.0
+jain,e470a,2,0,0.0
+jain,e170i,1,0,0.0
+jain,transglutaminase,1,0,0.0
+jain,protein crisp,1,0,0.0
+jain,e1104,1,0,0.0
+jain,e482,1,0,0.0
+jain,e494,1,0,0.0
+jain,mono- and diglycerides,1,0,0.0
+jain,saunth,1,0,0.0
+jain,e375,1,1,0.0
+halal,flavor,7278,3299,0.149
+halal,natural flavor,4754,2108,0.0973
+halal,natural flavors,3364,1716,0.0689
+halal,enzymes,2944,1100,0.0603
+halal,flavour,1853,920,0.0379
+halal,diglycerides,1731,222,0.0354
+halal,flavouring,1634,855,0.0335
+halal,chicken,1347,354,0.0276
+halal,vanilla extract,1097,542,0.0225
+halal,mono and diglycerides,1049,169,0.0215
+halal,beef,936,271,0.0192
+halal,gelatin,886,108,0.0181
+halal,flavourings,848,410,0.0174
+halal,vitamin d3,841,181,0.0172
+halal,flavoring,695,290,0.0142
+halal,monoglycerides,659,120,0.0135
+halal,glycerin,658,98,0.0135
+halal,enzyme,607,132,0.0124
+halal,disodium inosinate,588,20,0.012
+halal,natural flavouring,508,258,0.0104
+halal,natural flavour,466,268,0.0095
+halal,glycerol,417,37,0.0085
+halal,e471,411,85,0.0084
+halal,disodium guanylate,383,7,0.0078
+halal,natural flavoring,380,155,0.0078
+halal,aroma,373,179,0.0076
+halal,turkey,311,102,0.0064
+halal,rennet,303,199,0.0062
+halal,flavorings,298,82,0.0061
+halal,chicken fat,277,4,0.0057
+halal,chicken broth,263,6,0.0054
+halal,natural flavours,253,132,0.0052
+halal,natural flavourings,251,124,0.0051
+halal,glycerine,221,27,0.0045
+halal,meat,202,27,0.0041
+halal,natural flavorings,190,80,0.0039
+halal,carmine,188,15,0.0038
+halal,cholecalciferol,178,38,0.0036
+halal,shrimp,175,86,0.0036
+halal,l-cysteine,164,18,0.0034
+halal,gelatine,142,25,0.0029
+halal,collagen,135,34,0.0028
+halal,chicken stock,131,6,0.0027
+halal,aromas,100,35,0.002
+halal,beef stock,99,2,0.002
+halal,e627,95,0,0.0019
+halal,beef fat,92,6,0.0019
+halal,e631,84,0,0.0017
+halal,stearic acid,78,37,0.0016
+halal,e120,75,6,0.0015
+halal,e422,72,4,0.0015
+halal,natural aroma,70,45,0.0014
+halal,e472e,66,12,0.0014
+halal,e635,64,3,0.0013
+halal,beef broth,54,3,0.0011
+halal,beef extract,53,1,0.0011
+halal,cochineal,44,3,0.0009
+halal,crustacean,42,4,0.0009
+halal,crab,41,15,0.0008
+halal,poultry,35,4,0.0007
+halal,chicken powder,35,2,0.0007
+halal,clam,35,14,0.0007
+halal,animal rennet,32,24,0.0007
+halal,squid,28,16,0.0006
+halal,prawn,28,7,0.0006
+halal,shellfish,24,2,0.0005
+halal,lamb,22,6,0.0005
+halal,e472b,21,2,0.0004
+halal,lobster,20,7,0.0004
+halal,mussel,19,6,0.0004
+halal,natural aromas,19,7,0.0004
+halal,oyster,19,4,0.0004
+halal,crab meat,19,7,0.0004
+halal,chicken extract,16,1,0.0003
+halal,cysteine,15,2,0.0003
+halal,mollusc,15,2,0.0003
+halal,tallow,15,3,0.0003
+halal,e472,14,4,0.0003
+halal,oyster sauce,13,3,0.0003
+halal,duck,13,9,0.0003
+halal,omega-3,13,5,0.0003
+halal,shrimp powder,13,0,0.0003
+halal,oyster extract,12,0,0.0002
+halal,e470,12,3,0.0002
+halal,scallop,12,5,0.0002
+halal,veal,10,2,0.0002
+halal,crab extract,10,0,0.0002
+halal,carminic acid,9,1,0.0002
+halal,shrimp paste,9,2,0.0002
+halal,e920,8,2,0.0002
+halal,e472c,7,2,0.0001
+halal,animal fat,5,0,0.0001
+halal,e472a,5,1,0.0001
+halal,crawfish,5,2,0.0001
+halal,e570,4,0,0.0001
+halal,cuttlefish,4,2,0.0001
+halal,venison,4,1,0.0001
+halal,octopus,4,1,0.0001
+halal,e441,3,0,0.0001
+halal,snail,3,1,0.0001
+halal,goose,3,3,0.0001
+halal,clam juice,3,1,0.0001
+halal,mono- and diglycerides,2,0,0.0
+halal,krill,2,2,0.0
+halal,calamari,2,0,0.0
+halal,crustacea,2,0,0.0
+halal,meat extract,2,0,0.0
+halal,mollusk,2,0,0.0
+halal,rabbit,2,2,0.0
+halal,bone broth,1,0,0.0
+halal,keema,1,1,0.0
+halal,mutton,1,1,0.0

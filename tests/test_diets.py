@@ -47,6 +47,18 @@ def status(text, diet):
     ("Ingredients: salmon, salt", "halal", "SAFE"),                         # fish is halal
     ("Ingredients: sorbitol (sugar alcohol), mint", "halal", "SAFE"),
     ("Ingredients: water, apple cider vinegar", "halal", "SAFE"),
+    # fixes after measuring on validation (rulebook Changes 2026-11-26)
+    ("Ingredients: pasteurised cow's milk, salt", "eggetarian", "SAFE"),     # the animal's milk is not meat
+    ("Ingredients: goat cheese, salt", "vegetarian", "CAUTION"),             # cheese -> rennet caution only
+    ("Ingredients: cow's milk, sugar", "vegan", "AVOID"),
+    ("Ingredients: fat-free milk, sugar", "vegan", "AVOID"),                 # 'fat-free' does not cancel milk
+    ("Ingredients: rice, salt. Our products do not contain pork.", "halal", "SAFE"),
+    ("Ingredients: oats, dairy-free milk (oat)", "vegan", "SAFE"),
+    ("Ingredients: corn, salt. Made in a facility that also handles milk and egg.", "vegan", "SAFE"),
+    ("Ingredients: potato, chicken flavour, salt", "vegetarian", "CAUTION"),
+    ("Ingredients: potato, chicken fat, salt", "vegetarian", "AVOID"),
+    ("Ingredients: king oyster mushrooms, soy sauce", "vegetarian", "SAFE"),
+    ("Ingredients: tapioca starch, sugar", "jain", "CAUTION"),
 ])
 def test_rulebook(text, diet, expected):
     assert status(text, diet) == expected

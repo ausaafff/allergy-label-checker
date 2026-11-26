@@ -19,7 +19,7 @@ from dataclasses import dataclass, field
 from functools import lru_cache
 
 from .allergens import MEMBERS, Allergen, _clean, _taxonomy, core_allergens
-from .matcher import AVOID, CAUTION, SAFE, _exact_matches, _fuzzy_matches, _word_counts
+from .matcher import AVOID, CAUTION, SAFE, _exact_matches, _fuzzy_matches, _phrase_regex, _word_counts
 from .parser import ParsedLabel, parse
 
 DIET_KEYS = ("vegan", "vegetarian", "eggetarian", "jain", "halal")
@@ -71,10 +71,10 @@ ALCOHOL = ["alcohol", "ethanol", "wine", "beer", "rum", "brandy", "liqueur", "wh
            "mirin", "sherry", "port wine", "cider", "gin", "spirits", "cognac", "bourbon", "kirsch", "marsala"]
 ROOTS = ["onion", "onion powder", "garlic", "garlic powder", "shallot", "leek", "spring onion", "scallion", "chives",
          "potato", "potato starch", "potato flakes", "sweet potato", "yam", "carrot", "radish", "beetroot", "beet",
-         "turnip", "fresh ginger", "ginger paste", "fresh turmeric", "turmeric root", "cassava", "tapioca", "taro",
+         "turnip", "fresh ginger", "ginger paste", "fresh turmeric", "turmeric root", "cassava", "taro",
          "arbi", "pyaz", "pyaaz", "kanda", "lehsun", "lahsun", "lasun", "aloo", "batata", "gajar", "mooli",
          "shakarkand", "adrak", "jimikand", "suran"]
-JAIN_CAUTION = ["ginger", "dried ginger", "ginger powder", "sonth", "saunth", "soonth", "turmeric", "haldi",
+JAIN_CAUTION = ["tapioca", "sabudana", "ginger", "dried ginger", "ginger powder", "sonth", "saunth", "soonth", "turmeric", "haldi",
                 "turmeric powder", "mushroom", "yeast", "yeast extract", "vinegar", "fermented", "miso", "tempeh"]
 PORK = ["pork", "pig", "bacon", "ham", "gammon", "lard", "pork gelatin", "pork gelatine", "pork fat", "pepperoni",
         "salami", "chorizo", "prosciutto", "pancetta", "pork rind", "blood", "blood plasma", "black pudding"]
@@ -88,7 +88,26 @@ NOT_NAMES = (list(_core["milk"].not_names) + list(_core["egg"].not_names) + [
     "vegetable gelatine", "vegan gelatin", "fish-free", "meat-free", "meat free", "chicken-free",
     "mock chicken", "vegetarian sausage", "meatless", "egg replacer", "ginkgo", "potato-free",
     "garlic-free", "onion-free", "port salut",
+    # mushrooms / plants named after animals (found on validation, 2026-11-26)
+    "oyster mushroom", "king oyster", "turkey tail", "coconut meat", "lion's mane", "chicken of the woods",
+    "hen of the woods", "beefsteak tomato", "fish mint",
 ])
+# An animal's MILK is not meat: "cow's milk", "goat cheese" (vegan still catches 'milk'/'cheese' itself).
+_ANIMALS = ["cow", "cows", "cow's", "goat", "goats", "goat's", "sheep", "sheep's", "ewe", "ewes", "ewe's", "buffalo",
+            "buffalo's", "camel", "camel's"]
+ANIMAL_MILK = [f"{a} {m}" for a in _ANIMALS for m in ["milk", "cheese", "butter", "ghee", "cream", "yogurt",
+                                                       "yoghurt", "curd", "whey", "milk powder", "colostrum"]]
+# Words around a match that cancel it: "pork-free", "does not contain pork", "dairy-free milk", "vegan cheddar".
+# 'fat-free milk' still counts as milk (only these exact phrases cancel).
+NEGATED_AFTER = re.compile(r"^\s*-?\s*free\b")
+NEGATED_BEFORE = re.compile(r"\b(no|non|not|without|free from|free of|contains? no|does not contain|do not contain|"
+                            r"doesn't contain|alternative to|substitute for|imitation|mock|vegan|plant-based|"
+                            r"plant based|dairy-free|dairy free|meat-free|meatless)\b[\s\w&,'-]{0,30}$")
+# Sentences about the factory (cross-contamination) are not checked, like 'may contain'.
+FACTORY = re.compile(r"\b(facility|factory|equipment|same line|production line|handles|processes|"
+                     r"processed in|manufactured in|produced in|made in a)\b")
+# A flavour NAMED after an animal food is often made without it: "chicken flavour" -> CAUTION, not AVOID.
+FLAVOUR_WORD = re.compile(r"\b(flavou?rs?|flavou?red|flavou?rings?|aroma|seasoning|taste)\b")
 # qualifiers that tell us a CAUTION ingredient came from plants/microbes (checked in the item and the item after it)
 PLANT_SOURCE = re.compile(r"\b(vegetable|vegetables|plant|plants|vegan|vegetarian|microbial|non-animal|"
                           r"non animal|fungal|palm|soy|soya|sunflower|rapeseed|canola|coconut|corn|maize|"
@@ -177,10 +196,10 @@ def build_diet(key: str) -> Diet:
     avoid = [n for n in _clean(avoid) if n not in allowed]
     caution = [n for n in _clean(caution) if n not in allowed and n not in avoid]
     name = {"jain": "Jain", "halal": "Halal"}.get(key, key.capitalize())
-    nots = _clean(NOT_NAMES)
+    nots = _clean(NOT_NAMES + ([] if key == "vegan" else ANIMAL_MILK))     # animal's milk: only blocks MEAT words
     return Diet(key, name,
                 Allergen(f"diet_{key}", name, "diet", tuple(avoid), nots),
-                Allergen(f"diet_{key}", name, "diet", tuple(caution), nots), halal=key == "halal")
+                Allergen(f"diet_{key}", name, "diet", tuple(caution), _clean(NOT_NAMES)), halal=key == "halal")
 
 
 @dataclass
@@ -197,17 +216,40 @@ def _source_named(diet: Diet, items: list[str], i: int) -> bool:
     return bool(PLANT_SOURCE.search(near) or (diet.halal and HALAL_SOURCE.search(near)))
 
 
+def _real_matches(item: str, allergen: Allergen) -> list[str]:
+    """Matches that are not cancelled by 'free / not / alternative to ...' right around them."""
+    words = _exact_matches(item, allergen)
+    if not words:
+        return []
+    rx = _phrase_regex(allergen.names)
+    out = []
+    for m in rx.finditer(item):
+        if m.group(1) not in words:
+            continue
+        if NEGATED_AFTER.search(item[m.end():]) or NEGATED_BEFORE.search(item[:m.start()]):
+            continue
+        out.append(m.group(1))
+    return out
+
+
 def check_diet(text_or_parsed, diet: Diet) -> DietResult:
     parsed = text_or_parsed if isinstance(text_or_parsed, ParsedLabel) else parse(text_or_parsed)
     items = list(parsed.ingredients) + list(parsed.contains_statement)   # NOT may-contain (cross-contamination)
     counts = _word_counts()
     found: list[tuple[str, str, str]] = []
     for i, item in enumerate(items):
-        hits = _exact_matches(item, diet.avoid)
+        if FACTORY.search(item):
+            continue
+        hits = _real_matches(item, diet.avoid)
+        if hits and FLAVOUR_WORD.search(item):
+            found.append(("flavour", hits[0], item))
+            continue
         if hits:
             found.append(("avoid", hits[0], item))
             continue
-        soft = _exact_matches(item, diet.caution)
+        if _exact_matches(item, diet.avoid):        # only negated mentions ("pork-free"): nothing to report
+            continue
+        soft = _real_matches(item, diet.caution)
         if soft and not _source_named(diet, items, i):
             found.append(("caution", soft[0], item))
             continue
@@ -224,6 +266,7 @@ def check_diet(text_or_parsed, diet: Diet) -> DietResult:
     if found:
         kind, w, item = found[0]
         why = ("the text may be damaged" if kind == "fuzzy" else
+               f"a '{w}' flavour may or may not contain real {w}" if kind == "flavour" else
                "look for a halal certificate" if diet.halal and w in HALAL_MEAT else
                "it can come from animals or plants" if diet.key != "jain" or w not in JAIN_CAUTION else
                "Jain families differ on this")

@@ -96,3 +96,11 @@ VALIDATION ingredient lists:
   inherited. Plain "flavouring" follows the student's natural-flavouring decision (CAUTION for vegan and halal
   only). A plant source named right next to a CAUTION word (e.g. "groundnut protein", "pea protein") counts like
   "vegetable".
+- **2026-11-26 (after the first VALIDATION run, `reports/diet_results.md`):** fixes for look-alikes found when
+  reading red results on products OFF or the pack calls vegan/vegetarian/halal:
+  an animal's milk is not meat ("cow's milk", "goat cheese": vegan still red through milk/cheese);
+  "free / not / does not contain / alternative to / vegan" right before or "-free" right after a word cancels it
+  ("fat-free milk" still counts); factory sentences ("made in a facility that handles...") are skipped like
+  'may contain'; a flavour NAMED after an animal food ("chicken flavour") is CAUTION, not AVOID; mushroom/plant
+  names ("oyster mushroom", "turkey tail", "coconut meat") are look-alikes; Jain: tapioca/sabudana moved from AVOID
+  to CAUTION (cassava root, families differ).
