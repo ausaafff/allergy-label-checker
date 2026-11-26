@@ -33,7 +33,7 @@ from label_checker.pipeline import analyse_text
 
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 VARIANTS = {   # 'baseline' = the app's setting before Part 3
-    "baseline": {},
+    "baseline": {"psm": "6"},
     "psm4": {"psm": "4"},
     "psm3": {"psm": "3"},
     "psm11": {"psm": "11"},
@@ -121,7 +121,8 @@ def main():
                                f"read_parquet('{ROOT / 'data/processed/clean.parquet'}')").df(), on="text_group")
     man = man[[(PHOTOS / f).exists() for f in man.file]].sort_values("file").reset_index(drop=True)
     if TEST:
-        variants = {"chosen default (test)": {}}
+        # ONE run on the test photos, chosen on validation BEFORE this run: old setting vs new default
+        variants = {"baseline psm6 (test)": {"psm": "6"}, "chosen default psm4 (test)": {}}
     else:
         names = [a for a in sys.argv[1:] if not a.startswith("--")] or list(VARIANTS)
         variants = {n: VARIANTS[n] for n in names}
