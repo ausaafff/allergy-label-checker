@@ -31,7 +31,7 @@ from .pipeline import Analysis, AllergyVerdict, analyse_text
 
 API = "https://world.openfoodfacts.org/api/v2/product/{code}?fields={fields}"
 FIELDS = ("code,product_name,brands,lang,ingredients_text,ingredients_text_en,allergens_tags,traces_tags,"
-          "last_modified_t")
+          "last_modified_t,ingredients_analysis_tags")
 USER_AGENT = "AllergyLabelChecker/1.0 (student project)"     # OFF asks apps to name themselves
 MIN_ITEMS = 3
 OLD_ENTRY_YEARS = 5          # only for reporting how many entries are old; does not change results
@@ -110,11 +110,18 @@ def product_info(code: str, p: dict, text: str, now: float | None = None) -> Pro
         items=count_items(text), url=f"https://world.openfoodfacts.org/product/{code}")
 
 
-def analyse_product(code: str, p: dict, profile: list[Allergen], now: float | None = None) -> tuple[Analysis, ProductInfo]:
+# Open Food Facts' own diet analysis: if it says "not vegan" but our check found nothing -> CAUTION.
+# (OFF's vegetarian allows egg, so 'non-vegetarian' also means not vegetarian / eggetarian / Jain for us.)
+OFF_DIET_NEG = {"diet_vegan": "en:non-vegan", "diet_vegetarian": "en:non-vegetarian",
+                "diet_eggetarian": "en:non-vegetarian", "diet_jain": "en:non-vegetarian"}
+
+
+def analyse_product(code: str, p: dict, profile: list[Allergen], now: float | None = None,
+                    diets: list[str] | None = None) -> tuple[Analysis, ProductInfo]:
     """Check a database entry against the profile. The text is already the ingredient list, so no extraction."""
     text = english_ingredients(p)
     info = product_info(code, p, text, now)
-    a = analyse_text(text, profile, use_extraction=False)
+    a = analyse_text(text, profile, use_extraction=False, diets=diets)
 
     notes = []
     if info.items < MIN_ITEMS:
@@ -122,8 +129,19 @@ def analyse_product(code: str, p: dict, profile: list[Allergen], now: float | No
                      "Check the pack.")
 
     allergen_tags, trace_tags = set(p.get("allergens_tags") or []), set(p.get("traces_tags") or [])
+    analysis_tags = set(p.get("ingredients_analysis_tags") or [])
     for key, v in a.verdicts.items():
         if v.status == AVOID:
+            continue
+        if v.allergen.level == "diet":
+            if v.status == SAFE and OFF_DIET_NEG.get(key) in analysis_tags:
+                a.verdicts[key] = AllergyVerdict(v.allergen, CAUTION, [
+                    f"The database marks this product as {OFF_DIET_NEG[key][3:].replace('-', ' ')}, but we found "
+                    "nothing in its ingredient text. Check the pack."], "database: " + OFF_DIET_NEG[key][3:])
+            elif v.status == SAFE and notes:
+                a.verdicts[key] = AllergyVerdict(v.allergen, CAUTION, [
+                    "Nothing found in the database text, but the entry may be incomplete. Check the pack."],
+                    "not found (database entry unsure)")
             continue
         tags = _tags_for(v.allergen)
         name = v.allergen.display_name.lower()

@@ -72,3 +72,12 @@ def test_api_not_found_and_not_english(fake_db):
 
 def test_api_bad_barcode():
     assert client.post("/api/check-barcode", json={"barcode": "3017620422004", "allergies": MILK}).status_code == 422
+
+
+def test_database_diet_tag_overrules_silent_text(fake_db):
+    p = product("sugar, cocoa, palm oil, salt")
+    p["ingredients_analysis_tags"] = ["en:non-vegan", "en:vegetarian"]
+    fake_db["3017620422003"] = p
+    r = client.post("/api/check-barcode", json={"barcode": "3017620422003", "diets": ["vegan", "vegetarian"]}).json()
+    st = {v["name"]: (v["status"], v["evidence"]) for v in r["verdicts"]}
+    assert st["Vegan"] == ("CAUTION", "database: non-vegan") and st["Vegetarian"][0] == "SAFE"

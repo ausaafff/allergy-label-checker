@@ -67,3 +67,32 @@ def test_phone_mode_when_server_cannot_read_photos(monkeypatch):
 def test_short_typed_text_is_checked_not_called_unreadable():
     r = client.post("/api/check-text", json={"text": "Milk", "allergies": [{"name": "milk"}]}).json()
     assert r["overall"] == "AVOID" and r["notes"] == []
+
+
+# ---- diets (Phase 7)
+def test_allergens_lists_diets_with_descriptions():
+    r = client.get("/api/allergens").json()
+    assert [d["key"] for d in r["diets"]] == ["vegan", "vegetarian", "eggetarian", "jain", "halal"]
+    assert "egg" in r["diets"][1]["description"].lower()
+
+
+def test_check_text_diet_only():
+    r = client.post("/api/check-text", json={"text": "Ingredients: sugar, gelatine, citric acid", "diets": ["vegetarian"]}).json()
+    v = r["verdicts"][0]
+    assert r["overall"] == "AVOID" and v["level"] == "diet" and v["name"] == "Vegetarian" and "gelatine" in v["reasons"][0]
+
+
+def test_check_text_allergy_and_diet_together():
+    r = client.post("/api/check-text", json={"text": "Ingredients: rice, aloo, salt", "allergies": [{"name": "milk"}],
+                                             "diets": ["jain"]}).json()
+    assert {v["name"]: v["status"] for v in r["verdicts"]} == {"Milk": "SAFE", "Jain": "AVOID"}
+
+
+def test_unknown_diet_or_empty_profile_rejected():
+    assert client.post("/api/check-text", json={"text": "rice", "diets": ["paleo"]}).status_code == 422
+    assert client.post("/api/check-text", json={"text": "rice"}).status_code == 422
+
+
+def test_unreadable_photo_text_never_green_for_diets():
+    r = client.post("/api/check-text", json={"text": "x", "diets": ["vegan"], "from_photo": True}).json()
+    assert r["overall"] == "CAUTION"

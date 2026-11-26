@@ -17,7 +17,7 @@
 <body>
   <header class="bar">
     <span class="logo"><img src="/static/icon-192.png" alt=""> Label Check</span>
-    <button id="edit-btn" class="icon-btn" type="button" hidden aria-label="Edit my allergies">✎ My allergies</button>
+    <button id="edit-btn" class="icon-btn" type="button" hidden aria-label="Edit my allergies and diet">✎ My list</button>
   </header>
 
   <main>
@@ -26,7 +26,8 @@
       <div class="hero">
         <h1>Check food labels in seconds</h1>
         <p>Take a photo of the ingredients. We find your allergens, including hidden names like
-          <b>whey</b> (milk), <b>besan</b> (chickpea) or <b>tahini</b> (sesame), and show you which words to check.</p>
+          <b>whey</b> (milk), <b>besan</b> (chickpea) or <b>tahini</b> (sesame), and show you which words to check.
+          It can also check a diet: vegan, vegetarian, Jain or halal.</p>
         <ul class="points">
           <li>🔒 Your allergies stay on this phone</li>
           <li>📷 Photos are never saved</li>
@@ -39,8 +40,8 @@
 
     <!-- ============ PICK / EDIT ALLERGIES ============ -->
     <section id="view-picker" class="view" hidden>
-      <h1 id="picker-title">What are you allergic to?</h1>
-      <p class="muted">Tap all that apply. Saved only on this phone.</p>
+      <h1 id="picker-title">What should we check for?</h1>
+      <p class="muted">Tap your allergies and, if you like, a diet. Saved only on this phone.</p>
 
       <h2>Main allergens</h2>
       <div id="core-list" class="chips"></div>
@@ -56,6 +57,10 @@
       </form>
       <div id="custom-list"></div>
       <p class="muted small">"Basic check" means we search only for the names we know for that food.</p>
+
+      <h2>Diet <span class="tag soft">optional</span></h2>
+      <div id="diet-list" class="chips"></div>
+      <ul id="diet-desc" class="diet-desc"></ul>
 
       <div class="sticky-bottom">
         <button id="done-btn" class="btn primary wide" type="button">Done</button>

@@ -19,9 +19,10 @@ from pathlib import Path
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 from . import barcode as bc
+from .diets import CANNOT_CHECK, DESCRIPTIONS, DIET_KEYS, build_diet
 from .allergens import CORE_KEYS, MEMBERS, PRESET_NAMES, build_profile_allergen, core_allergens
 from .ocr import default_engine
 from .pipeline import Analysis, analyse_photo, analyse_text, load_models
@@ -40,9 +41,33 @@ class AllergyIn(BaseModel):
     extra_names: list[str] = Field(default_factory=list, max_length=50)
 
 
-class CheckTextIn(BaseModel):
+def _check_diets(v: list[str]) -> list[str]:
+    v = [d.strip().lower() for d in v]
+    bad = [d for d in v if d not in DIET_KEYS]
+    if bad:
+        raise ValueError(f"Unknown diet(s): {', '.join(bad)}. Choose from: {', '.join(DIET_KEYS)}.")
+    return list(dict.fromkeys(v))
+
+
+class ProfileIn(BaseModel):
+    """What to check: allergies and/or diets (at least one of them)."""
+    allergies: list[AllergyIn] = Field(default_factory=list, max_length=40)
+    diets: list[str] = Field(default_factory=list, max_length=len(DIET_KEYS))
+
+    @field_validator("diets")
+    @classmethod
+    def known_diets(cls, v):
+        return _check_diets(v)
+
+    @model_validator(mode="after")
+    def something_to_check(self):
+        if not self.allergies and not self.diets:
+            raise ValueError("Choose at least one allergy or diet.")
+        return self
+
+
+class CheckTextIn(ProfileIn):
     text: str = Field(max_length=20_000)
-    allergies: list[AllergyIn] = Field(min_length=1, max_length=40)
     from_photo: bool = False
 
 
@@ -51,7 +76,7 @@ def _profile(allergies: list[AllergyIn]):
 
 
 def _result(a: Analysis, engine: str | None = None) -> dict:
-    core = [v.allergen.display_name for v in a.verdicts.values() if v.allergen.level in ("core", "member")]
+    core = [v.allergen.display_name for v in a.verdicts.values() if v.allergen.level in ("core", "member", "diet")]
     return {
         "overall": a.overall,
         "verdicts": [{"key": k, "name": v.allergen.display_name, "level": v.allergen.level, "status": v.status,
@@ -82,6 +107,8 @@ def allergens():
     return {"core": [{"key": k, "name": core[k].display_name} for k in CORE_KEYS],
             "members": [{"name": m, "group": core[g].display_name} for m, (g, _) in MEMBERS.items()],
             "presets": [{"name": n, "names": names} for n, names in PRESET_NAMES.items()],
+            "diets": [{"key": k, "name": build_diet(k).display_name, "description": DESCRIPTIONS[k],
+                       "not_checked": CANNOT_CHECK[k]} for k in DIET_KEYS],
             "disclaimer": DISCLAIMER, "credits": CREDITS}
 
 
@@ -98,26 +125,27 @@ def allergy_names(a: AllergyIn):
 
 @app.post("/api/check-text")
 def check_text(body: CheckTextIn):
-    return _result(analyse_text(body.text, _profile(body.allergies), from_photo=body.from_photo))
+    return _result(analyse_text(body.text, _profile(body.allergies), from_photo=body.from_photo, diets=body.diets))
 
 
 @app.post("/api/check-photo")
-async def check_photo(photo: UploadFile = File(...), allergies: str = Form(...)):
+async def check_photo(photo: UploadFile = File(...), allergies: str = Form("[]"), diets: str = Form("[]")):
     data = await photo.read(MAX_PHOTO_BYTES + 1)          # in memory only
     if len(data) > MAX_PHOTO_BYTES:
         raise HTTPException(413, "Photo is too large (max 15 MB).")
     try:
         items = [AllergyIn(**x) for x in json.loads(allergies)]
+        diet_keys = _check_diets(json.loads(diets))
     except Exception:
-        raise HTTPException(422, "Allergies must be a JSON list like [{\"name\": \"milk\"}].")
-    if not items:
-        raise HTTPException(422, "Choose at least one allergy.")
+        raise HTTPException(422, "Allergies must be a JSON list like [{\"name\": \"milk\"}], diets like [\"vegan\"].")
+    if not items and not diet_keys:
+        raise HTTPException(422, "Choose at least one allergy or diet.")
     engine = default_engine()
     if engine == "none":
         del data
         raise HTTPException(503, "This server does not read photos; the phone reads them (see /api/health).")
     try:
-        result = _result(analyse_photo(data, _profile(items), engine=engine), engine)
+        result = _result(analyse_photo(data, _profile(items), engine=engine, diets=diet_keys), engine)
     except Exception:
         raise HTTPException(422, "Could not read this image. Try a JPEG or PNG photo.")
     finally:
@@ -125,9 +153,8 @@ async def check_photo(photo: UploadFile = File(...), allergies: str = Form(...))
     return result
 
 
-class CheckBarcodeIn(BaseModel):
+class CheckBarcodeIn(ProfileIn):
     barcode: str = Field(min_length=1, max_length=20)
-    allergies: list[AllergyIn] = Field(min_length=1, max_length=40)
 
 
 @app.post("/api/check-barcode")
@@ -146,7 +173,7 @@ def check_barcode(body: CheckBarcodeIn):
         info = bc.product_info(code, p, "")
         return {"found": True, "checkable": False, "barcode": code, "product": info.__dict__,
                 "message": "This product has no English ingredient list in the database. Scan the label instead."}
-    a, info = bc.analyse_product(code, p, _profile(body.allergies))
+    a, info = bc.analyse_product(code, p, _profile(body.allergies), diets=body.diets)
     return {"found": True, "checkable": True, "barcode": code, "product": info.__dict__,
             "source": "Open Food Facts database (typed by volunteers; may be out of date)", **_result(a)}
 

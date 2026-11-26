@@ -79,7 +79,7 @@ def _ml_positive(text: str, keys: list[str]) -> dict[str, float]:
 
 
 def analyse_text(text: str, profile: list[Allergen], use_extraction: bool = True, use_ml: bool = True,
-                 use_whole_text: bool = True, from_photo: bool = False) -> Analysis:
+                 use_whole_text: bool = True, from_photo: bool = False, diets: list[str] | None = None) -> Analysis:
     text = text or ""
     _, _, line_model = load_models()
     ex = extract(text, line_model) if use_extraction else Extraction(text, "whole text", (0, len(text)))
@@ -127,6 +127,17 @@ def analyse_text(text: str, profile: list[Allergen], use_extraction: bool = True
             reasons = ["Not checked: the label could not be read reliably (see the message above)."]
             evidence = "could not read the label"
         verdicts[a.key] = AllergyVerdict(a, status, reasons, evidence)
+
+    # Diets (reference/DIET_RULEBOOK.md): checked on the ingredient list only; same 'could not read' rule.
+    from .diets import build_diet, check_diet
+    for key in diets or []:
+        d = build_diet(key)
+        r = check_diet(main.parsed, d)
+        status, reasons, evidence = r.status, [r.reason], r.evidence
+        if notes and status == SAFE:
+            status, evidence = CAUTION, "could not read the label"
+            reasons = ["Not checked: the label could not be read reliably (see the message above)."]
+        verdicts[d.avoid.key] = AllergyVerdict(d.avoid, status, reasons, evidence)
 
     order = {SAFE: 0, CAUTION: 1, AVOID: 2}
     overall = max((v.status for v in verdicts.values()), key=order.get, default=CAUTION)
