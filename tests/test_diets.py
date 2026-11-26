@@ -59,6 +59,25 @@ def status(text, diet):
     ("Ingredients: potato, chicken fat, salt", "vegetarian", "AVOID"),
     ("Ingredients: king oyster mushrooms, soy sauce", "vegetarian", "SAFE"),
     ("Ingredients: tapioca starch, sugar", "jain", "CAUTION"),
+    # student's decisions after measuring (2026-11-27)
+    ("Ingredients: orange juice, water, vitamin A", "vegetarian", "SAFE"),   # general 'maybe' words ignored
+    ("Ingredients: water, sugar, flavouring", "vegan", "SAFE"),              # only NATURAL flavouring counts
+    ("Ingredients: water, sugar, flavouring", "halal", "SAFE"),
+    ("Ingredients: water, sugar, natural flavouring", "halal", "CAUTION"),
+    ("Ingredients: rice, chocolate", "vegan", "CAUTION"),                    # chocolate may hide milk: kept
+    # fixes after the AI-checked Jain/halal sample (2026-11-27)
+    ("Ingredients: water, whey, high fructose corn syrup", "jain", "CAUTION"),   # 'corn' in NEXT item is no source
+    ("Ingredients: flour, emulsifiers (481 (i), 472e)", "jain", "CAUTION"),     # bare INS number
+    ("Ingredients: red wine vinegar, water", "halal", "CAUTION"),
+    ("Ingredients: red wine vinegar, water", "jain", "CAUTION"),
+    ("Ingredients: sugar, natural vanilla flavour", "halal", "CAUTION"),
+    ("Ingredients: sugar, natural and artificial flavor", "halal", "CAUTION"),
+    ("Ingredients: milk, salt, microbial and animal enzymes", "halal", "CAUTION"),
+    ("Ingredients: eggs, turkey bacon (turkey)", "halal", "CAUTION"),           # not pork, but meat
+    ("Ingredients: eggs, turkey bacon (turkey)", "vegetarian", "AVOID"),
+    ("Ingredients: cream (milk), lactase enzyme", "halal", "SAFE"),
+    ("Ingredients: water, free-range chicken egg, oil", "halal", "SAFE"),
+    ("Ingredients: water, free-range chicken egg, oil", "vegetarian", "AVOID"),
 ])
 def test_rulebook(text, diet, expected):
     assert status(text, diet) == expected

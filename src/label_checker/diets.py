@@ -63,8 +63,9 @@ ANIMAL_POSSIBLE = ["e471", "mono- and diglycerides", "mono and diglycerides", "m
                    "e635", "disodium inosinate", "disodium guanylate", "e920", "l-cysteine", "cysteine",
                    "vitamin d3", "cholecalciferol", "rennet", "enzymes", "enzyme", "e422", "glycerol", "glycerine",
                    "glycerin", "omega-3"]
-NATURAL_FLAVOUR = ["flavouring", "flavourings", "flavoring", "flavorings", "flavour", "flavor", "aroma", "aromas",
-                   "natural flavouring", "natural flavourings", "natural flavour", "natural flavours",
+PLAIN_FLAVOUR = ["flavouring", "flavourings", "flavoring", "flavorings", "flavour", "flavor", "flavours", "flavors",
+                 "aroma", "aromas"]
+NATURAL_FLAVOUR = ["natural flavouring", "natural flavourings", "natural flavour", "natural flavours",
                    "natural flavoring", "natural flavorings", "natural flavor", "natural flavors",
                    "natural aroma", "natural aromas"]
 ALCOHOL = ["alcohol", "ethanol", "wine", "beer", "rum", "brandy", "liqueur", "whisky", "whiskey", "vodka", "sake",
@@ -112,8 +113,21 @@ FLAVOUR_WORD = re.compile(r"\b(flavou?rs?|flavou?red|flavou?rings?|aroma|seasoni
 PLANT_SOURCE = re.compile(r"\b(vegetable|vegetables|plant|plants|vegan|vegetarian|microbial|non-animal|"
                           r"non animal|fungal|palm|soy|soya|sunflower|rapeseed|canola|coconut|corn|maize|"
                           r"lichen|vitamin d2|from plants|plant-based|wheat|pea|rice|potato|groundnut|peanut|oat|almond|lentil|"
-                          r"chickpea|bean|beans|faba|fava|hemp|quinoa|algae|algal)\b")
+                          r"chickpea|bean|beans|faba|fava|hemp|quinoa|algae|algal|lactase)\b")
 HALAL_SOURCE = re.compile(r"\b(halal|fish)\b")
+# The NEXT item counts as a source only if it is nothing but a qualifier, e.g. "rennet (microbial)" -> "microbial".
+# (Before: any plant word in the next item, so "whey, high fructose CORN syrup" wrongly cleared whey.)
+QUALIFIER_ONLY = re.compile(r"^(?:from\s+)?(?:vegetable|plant|vegan|vegetarian|microbial|non-animal|non animal|fungal|"
+                            r"halal|fish|soy|soya|sunflower|palm|rapeseed|canola|coconut|corn|maize|wheat|pea|rice|"
+                            r"plant-based|plant based|lichen|algae|algal)(?:\s+(?:origin|source|based|derived|oil|fat))?$")
+# "natural vanilla flavour", "natural and artificial flavors": words between 'natural' and 'flavour' (vegan, halal).
+NATURAL_FLAVOUR_RX = re.compile(r"\bnatural\b[\w\s&,'-]{0,30}?\bflavou?r")
+# Bare additive numbers on Indian/Australian labels ("472e", "INS 471") mean the E-number.
+BARE_ADDITIVE = re.compile(r"(?:ins\s*)?(\d{3,4}[a-f]?)")
+# Pork-style names made from other animals: not pork (halal: still CAUTION as meat).
+NOT_PORK = ["turkey bacon", "chicken bacon", "beef bacon", "turkey ham", "chicken ham", "beef ham", "turkey salami",
+            "chicken salami", "beef salami", "turkey pepperoni", "chicken pepperoni", "beef pepperoni"]
+EGG_NOT_MEAT = ["chicken egg", "chicken eggs", "hen egg", "hen eggs", "free-range chicken egg"]
 
 
 # ------------------------------------------------------------------ Open Food Facts taxonomy
@@ -149,6 +163,17 @@ def taxonomy_names(prop: str, value: str) -> tuple[str, ...]:
 
 
 IGNORED = {"sugar", "added sugar", "sugars", "cane sugar", "brown sugar", "icing sugar", "raw cane sugar"}
+# Student's decisions after measuring on VALIDATION (2026-11-27, reports/diet_results.md):
+# (1) general words the taxonomy marks 'maybe' are ignored (they made about 1 in 3 products yellow); words that
+#     often HIDE milk or egg (chocolate, pasta, noodle, bread, breadcrumbs, dough, crust) are kept;
+# (2) only NATURAL flavouring counts (vegan + halal); plain 'flavour' / 'aroma' is ignored for every diet.
+GENERIC_MAYBE = {"juice", "concentrate", "fat", "protein", "coating", "sauce", "mustard", "thiamin mononitrate",
+                 "vitamin a", "purée", "jam", "filling", "condiment", "crispy flakes", "oat base", "rice base",
+                 "soy base", "oil and fat", "hydrogenated fat", "retinol", "retinyl acetate", "retinyl palmitate",
+                 "choline", "taurine", "zinc lactate", "menaquinone", "ferment", "lactic ferments",
+                 "microbial culture", "wort", "fruit extract", "proteins mix", "protein crisp", "pizza topping",
+                 "scalding", "capsule shell", "carnitine", "creatine"}
+IGNORED |= GENERIC_MAYBE | set(PLAIN_FLAVOUR)
 
 
 @dataclass(frozen=True)
@@ -196,10 +221,13 @@ def build_diet(key: str) -> Diet:
     avoid = [n for n in _clean(avoid) if n not in allowed]
     caution = [n for n in _clean(caution) if n not in allowed and n not in avoid]
     name = {"jain": "Jain", "halal": "Halal"}.get(key, key.capitalize())
-    nots = _clean(NOT_NAMES + ([] if key == "vegan" else ANIMAL_MILK))     # animal's milk: only blocks MEAT words
+    # look-alikes for the RED list: animal's milk is not meat (except vegan); for halal, turkey bacon is not pork
+    avoid_nots = NOT_NAMES + ([] if key == "vegan" else ANIMAL_MILK) + (NOT_PORK if key == "halal" else [])
+    # look-alikes for the YELLOW list: vinegar look-alikes only exist to stop the ALCOHOL rule, so not here
+    caution_nots = [n for n in NOT_NAMES if "vinegar" not in n] + (EGG_NOT_MEAT if key == "halal" else [])
     return Diet(key, name,
-                Allergen(f"diet_{key}", name, "diet", tuple(avoid), nots),
-                Allergen(f"diet_{key}", name, "diet", tuple(caution), _clean(NOT_NAMES)), halal=key == "halal")
+                Allergen(f"diet_{key}", name, "diet", tuple(avoid), _clean(avoid_nots)),
+                Allergen(f"diet_{key}", name, "diet", tuple(caution), _clean(caution_nots)), halal=key == "halal")
 
 
 @dataclass
@@ -212,8 +240,13 @@ class DietResult:
 
 
 def _source_named(diet: Diet, items: list[str], i: int) -> bool:
-    near = " ".join(items[i:i + 2])
-    return bool(PLANT_SOURCE.search(near) or (diet.halal and HALAL_SOURCE.search(near)))
+    item = items[i]
+    if re.search(r"\banimal\b", item):              # "microbial and animal enzymes": animal is possible
+        return False
+    if PLANT_SOURCE.search(item) or (diet.halal and HALAL_SOURCE.search(item)):
+        return True
+    nxt = items[i + 1].strip() if i + 1 < len(items) else ""
+    return bool(QUALIFIER_ONLY.match(nxt))
 
 
 def _real_matches(item: str, allergen: Allergen) -> list[str]:
@@ -237,6 +270,7 @@ def check_diet(text_or_parsed, diet: Diet) -> DietResult:
     items = list(parsed.ingredients) + list(parsed.contains_statement)   # NOT may-contain (cross-contamination)
     counts = _word_counts()
     found: list[tuple[str, str, str]] = []
+    items = ["e" + m.group(1) if (m := BARE_ADDITIVE.fullmatch(it.strip())) else it for it in items]
     for i, item in enumerate(items):
         if FACTORY.search(item):
             continue
@@ -250,6 +284,8 @@ def check_diet(text_or_parsed, diet: Diet) -> DietResult:
         if _exact_matches(item, diet.avoid):        # only negated mentions ("pork-free"): nothing to report
             continue
         soft = _real_matches(item, diet.caution)
+        if not soft and diet.key in ("vegan", "halal") and NATURAL_FLAVOUR_RX.search(item):
+            soft = ["natural flavour"]
         if soft and not _source_named(diet, items, i):
             found.append(("caution", soft[0], item))
             continue

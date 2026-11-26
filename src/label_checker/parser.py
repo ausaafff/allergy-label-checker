@@ -44,7 +44,7 @@ RECIPE_VARIATION_RE = re.compile(r"may\s+contain\s+(?:one\s+or\s+more|any)\s+of\
 LEADING_NOISE_RE = re.compile(
     r"^(?:ingredients?|ingrédients|contains?\s+(?:\d+(?:[.,]\d+)?\s*%|less\s+than\s+\d+(?:[.,]\d+)?\s*%|"
     r"\d+(?:[.,]\d+)?\s*%\s+or\s+less)(?:\s+or\s+less)?(?:\s+of)?(?:\s+the\s+following)?|"
-    r"less\s+than\s+\d+(?:[.,]\d+)?\s*%\s+of|and/or|and|or|with|of)\s*:?\s*")
+    r"less\s+than\s+\d+(?:[.,]\d+)?\s*%\s+of|and/or|and|or|with|of)(?![a-z])\s*:?\s*")   # (?![a-z]): keep "orange"
 
 
 @dataclass

@@ -76,6 +76,8 @@ step "Build the Vercel app folder"                         $PY scripts/5_app/bui
 
 # ---- Phase 7: new features
 step "Barcode scan on 300 validation products (live OFF, cached)" $PY scripts/7_features/evaluate_barcode.py
+step "Diets on validation (OFF tags + pack claims)"         $PY scripts/7_features/evaluate_diets.py
+step "Diets vs AI-checked Jain/halal sample"               $PY scripts/7_features/compare_diet_sample.py
 
 # ---- Phase 6: report
 step "Make REPORT.pdf from REPORT.md"                      $PY scripts/6_report/make_pdf.py

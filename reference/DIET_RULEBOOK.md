@@ -104,3 +104,16 @@ VALIDATION ingredient lists:
   'may contain'; a flavour NAMED after an animal food ("chicken flavour") is CAUTION, not AVOID; mushroom/plant
   names ("oyster mushroom", "turkey tail", "coconut meat") are look-alikes; Jain: tapioca/sabudana moved from AVOID
   to CAUTION (cassava root, families differ).
+- **2026-11-27 (student's decisions after the VALIDATION run):** (1) general words the taxonomy marks `maybe`
+  (juice, concentrate, fat, protein, coating, sauce, mustard, vitamin A, thiamin mononitrate, purée, jam, filling...;
+  full list `GENERIC_MAYBE` in `diets.py`) are IGNORED; words that often hide milk or egg are KEPT (chocolate, pasta,
+  noodle, bread, breadcrumbs, dough, crust). Measured on 12,000 validation lists: green vegetarian 41% -> 54%,
+  warnings on OFF non-vegan products 99.8% -> 99.7%. (2) Only NATURAL flavouring causes CAUTION (vegan, halal);
+  plain "flavour"/"flavouring"/"aroma" is ignored for every diet: halal green 39% -> 52%.
+- **2026-11-27 (after the AI-checked Jain/halal sample, `reports/diet_sample_results_before_fixes.md`):** the next
+  item counts as a source only if it is nothing but a qualifier ("rennet (microbial)"; before, "whey, corn syrup"
+  cleared whey); bare additive numbers ("472e", "INS 471") mean the E-number; vinegar look-alikes only stop the
+  alcohol rule (so "red wine vinegar" is CAUTION for halal and Jain); "natural ... flavour" with words between
+  counts (vegan, halal); "animal" named -> never plant-made; turkey/chicken/beef bacon, ham, salami, pepperoni are not
+  pork (halal CAUTION as meat); "chicken egg" is egg, not meat; lactase is microbial. Known gaps left: "live
+  cultures" (fermented) for Jain; a missing comma can hide a natural flavour.
