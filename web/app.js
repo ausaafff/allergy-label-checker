@@ -399,7 +399,48 @@ function loadScript(src, integrity) {
 
 let bcSession = 0;                 // each opening of the scanner; an older one that finishes starting late stops itself
 
-async function startCamera(video, constraints, found, session) {
+// ?camdebug in the address: show what the camera does, on screen (to debug real iPhones we can't test here)
+const CAM_DEBUG = new URLSearchParams(location.search).has("camdebug");
+const camT0 = Date.now();
+function camLog(m) {
+  if (!CAM_DEBUG) return;
+  let box = $("bc-debug");
+  if (!box) {
+    box = document.createElement("pre"); box.id = "bc-debug";
+    box.style.cssText = "position:absolute;left:8px;right:8px;top:8px;max-height:40%;overflow:auto;z-index:9;margin:0;" +
+      "background:rgba(0,0,0,.7);color:#9f9;font:11px/1.3 monospace;padding:6px;border-radius:8px;white-space:pre-wrap";
+    $("bc-view").append(box);
+  }
+  box.textContent = `${((Date.now() - camT0) / 1000).toFixed(1)}s ${m}\n` + box.textContent;
+}
+// A NEW <video> for every camera start: the old ZXing reader cleans up its element a moment AFTER stop(), and on a
+// shared element that blanked the new camera ("picture for a second, then blank" on the student's iPhone).
+function freshVideo() {
+  const old = $("bc-video"), v = old.cloneNode(false);
+  v.muted = true; v.playsInline = true;
+  old.replaceWith(v);
+  if (CAM_DEBUG) ["loadedmetadata", "playing", "pause", "emptied", "suspend", "stalled", "ended", "waiting"].forEach((e) =>
+    v.addEventListener(e, () => camLog(`video ${e} ${v.videoWidth}x${v.videoHeight}`)));
+  return v;
+}
+if (CAM_DEBUG) {
+  document.addEventListener("visibilitychange", () => camLog(`visibility ${document.visibilityState}`));
+  window.addEventListener("pagehide", () => camLog("pagehide"));
+}
+function watchTracks(video, session) {
+  const st = video.srcObject;
+  if (!CAM_DEBUG || !st) return;
+  st.getVideoTracks().forEach((t) => {
+    const s = t.getSettings ? t.getSettings() : {};
+    camLog(`session ${session} track ${t.readyState} ${s.width}x${s.height} muted=${t.muted}`);
+    t.addEventListener("mute", () => camLog(`track MUTED (session ${session})`));
+    t.addEventListener("unmute", () => camLog(`track unmuted (session ${session})`));
+    t.addEventListener("ended", () => camLog(`track ENDED (session ${session})`));
+  });
+}
+
+async function startCamera(video, constraints, found, session) {   // video: a freshVideo()
+  camLog(`start session ${session} ${JSON.stringify(constraints)}`);
   let stop;
   const formats = "BarcodeDetector" in window ? await BarcodeDetector.getSupportedFormats() : [];
   if (formats.includes("ean_13")) {                           // built-in reader (e.g. Chrome on Android)
@@ -413,13 +454,15 @@ async function startCamera(video, constraints, found, session) {
   } else {                                                    // iPhone Safari etc.: ZXing library
     await loadScript(ZXING_URL, ZXING_SRI);
     if (session !== bcSession) return;                        // closed while loading
-    // food barcodes are 1D (EAN/UPC): the 1D-only reader with TRY_HARDER (hint 3) reads real packs far better
-    const reader = new ZXingBrowser.BrowserMultiFormatOneDReader(new Map([[3, true]]), { delayBetweenScanAttempts: 100 });
+    // food barcodes are 1D (EAN/UPC): the 1D-only reader. NO hints map: passing Map([[3, true]]) made ZXing throw on the
+    // first frame WITHOUT a barcode and stop the camera (student's iPhone: picture for a second, then blank).
+    const reader = new ZXingBrowser.BrowserMultiFormatOneDReader(undefined, { delayBetweenScanAttempts: 100 });
     const controls = await reader.decodeFromConstraints({ video: constraints, audio: false }, video,
       (result) => { if (result) found(result.getText()); });
     stop = () => controls.stop();
   }
-  if (session !== bcSession) { stop(); return; }              // closed while starting: release only THIS camera
+  watchTracks(video, session);
+  if (session !== bcSession) { camLog(`late start ${session} stopped`); stop(); return; }   // release only THIS camera
   bcStop = () => { stop(); video.srcObject = null; };
 }
 
@@ -428,7 +471,7 @@ async function openBarcode() {
   let session = ++bcSession;
   $("bc-view").hidden = false; $("bc-input").value = "";
   $("bc-msg").textContent = "Starting the camera…";
-  const video = $("bc-video");
+  let video = freshVideo();
   let done = false;
   const found = (code) => {
     if (done || !validBarcode(code)) return;     // misread: keep scanning
@@ -444,9 +487,11 @@ async function openBarcode() {
   // black screen guard (runs even if starting hangs): no picture after 4 s -> restart once with default size
   setTimeout(() => {
     if (!live() || video.videoWidth > 0) return;
+    camLog("no picture after 4 s: restart");
     closeCamera();
     if (video.srcObject) { video.srcObject.getTracks().forEach((t) => t.stop()); video.srcObject = null; }
     session = ++bcSession;                                    // the hung start stops itself if it ever finishes
+    video = freshVideo();
     startCamera(video, { facingMode: "environment" }, found, session).catch(fail);
     setTimeout(() => { if (live() && !video.videoWidth) $("bc-msg").textContent =
       "The camera didn't start. Close the scanner and try again, or type the number below."; }, 4000);
@@ -460,18 +505,21 @@ async function openBarcode() {
 }
 
 function closeCamera() {
+  if (bcStop) camLog("closeCamera");
   if (bcStop) { try { bcStop(); } catch (e) { /* already stopped */ } bcStop = null; }
 }
 
 function closeBarcode() {
+  camLog("closeBarcode");
   bcSession++;                                                // a camera still starting will stop itself
   closeCamera();
   $("bc-view").hidden = true;
 }
 
-// iPhone pauses the camera when you switch tab/app and shows black on return: release it, reopen fresh
+// iPhone pauses the camera when you switch tab/app and shows black on return: start it fresh when you come BACK.
+// (Closing it on 'hidden' was wrong: the student's iPhone showed the picture for a second, then blank.)
 document.addEventListener("visibilitychange", () => {
-  if (document.hidden && !$("bc-view").hidden) closeBarcode();
+  if (!document.hidden && !$("bc-view").hidden) { camLog("back on page: restart camera"); openBarcode(); }
 });
 
 async function checkBarcode(code) {
