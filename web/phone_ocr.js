@@ -14,9 +14,9 @@
 "use strict";
 
 const PhoneOCR = (() => {
-  const TESSERACT_URL = "https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js";
-  // integrity hash: the browser refuses the file if the CDN copy was ever changed
-  const TESSERACT_SRI = "sha384-GJqSu7vueQ9qN0E9yLPb3Wtpd7OrgK8KmYzC8T1IysG1bcvxvIO4qtYR/D3A991F";
+  // Tesseract.js 5.1.1 code is hosted with the page (web/vendor/tesseract/): no CDN code ever sees the photo
+  const VENDOR = new URL("/static/vendor/tesseract/", location.href).href;
+  const TESSERACT_URL = VENDOR + "tesseract.min.js";
   const READABLE_FOOD_WORDS = 15;
   // psm "6" (one block of text) is kept. Phase 7, Part 3: psm "4" looked better on the 40 VALIDATION photos
   // (allergen recall 65.4% -> 76.9%) but NOT on the 200 TEST photos (85.9% vs 85.4%, false SAFE 6.7% vs 7.9%;
@@ -29,7 +29,7 @@ const PhoneOCR = (() => {
     return new Promise((resolve, reject) => {
       if (window.Tesseract) return resolve();
       const s = document.createElement("script");
-      s.src = src; s.integrity = TESSERACT_SRI; s.crossOrigin = "anonymous"; s.onload = resolve; s.onerror = () => reject(new Error("Could not load the text reader. Check your internet connection."));
+      s.src = src; s.onload = resolve; s.onerror = () => reject(new Error("Could not load the text reader. Check your internet connection."));
       document.head.appendChild(s);
     });
   }
@@ -39,6 +39,7 @@ const PhoneOCR = (() => {
       workers[oem] = (async () => {
         await loadScript(TESSERACT_URL);
         return await Tesseract.createWorker("eng", oem, {
+          workerPath: VENDOR + "worker.min.js", corePath: VENDOR,     // corePath folder: picks the SIMD engine if supported
           logger: (m) => onProgress && m.status && onProgress(m.status, m.progress || 0),
         });
       })().catch((e) => { delete workers[oem]; throw e; });
@@ -54,6 +55,7 @@ const PhoneOCR = (() => {
   async function getFoodWords() {
     if (!foodWords) {
       const r = await fetch("/static/food_words.json");
+      if (!r.ok) throw new Error("Could not load the word list. Check your internet connection.");
       foodWords = new Set(await r.json());
     }
     return foodWords;
@@ -157,6 +159,9 @@ const PhoneOCR = (() => {
     return canvas;
   }
 
+  // iPhone Safari has a fixed total canvas memory: give each canvas back as soon as it is read
+  function free(canvas) { canvas.width = canvas.height = 0; }
+
   function prepare(canvas, prep) {
     softGray(canvas);
     if (prep === "sauvola") sauvola(canvas);
@@ -168,7 +173,8 @@ const PhoneOCR = (() => {
   function qualityTips(bitmap) {
     const scale = Math.min(1, 1000 / Math.max(bitmap.width, bitmap.height));
     const w = Math.max(3, Math.round(bitmap.width * scale)), h = Math.max(3, Math.round(bitmap.height * scale));
-    const d = toCanvas(bitmap, w, h).getContext("2d").getImageData(0, 0, w, h).data;
+    const c = toCanvas(bitmap, w, h), d = c.getContext("2d").getImageData(0, 0, w, h).data;
+    free(c);
     const a = new Float32Array(w * h);
     let sum = 0, white = 0;
     for (let i = 0; i < w * h; i++) {
@@ -194,34 +200,41 @@ const PhoneOCR = (() => {
   async function read(file, onProgress, options = {}) {
     const o = { ...DEFAULTS, ...options };
     const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
-    const tips = qualityTips(bitmap);
-    const [words, worker] = await Promise.all([getFoodWords(), getWorker(onProgress, o.oem)]);
-    const [W, H] = sizeFor(bitmap.width, bitmap.height, o.minWidth, o.maxSide);
-    onProgress && onProgress("reading the label", 0);
-    const readAt = async (angle) => {
-      const canvas = prepare(toCanvas(bitmap, W, H, angle), o.prep);
-      let t = await recognize(worker, canvas, o.psm);
-      if (o.extraPsm) t += "\n" + (await recognize(worker, canvas, o.extraPsm));   // 2nd reading, joined
-      return t;
-    };
-    let text = await readAt(0);
-    let score = foodWordScore(text, words);
-    if (score < READABLE_FOOD_WORDS) {               // maybe sideways or upside down: choose angle on a small copy
-      onProgress && onProgress("checking if the photo is sideways", 0);
-      const s = Math.min(1, 1200 / Math.max(bitmap.width, bitmap.height));
-      const sw = Math.round(bitmap.width * s), sh = Math.round(bitmap.height * s);
-      let bestAngle = 0, bestSmall = foodWordScore(await recognize(worker, softGray(toCanvas(bitmap, sw, sh)), o.psm), words);
-      for (const angle of [90, 270, 180]) {
-        const sc = foodWordScore(await recognize(worker, softGray(toCanvas(bitmap, sw, sh, angle)), o.psm), words);
-        if (sc > bestSmall) { bestAngle = angle; bestSmall = sc; }
+    try {
+      const tips = qualityTips(bitmap);
+      const [words, worker] = await Promise.all([getFoodWords(), getWorker(onProgress, o.oem)]);
+      const [W, H] = sizeFor(bitmap.width, bitmap.height, o.minWidth, o.maxSide);
+      onProgress && onProgress("reading the label", 0);
+      const readAt = async (angle) => {
+        const canvas = prepare(toCanvas(bitmap, W, H, angle), o.prep);
+        try {
+          let t = await recognize(worker, canvas, o.psm);
+          if (o.extraPsm) t += "\n" + (await recognize(worker, canvas, o.extraPsm));   // 2nd reading, joined
+          return t;
+        } finally { free(canvas); }
+      };
+      let text = await readAt(0);
+      let score = foodWordScore(text, words);
+      if (score < READABLE_FOOD_WORDS) {               // maybe sideways or upside down: choose angle on a small copy
+        onProgress && onProgress("checking if the photo is sideways", 0);
+        const s = Math.min(1, 1200 / Math.max(bitmap.width, bitmap.height));
+        const sw = Math.round(bitmap.width * s), sh = Math.round(bitmap.height * s);
+        const smallScore = async (angle) => {
+          const c = softGray(toCanvas(bitmap, sw, sh, angle));
+          try { return foodWordScore(await recognize(worker, c, o.psm), words); } finally { free(c); }
+        };
+        let bestAngle = 0, bestSmall = await smallScore(0);
+        for (const angle of [90, 270, 180]) {
+          const sc = await smallScore(angle);
+          if (sc > bestSmall) { bestAngle = angle; bestSmall = sc; }
+        }
+        if (bestAngle) {
+          const t2 = await readAt(bestAngle);
+          if (foodWordScore(t2, words) > score) { text = t2; score = foodWordScore(t2, words); }
+        }
       }
-      if (bestAngle) {
-        const t2 = await readAt(bestAngle);
-        if (foodWordScore(t2, words) > score) { text = t2; score = foodWordScore(t2, words); }
-      }
-    }
-    bitmap.close && bitmap.close();
-    return { text, tips };
+      return { text, tips };
+    } finally { bitmap.close && bitmap.close(); }
   }
 
   return { read, DEFAULTS };

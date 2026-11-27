@@ -34,5 +34,9 @@ kept = {w: c for w, c in counts.items() if c >= 2}
 out = ROOT / "data" / "processed" / "word_counts.json"
 out.write_text(json.dumps({"n_documents": n, "counts": kept}))
 print(f"{n:,} train lists, {len(kept):,} words kept -> {out}")
+# The phone reader's 'readable photo' word list: same rule as ocr._food_word_score (seen in >= 50 train lists)
+food = sorted(w for w, c in kept.items() if c >= 50 and len(w) >= 3)
+(ROOT / "web" / "food_words.json").write_text(json.dumps(food, separators=(",", ":")))
+print(f"{len(food):,} food words -> web/food_words.json")
 for w in ["salt", "malt", "milk", "mild", "whey", "wehy", "peanut", "pearut", "soy", "sesame"]:
     print(f"  {w:<8} {counts.get(w, 0):>8,}")

@@ -393,7 +393,11 @@ listed again as limitations below.
   OCR misspelled the drug ("Amoxycilin"); words between "made in a factory" and "uses" were dropped; basic-check
   allergies were green on empty text; "non-GMO chicken" passed as vegetarian; "corn fed chicken" passed as halal;
   diets ignored text outside the ingredient list; "Nutella" was not tree nut/milk. Also: the page shows green only
-  for an explicit SAFE, CDN scripts carry integrity hashes, photo uploads stay in memory. Validation after the fixes:
+  for an explicit SAFE, CDN scripts carry integrity hashes, photo uploads stay in memory. A second review of the data,
+  scoring and phone-reader code found no safety bug but fixed: the diet report counted OFF's "vegan status unknown"
+  as "OFF says vegan" (corrected: OFF-vegan lists green 83.5%, red 2.3%, not 57.4% / 12.6%); a re-run of the phone
+  test would have overwritten the psm-4 row; the phone reader now frees image memory after each scan and runs
+  Tesseract.js code hosted with the page (no CDN code sees the photo; validation results identical). Validation after the fixes:
   rules any-warning misses 555 -> 545; diet numbers moved by at most 0.2 points. Test-split numbers are pre-fix.
 
 ## 7. Limitations
@@ -411,6 +415,13 @@ listed again as limitations below.
   answer keys share our ingredient file and the Jain/halal sample is small (39) and AI-checked; medicines were
   measured on typed US labels only (no medicine photos, no Indian strips); RxNorm drug data changes over time, so a
   rebuild can differ slightly.
+- **Small data-pipeline gaps** (found by the second review, 2026-11-27; measured, not changed, because changing the
+  cleaning or split would mean a new split, retraining and a second use of the test set):
+  - about 0.5% of test examples (266) have a near-twin in train that differs only in spaces or digits
+    ("almondmilk" / "almond milk"). The 97% near-duplicate search keeps each pair from one side only, and the
+    word-set rule treats "almondmilk" as a new word. Test scores may be very slightly optimistic.
+  - one French list (a cashew/peanut snack) passed the English filter because another product with the same
+    barcode was English (language detection is joined by barcode before duplicate barcodes are removed).
 
 ## 8. Future work
 

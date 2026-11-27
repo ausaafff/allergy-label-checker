@@ -39,6 +39,8 @@ shutil.copytree(ROOT / "data" / "raw" / "taxonomy", OUT / "data" / "raw" / "taxo
 for f in (ROOT / "web").iterdir():
     if f.is_file():
         shutil.copy2(f, OUT / "public" / ("index.html" if f.name == "index.html" else f"static/{f.name}"))
+    elif f.is_dir():                                     # web/vendor/ (Tesseract.js code hosted with the page)
+        shutil.copytree(f, OUT / "public" / "static" / f.name)
 
 # FastAPI on Vercel: ONE entry file (app.py) exporting `app`; Vercel sends every non-static request to it.
 # (A first try used api/index.py + a rewrite rule: the function then saw the wrong path and answered 404.)

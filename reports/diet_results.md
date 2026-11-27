@@ -17,12 +17,12 @@ Script: `scripts/7_features/evaluate_diets.py`. Rules: `reference/DIET_RULEBOOK.
 **vegan** (ours: vegan)
 
 - OFF says NOT vegan: 22,570 lists. We warn (red or yellow): 22,448/22,570 (99.5%); red: 22,338/22,570 (99.0%).
-- OFF says vegan: 23,710 lists. We say green: 13,618/23,710 (57.4%); red: 2,990/23,710 (12.6%).
+- OFF says vegan: 5,174 lists. We say green: 4,319/5,174 (83.5%); red: 121/5,174 (2.3%).
 
 **vegetarian (OFF allows egg)** (ours: eggetarian)
 
 - OFF says NOT vegetarian (OFF allows egg): 7,052 lists. We warn (red or yellow): 6,945/7,052 (98.5%); red: 6,816/7,052 (96.7%).
-- OFF says vegetarian (OFF allows egg): 38,062 lists. We say green: 25,407/38,062 (66.8%); red: 2,025/38,062 (5.3%).
+- OFF says vegetarian (OFF allows egg): 7,181 lists. We say green: 6,612/7,181 (92.1%); red: 75/7,181 (1.0%).
 
 Examples OFF calls non-vegan but we call green (first 8):
 

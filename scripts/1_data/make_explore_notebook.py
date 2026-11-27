@@ -80,7 +80,7 @@ cells.append(code("""con.sql('''
           (photo_lang = 'fr' AND en_hits >= 2 AND en_hits > other_hits)
        OR (photo_lang = 'en' AND NOT (en_hits >= 2 AND en_hits > other_hits)))
       AND hash(code) % 1000 = 7      -- a fixed, repeatable "random" pick
-    LIMIT 8
+    ORDER BY code LIMIT 8
 ''').df()"""))
 
 cells.append(md("""## 3. How often does each allergen appear?
@@ -127,7 +127,7 @@ cells.append(code("""def show(title, where, n=4):
     print(f"--- {title} ---")
     for (text,) in con.sql(f'''
         SELECT substr(ingredients_text, 1, 200) FROM english_ingr
-        WHERE {where} AND hash(code) % 500 = 3 LIMIT {n}
+        WHERE {where} AND hash(code) % 500 = 3 ORDER BY code LIMIT {n}
     ''').fetchall():
         print("  •", text.replace("\\n", " "))
     print()
@@ -164,7 +164,7 @@ cells.append(code("""con.sql(f'''
     FROM english_ingr
     WHERE regexp_matches(lower(ingredients_text), '{milk_words}') AND NOT contains_milk
       AND hash(code) % 1000 = 11
-    LIMIT 6
+    ORDER BY code LIMIT 6
 ''').df()"""))
 
 cells.append(code("""wheat = con.sql('''

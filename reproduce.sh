@@ -25,13 +25,14 @@ missing() { [ "$DRY" = "--dry-run" ] || [ ! -e "$1" ]; }   # true if the file mu
 step "Check setup (Python packages + Tesseract)"           $PY scripts/1_data/check_setup.py
 
 # ---- Phase 1: data
-if missing data/raw/off_products.parquet; then
+if missing data/raw/off_products.parquet || missing data/raw/taxonomy/ingredients.json; then
   step "Download Open Food Facts (~1.5 GB) + taxonomy"     $PY scripts/1_data/download_data.py
 fi
 step "Clean the data"                                      $PY scripts/1_data/clean_data.py
 step "Find near-duplicate texts"                           $PY scripts/1_data/find_near_duplicates.py
 step "Brand-held-out train / validation / test split"      $PY scripts/1_data/split_data.py
 step "Independent check: no near-copies across splits"     $PY scripts/1_data/check_split_similarity.py 2000
+step "Same check on a simple random split (comparison)"    $PY scripts/1_data/check_split_similarity.py 2000 random
 step "Write notebook 1 (explore)"                          $PY scripts/1_data/make_explore_notebook.py
 step "Write notebook 2 (data quality)"                     $PY scripts/1_data/make_quality_notebook.py
 for nb in notebooks/01_explore_data.ipynb notebooks/02_data_quality.ipynb; do

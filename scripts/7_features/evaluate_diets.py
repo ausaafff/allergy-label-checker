@@ -103,7 +103,9 @@ def report(df, caution_any, caution_only, avoid_words):
                  f"{100 * c.get('SAFE', 0) / n:.1f}% |")
 
     L += ["", "## 2. Against Open Food Facts' analysis tags (same text + same taxonomy: agreement, not truth)", ""]
-    has = lambda tag: df.analysis.str.contains(tag, regex=False)          # noqa: E731
+    # whole tags only: "en:vegan" must not match "en:vegan-status-unknown" (review 2026-11-27)
+    tags = df.analysis.str.split(",")
+    has = lambda tag: tags.map(lambda t: tag in t)          # noqa: E731
     for ours, neg, posi, name in [("vegan", "en:non-vegan", "en:vegan", "vegan"),
                                   ("eggetarian", "en:non-vegetarian", "en:vegetarian", "vegetarian (OFF allows egg)")]:
         bad, good = df[has(neg)], df[has(posi) & ~has(neg)]

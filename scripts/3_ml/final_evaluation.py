@@ -91,7 +91,9 @@ truth_contains = pd.DataFrame({k: ref.contains.map(lambda s, k=k: k in sets(s)) 
 truth_any = pd.DataFrame({k: ref.apply(lambda r, k=k: k in sets(r.contains) | sets(r.may_contain) | sets(r.unsure),
                                        axis=1) for k in keys})
 systems = predictions(ref.ingredients_text.tolist())
-off = duckdb.sql(f"SELECT * FROM read_parquet('{ROOT / 'data/processed/clean.parquet'}')").df().set_index("text_group")
+groups = ref[["text_group"]].drop_duplicates()    # only the ~195 reference rows, not all 488k (8.6 GB laptop)
+off = duckdb.sql(f"SELECT c.* FROM read_parquet('{ROOT / 'data/processed/clean.parquet'}') c "
+                 "JOIN groups USING (text_group)").df().set_index("text_group")
 off_contains = pd.DataFrame({k: off.loc[ref.text_group, f"contains_{k}"].to_numpy(dtype=bool) for k in keys})
 off_any = pd.DataFrame({k: (off.loc[ref.text_group, f"contains_{k}"] | off.loc[ref.text_group, f"may_contain_{k}"])
                         .to_numpy(dtype=bool) for k in keys})

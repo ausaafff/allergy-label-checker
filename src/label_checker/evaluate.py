@@ -29,6 +29,6 @@ def score(truth: pd.DataFrame, pred: pd.DataFrame, keys: list[str]) -> pd.DataFr
     df = pd.DataFrame(rows)
     df["recall"] = (df.tp / (df.tp + df.fn)).round(3)
     df["precision"] = (df.tp / (df.tp + df.fp)).round(3)
-    df["f1"] = (2 * df.precision * df.recall / (df.precision + df.recall)).round(3)
+    df["f1"] = (2 * df.tp / (2 * df.tp + df.fp + df.fn)).round(3)     # = 2PR/(P+R), from raw counts
     df["n_true"] = df.tp + df.fn
     return df[["allergen", "n_true", "tp", "fn", "fp", "recall", "precision", "f1"]]

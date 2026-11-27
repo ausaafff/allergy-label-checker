@@ -70,7 +70,7 @@ cells.append(code("""con.sql(f'''
     WHERE NOT (l.detected_lang = 'en' OR (p.en_hits >= 2 AND p.other_hits = 0))
       AND len(regexp_extract_all(lower(p.ingredients_text), '[a-z]+')) >= 4
       AND hash(p.code) % 5000 = 1
-    LIMIT 8
+    ORDER BY p.code LIMIT 8
 ''').df()"""))
 cells.append(md("Short lists that were **kept**, with their allergen labels (one row per distinct text):"))
 cells.append(code("""con.sql(f'''
@@ -92,7 +92,7 @@ cells.append(code("""con.sql(f'''
     WHERE (l.detected_lang = 'en' OR (p.en_hits >= 2 AND p.other_hits = 0))
       AND len(regexp_extract_all(lower(p.ingredients_text), '{COSMETIC_WORDS}')) >= 2
       AND hash(p.code) % 300 = 2
-    LIMIT 6
+    ORDER BY p.code LIMIT 6
 ''').df()"""))
 
 cells.append(md("### Rule 4: duplicates (the most repeated ingredient texts)"))

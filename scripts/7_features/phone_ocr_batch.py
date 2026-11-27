@@ -124,7 +124,7 @@ def main():
     man = man[[(PHOTOS / f).exists() for f in man.file]].sort_values("file").reset_index(drop=True)
     if TEST:
         # ONE run on the test photos, chosen on validation BEFORE this run: old setting vs new default
-        variants = {"baseline psm6 (test)": {"psm": "6"}, "chosen default psm4 (test)": {}}
+        variants = {"baseline psm6 (test)": {"psm": "6"}, "psm4 (test)": {"psm": "4"}}   # explicit: DEFAULTS went back to psm 6 after this run
     else:
         names = [a for a in sys.argv[1:] if not a.startswith("--")] or list(VARIANTS)
         variants = {n: VARIANTS[n] for n in names}

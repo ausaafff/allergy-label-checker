@@ -3,6 +3,7 @@
 Compares our careful split with a simple random split (pass "random" as 2nd argument).
 Similarity = cosine of 4-character TF-IDF vectors (1.0 = identical letter patterns).
 Run:  .venv/bin/python scripts/1_data/check_split_similarity.py 2000 [random]
+Writes reports/split_similarity.txt (our split: new file; random: appended), so run ours first.
 """
 import sys, time, duckdb, numpy as np
 from sklearn.feature_extraction.text import TfidfVectorizer
@@ -32,9 +33,16 @@ for i in range(0, N, 100):
         exact = (Xte[i+r] @ Xtr[c].T).toarray().ravel()
         best[i+r], arg[i+r] = exact.max(), c[exact.argmax()]
     pass
-for th in (0.99, 0.95, 0.90, 0.80):
-    print(f"test examples with a train text >= {th:.2f} similar: {(best >= th).mean()*100:.1f}%")
-print("median best similarity:", round(float(np.median(best)), 3))
+RANDOM = len(sys.argv) > 2
+if RANDOM:
+    lines = ["", "## Simple random split of the same cleaned data (for comparison)"]
+else:
+    lines = [f"# Split leakage check ({N:,} random test examples vs all train texts)", "", "## Our careful split"]
+lines += [f"test examples with a train text >= {th:.2f} similar: {(best >= th).mean()*100:.1f}%"
+          for th in (0.99, 0.95, 0.90, 0.80)] + [f"median best similarity: {round(float(np.median(best)), 3)}"]
+print("\n".join(lines))
+with open("reports/split_similarity.txt", "a" if RANDOM else "w") as fh:
+    fh.write("\n".join(lines) + "\n")
 order = np.argsort(-best)
 for k in list(order[:6]) + list(order[int(N*0.05):int(N*0.05)+3]):
     print(f"\n[{best[k]:.3f}] TEST : {test[k][:105]}\n        TRAIN: {train[arg[k]][:105]}")
