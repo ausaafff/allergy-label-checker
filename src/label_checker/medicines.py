@@ -224,6 +224,20 @@ def build_drug_allergy(name: str) -> DrugAllergy:
     return DrugAllergy("drug_" + re.sub(r"\W+", "_", n), name.strip().capitalize(), drugs, fams)
 
 
+def is_known(al: DrugAllergy) -> bool:
+    """True if we know what the allergy covers (a family, or a drug in our list). Brands like 'Augmentin' are not."""
+    names = set(_data()["ingredients"]) | set(HAND_FAMILY)
+    return bool(al.families) or any(d in names for d in al.drugs)
+
+
+@lru_cache(maxsize=64)
+def _members(drugs: frozenset[str], families: frozenset[str]) -> frozenset[str]:
+    """Every printed name of the allergy's own drugs and of drugs in its families (for misspelling checks)."""
+    vocab, _ = _vocabulary()
+    return frozenset(n for n, rx in vocab.items() if " " not in n and any(
+        d in drugs or family_of(d) in families for d in rx)) | frozenset(d for d in drugs if " " not in d)
+
+
 def _same_r1(a: str, b: str) -> bool:
     return any(a in g and b in g for g in R1_GROUPS)
 
@@ -263,14 +277,22 @@ def _drug_verdict(al: DrugAllergy, label: MedicineLabel, text: str) -> tuple[str
     for d in al.drugs if not found else []:
         if re.search(rf"(?<![a-z]){re.escape(d)}(?![a-z])", _norm(text)):
             found.append((AVOID, f"Contains {d}, which you are allergic to.", d))
-    # misspelled names of the allergy's own drugs (OCR damage) -> CAUTION
-    if not found and al.drugs:
-        counts = _word_counts()
-        for w in set(re.findall(r"[a-z]{6,}", _norm(text))):
-            for d in al.drugs:
-                if " " not in d and w != d and counts.get(w, 0) < 20 and \
-                        _edit_distance(w, d, 2 if len(d) >= 10 else 1) <= (2 if len(d) >= 10 else 1):
+    # misspelled names of the allergy's own drugs OR its family members (OCR damage) -> CAUTION
+    # (a family allergy had no check: 'Amoxycilin' + a readable 'clavulanate' was green)
+    if not found:
+        counts, vocab = _word_counts(), _vocabulary()[0]
+        for w in sorted(set(re.findall(r"[a-z]{6,}", _norm(text)))):
+            if w in vocab or counts.get(w, 0) >= 20:
+                continue
+            for d in _members(al.drugs, al.families):
+                k = 2 if len(d) >= 10 else 1
+                if w != d and _edit_distance(w, d, k) <= k:
                     found.append((CAUTION, f"'{w}' looks like {d} (the text may be damaged). Check the label.", w))
+                    break
+    # a name we don't know (a brand like 'Augmentin'): a generic box never prints it, so never green
+    if not found and not is_known(al):
+        return (CAUTION, f"We don't know what {al.display_name} contains, so we can't check this label for it. "
+                "Ask your pharmacist.", "unknown medicine name")
     if not found:
         info = []
         fams = {family_of(d) for d in label.actives}

@@ -10,8 +10,9 @@ Endpoints (each is one address the phone page can call):
   POST /api/check-medicine  -> medicine label text -> drug allergies (2022 guideline rules) + food + diets
   POST /api/drug-allergy    -> what a typed drug allergy covers (drug, family)
 
-Privacy (rule 2): photos are read into memory, processed, and dropped. Nothing is written to disk, and request
-bodies are never logged. Profiles live on the phone; the server receives only the allergy names per request.
+Privacy (rule 2): photos are read into memory, processed, and dropped; request bodies are never logged. Uploads
+stay in memory (spool limit raised below); Tesseract itself needs a temporary image file, deleted right after
+reading. Profiles live on the phone; the server receives only the allergy names per request.
 """
 from __future__ import annotations
 
@@ -21,6 +22,7 @@ from pathlib import Path
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
+from starlette.formparsers import MultiPartParser
 from pydantic import BaseModel, Field, field_validator, model_validator
 
 from . import barcode as bc
@@ -47,12 +49,20 @@ DRUG_PRESETS = [("penicillin", "Penicillin", "Penicillins, e.g. amoxicillin"),
 MAX_PHOTO_BYTES = 15 * 1024 * 1024
 WEB = Path(__file__).resolve().parents[2] / "web"
 
+MultiPartParser.spool_max_size = MAX_PHOTO_BYTES + 1   # default 1 MB: bigger uploads went to a temp file
 app = FastAPI(title="Allergy Label Risk Checker", docs_url="/api/docs")
 
 
 class AllergyIn(BaseModel):
     name: str = Field(min_length=1, max_length=60)
     extra_names: list[str] = Field(default_factory=list, max_length=50)
+
+    @field_validator("extra_names")
+    @classmethod
+    def short_extra_names(cls, v):
+        if any(len(n) > 60 for n in v):
+            raise ValueError("Other names must be at most 60 characters.")
+        return v
 
 
 def _check_diets(v: list[str]) -> list[str]:
@@ -167,10 +177,11 @@ class DrugAllergyIn(BaseModel):
 def drug_allergy(body: DrugAllergyIn):
     al = med.build_drug_allergy(body.name)
     fams = [med.FAMILY_NAMES[f] for f in sorted(al.families)]
-    known = bool(al.families) or any(d in med._vocabulary()[0] for d in al.drugs)
+    known = med.is_known(al)
     note = (f"Also checks the rest of the family ({', '.join(fams)}) and known cross-reactions." if fams else
             "Checked by name only (not one of the drug families with known cross-reactions)." if known else
-            "We don't know this medicine name: it is searched for exactly as typed. Check the spelling.")
+            "We don't know this medicine name (brand names are not in our list): it is searched for as typed, "
+            "and a label without it shows 'Ask first'. Tip: add the active ingredient (e.g. amoxicillin) too.")
     return {"name": al.display_name, "drugs": sorted(al.drugs), "families": fams, "known": known, "note": note}
 
 
@@ -195,13 +206,15 @@ def check_medicine(body: CheckMedicineIn):
 
 
 @app.post("/api/check-photo")
-async def check_photo(photo: UploadFile = File(...), allergies: str = Form("[]"), diets: str = Form("[]"),
-                      kind: str = Form("food"), drug_allergies: str = Form("[]")):
-    data = await photo.read(MAX_PHOTO_BYTES + 1)          # in memory only
+def check_photo(photo: UploadFile = File(...), allergies: str = Form("[]"), diets: str = Form("[]"),
+                kind: str = Form("food"), drug_allergies: str = Form("[]")):
+    # plain def: slow OCR runs in a worker thread instead of blocking every other request
+    data = photo.file.read(MAX_PHOTO_BYTES + 1)           # in memory only
     if len(data) > MAX_PHOTO_BYTES:
         raise HTTPException(413, "Photo is too large (max 15 MB).")
     try:
         items = [AllergyIn(**x) for x in json.loads(allergies)]
+        assert len(items) <= 40                            # same cap as ProfileIn
         diet_keys = _check_diets(json.loads(diets))
         drugs = [str(d)[:60] for d in json.loads(drug_allergies)][:20]
     except Exception:

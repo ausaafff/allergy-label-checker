@@ -57,7 +57,7 @@ class CheckResult:
 
 
 # ------------------------------------------------------------------ exact matching
-@lru_cache(maxsize=None)
+@lru_cache(maxsize=4096)   # keys include user-typed names
 def _phrase_regex(phrases: tuple[str, ...]) -> re.Pattern | None:
     """One regex for a list of phrases: whole words only, simple plurals allowed ("almond" -> "almonds")."""
     if not phrases:
@@ -184,14 +184,14 @@ def check(text_or_parsed, profile: list[Allergen]) -> CheckResult:
                       "fuzzy": f"Possible {a.display_name.lower()}: '{f.word}' in '{f.text}' (text may be damaged).",
                       "group": f"The label mentions '{f.text}', which may include {a.display_name.lower()}."
                       }[f.kind]
+        elif notes:
+            status = CAUTION
+            reason = "No ingredients could be read."
         elif a.level not in ("core", "member"):
             # Student's decision (2026-11-25): a basic-check allergy that is not found may be green, clearly marked.
             status = SAFE
             reason = (f"No {a.display_name.lower()} found. Basic check: we searched for "
                       f"{', '.join(a.names[:8])}{'...' if len(a.names) > 8 else ''}.")
-        elif notes:
-            status = CAUTION
-            reason = "No ingredients could be read."
         else:
             status = SAFE
             reason = f"No {a.display_name.lower()} found."

@@ -15,6 +15,8 @@
 
 const PhoneOCR = (() => {
   const TESSERACT_URL = "https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js";
+  // integrity hash: the browser refuses the file if the CDN copy was ever changed
+  const TESSERACT_SRI = "sha384-GJqSu7vueQ9qN0E9yLPb3Wtpd7OrgK8KmYzC8T1IysG1bcvxvIO4qtYR/D3A991F";
   const READABLE_FOOD_WORDS = 15;
   // psm "6" (one block of text) is kept. Phase 7, Part 3: psm "4" looked better on the 40 VALIDATION photos
   // (allergen recall 65.4% -> 76.9%) but NOT on the 200 TEST photos (85.9% vs 85.4%, false SAFE 6.7% vs 7.9%;
@@ -27,7 +29,7 @@ const PhoneOCR = (() => {
     return new Promise((resolve, reject) => {
       if (window.Tesseract) return resolve();
       const s = document.createElement("script");
-      s.src = src; s.onload = resolve; s.onerror = () => reject(new Error("Could not load the text reader. Check your internet connection."));
+      s.src = src; s.integrity = TESSERACT_SRI; s.crossOrigin = "anonymous"; s.onload = resolve; s.onerror = () => reject(new Error("Could not load the text reader. Check your internet connection."));
       document.head.appendChild(s);
     });
   }

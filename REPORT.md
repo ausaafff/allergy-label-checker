@@ -281,7 +281,7 @@ and was exactly right on 10/11.
 
 ### 4.5 The live app
 On Vercel: page loads in under 1 s, a text check takes about 0.5 s, and reading one photo in the browser took about
-2.6 s on a Mac CPU (phones vary; the first photo also downloads the reader once). 193 automatic tests pass (`tests/`).
+2.6 s on a Mac CPU (phones vary; the first photo also downloads the reader once). 215 automatic tests pass (`tests/`).
 
 ### 4.6 Barcode scan (300 VALIDATION products, live database; `reports/barcode_results.md`)
 
@@ -387,6 +387,14 @@ listed again as limitations below.
   Phase 2 validation scores changed by at most one product.
 - The first medicine measurement (43.6%) was mostly wrong because of the measuring script (homeopathic products,
   "calcium carbonate" shortened to "carbonate"); fixed before the test run.
+- A full-code review by a stronger AI model (2026-11-27) found inputs that came out green by mistake, all fixed
+  with a test each (`tests/test_review_fixes.py`): a medicine allergy typed as a brand ("Augmentin") was green on
+  a generic co-amoxiclav strip (unknown names are now never green); a family allergy ("penicillin") was green when
+  OCR misspelled the drug ("Amoxycilin"); words between "made in a factory" and "uses" were dropped; basic-check
+  allergies were green on empty text; "non-GMO chicken" passed as vegetarian; "corn fed chicken" passed as halal;
+  diets ignored text outside the ingredient list; "Nutella" was not tree nut/milk. Also: the page shows green only
+  for an explicit SAFE, CDN scripts carry integrity hashes, photo uploads stay in memory. Validation after the fixes:
+  rules any-warning misses 555 -> 545; diet numbers moved by at most 0.2 points. Test-split numbers are pre-fix.
 
 ## 7. Limitations
 
@@ -523,7 +531,7 @@ reader code is unchanged since that run, and the script now restarts the browser
 | `reference/` | rulebooks (allergens, diets, medicines) + AI-checked reference labels (frozen) |
 | `notebooks/` | data exploration and data quality |
 | `web/` | the phone app |
-| `tests/` | 193 automatic tests (`.venv/bin/python -m pytest`) |
+| `tests/` | 215 automatic tests (`.venv/bin/python -m pytest`) |
 
 ## 10. Credits
 

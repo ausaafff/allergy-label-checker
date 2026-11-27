@@ -6,23 +6,23 @@ Script: `scripts/7_features/evaluate_diets.py`. Rules: `reference/DIET_RULEBOOK.
 
 | Diet | Red (AVOID) | Yellow (CAUTION) | Green (SAFE) |
 |---|---|---|---|
-| vegan | 52.0% | 17.5% | 30.5% |
-| vegetarian | 26.8% | 19.9% | 53.3% |
+| vegan | 52.0% | 17.5% | 30.4% |
+| vegetarian | 26.8% | 20.0% | 53.2% |
 | eggetarian | 18.2% | 24.6% | 57.2% |
 | jain | 49.1% | 19.4% | 31.5% |
-| halal | 8.5% | 46.8% | 44.7% |
+| halal | 8.5% | 47.0% | 44.5% |
 
 ## 2. Against Open Food Facts' analysis tags (same text + same taxonomy: agreement, not truth)
 
 **vegan** (ours: vegan)
 
-- OFF says NOT vegan: 22,570 lists. We warn (red or yellow): 22,447/22,570 (99.5%); red: 22,336/22,570 (99.0%).
-- OFF says vegan: 23,710 lists. We say green: 13,627/23,710 (57.5%); red: 2,984/23,710 (12.6%).
+- OFF says NOT vegan: 22,570 lists. We warn (red or yellow): 22,448/22,570 (99.5%); red: 22,338/22,570 (99.0%).
+- OFF says vegan: 23,710 lists. We say green: 13,618/23,710 (57.4%); red: 2,990/23,710 (12.6%).
 
 **vegetarian (OFF allows egg)** (ours: eggetarian)
 
-- OFF says NOT vegetarian (OFF allows egg): 7,052 lists. We warn (red or yellow): 6,944/7,052 (98.5%); red: 6,815/7,052 (96.6%).
-- OFF says vegetarian (OFF allows egg): 38,062 lists. We say green: 25,416/38,062 (66.8%); red: 2,024/38,062 (5.3%).
+- OFF says NOT vegetarian (OFF allows egg): 7,052 lists. We warn (red or yellow): 6,945/7,052 (98.5%); red: 6,816/7,052 (96.7%).
+- OFF says vegetarian (OFF allows egg): 38,062 lists. We say green: 25,407/38,062 (66.8%); red: 2,025/38,062 (5.3%).
 
 Examples OFF calls non-vegan but we call green (first 8):
 
@@ -39,9 +39,9 @@ Examples OFF calls non-vegan but we call green (first 8):
 
 | Pack says | Lists | Our diet | Red | Yellow | Green |
 |---|---|---|---|---|---|
-| en:vegan | 2,072 | vegan | 120/2,072 (5.8%) | 680/2,072 (32.8%) | 1,272/2,072 (61.4%) |
-| en:vegetarian | 2,692 | eggetarian | 52/2,692 (1.9%) | 422/2,692 (15.7%) | 2,218/2,692 (82.4%) |
-| en:halal | 399 | halal | 2/399 (0.5%) | 162/399 (40.6%) | 235/399 (58.9%) |
+| en:vegan | 2,072 | vegan | 121/2,072 (5.8%) | 680/2,072 (32.8%) | 1,271/2,072 (61.3%) |
+| en:vegetarian | 2,692 | eggetarian | 53/2,692 (2.0%) | 423/2,692 (15.7%) | 2,216/2,692 (82.3%) |
+| en:halal | 399 | halal | 2/399 (0.5%) | 163/399 (40.9%) | 234/399 (58.6%) |
 
 Pack says en:vegan but we say red (first 6, to read by hand):
 
@@ -65,18 +65,18 @@ Pack says en:halal but we say red (first 6, to read by hand):
 
 | Word | Yellow lists with it | Only reason |
 |---|---|---|
-| natural flavour | 1,900 (3.9%) | 1,320 |
-| natural flavor | 1,758 (3.6%) | 1,341 |
-| natural flavors | 1,609 (3.3%) | 1,288 |
-| chocolate | 732 (1.5%) | 413 |
+| natural flavour | 1,898 (3.9%) | 1,318 |
+| natural flavor | 1,757 (3.6%) | 1,340 |
+| natural flavors | 1,609 (3.3%) | 1,286 |
+| chocolate | 731 (1.5%) | 409 |
 | enzymes | 441 (0.9%) | 135 |
 | diglycerides | 412 (0.8%) | 126 |
-| dough | 314 (0.6%) | 55 |
-| alcohol | 287 (0.6%) | 178 |
+| dough | 315 (0.6%) | 55 |
+| alcohol | 288 (0.6%) | 179 |
 | natural flavouring | 267 (0.5%) | 187 |
-| monoglycerides | 257 (0.5%) | 79 |
-| glycerin | 243 (0.5%) | 116 |
-| glycerol | 201 (0.4%) | 64 |
+| monoglycerides | 257 (0.5%) | 78 |
+| glycerin | 243 (0.5%) | 115 |
+| glycerol | 200 (0.4%) | 63 |
 | mono and diglycerides | 166 (0.3%) | 56 |
 | natural flavourings | 155 (0.3%) | 102 |
 | vitamin d3 | 147 (0.3%) | 50 |
@@ -85,19 +85,19 @@ Pack says en:halal but we say red (first 6, to read by hand):
 
 | Word | Yellow lists with it | Only reason |
 |---|---|---|
-| whey | 2,556 (5.2%) | 869 |
-| cheese | 2,320 (4.8%) | 511 |
+| whey | 2,559 (5.2%) | 870 |
+| cheese | 2,319 (4.7%) | 510 |
 | enzymes | 2,150 (4.4%) | 422 |
-| diglycerides | 1,201 (2.5%) | 540 |
-| whey powder | 994 (2.0%) | 531 |
+| diglycerides | 1,201 (2.5%) | 539 |
+| whey powder | 995 (2.0%) | 531 |
 | mono and diglycerides | 787 (1.6%) | 288 |
-| vitamin d3 | 588 (1.2%) | 389 |
-| monoglycerides | 485 (1.0%) | 161 |
+| vitamin d3 | 589 (1.2%) | 389 |
+| monoglycerides | 485 (1.0%) | 160 |
 | glycerin | 449 (0.9%) | 290 |
-| enzyme | 353 (0.7%) | 133 |
+| enzyme | 354 (0.7%) | 134 |
 | disodium inosinate | 329 (0.7%) | 45 |
-| glycerol | 306 (0.6%) | 195 |
-| e471 | 295 (0.6%) | 105 |
+| glycerol | 305 (0.6%) | 194 |
+| e471 | 295 (0.6%) | 104 |
 | disodium guanylate | 230 (0.5%) | 13 |
 | dairy | 202 (0.4%) | 91 |
 
@@ -105,66 +105,66 @@ Pack says en:halal but we say red (first 6, to read by hand):
 
 | Word | Yellow lists with it | Only reason |
 |---|---|---|
-| whey | 3,496 (7.2%) | 1,063 |
+| whey | 3,499 (7.2%) | 1,065 |
 | cheese | 2,896 (5.9%) | 590 |
 | enzymes | 2,625 (5.4%) | 467 |
 | diglycerides | 1,830 (3.7%) | 685 |
 | whey powder | 1,288 (2.6%) | 620 |
 | mono and diglycerides | 1,089 (2.2%) | 365 |
-| vitamin d3 | 720 (1.5%) | 414 |
-| monoglycerides | 667 (1.4%) | 180 |
-| glycerin | 639 (1.3%) | 328 |
-| enzyme | 472 (1.0%) | 150 |
+| vitamin d3 | 721 (1.5%) | 414 |
+| monoglycerides | 667 (1.4%) | 179 |
+| glycerin | 639 (1.3%) | 329 |
+| enzyme | 473 (1.0%) | 151 |
 | glycerol | 420 (0.9%) | 226 |
 | e471 | 391 (0.8%) | 123 |
 | disodium inosinate | 356 (0.7%) | 53 |
-| rennet | 266 (0.5%) | 86 |
+| rennet | 266 (0.5%) | 85 |
 | pasta | 262 (0.5%) | 82 |
 
 **jain**
 
 | Word | Yellow lists with it | Only reason |
 |---|---|---|
-| whey | 1,812 (3.7%) | 590 |
-| yeast | 1,703 (3.5%) | 724 |
+| whey | 1,815 (3.7%) | 591 |
+| yeast | 1,704 (3.5%) | 722 |
 | enzymes | 1,100 (2.3%) | 134 |
-| cheese | 1,029 (2.1%) | 237 |
-| vinegar | 987 (2.0%) | 518 |
-| diglycerides | 929 (1.9%) | 340 |
-| tapioca | 915 (1.9%) | 525 |
+| cheese | 1,028 (2.1%) | 237 |
+| vinegar | 984 (2.0%) | 517 |
+| diglycerides | 929 (1.9%) | 338 |
+| tapioca | 918 (1.9%) | 527 |
 | whey powder | 717 (1.5%) | 360 |
 | mono and diglycerides | 647 (1.3%) | 203 |
-| vitamin d3 | 507 (1.0%) | 327 |
+| vitamin d3 | 508 (1.0%) | 327 |
 | turmeric | 433 (0.9%) | 139 |
 | ginger | 401 (0.8%) | 269 |
-| monoglycerides | 360 (0.7%) | 54 |
+| monoglycerides | 360 (0.7%) | 53 |
 | glycerin | 325 (0.7%) | 167 |
-| e471 | 244 (0.5%) | 79 |
+| e471 | 244 (0.5%) | 78 |
 
 **halal**
 
 | Word | Yellow lists with it | Only reason |
 |---|---|---|
-| natural flavour | 5,420 (11.1%) | 2,515 |
-| natural flavor | 5,199 (10.6%) | 2,362 |
-| natural flavors | 3,789 (7.8%) | 1,990 |
-| enzymes | 3,151 (6.5%) | 1,206 |
-| diglycerides | 1,944 (4.0%) | 449 |
-| chicken | 1,428 (2.9%) | 443 |
+| natural flavour | 5,418 (11.1%) | 2,512 |
+| natural flavor | 5,201 (10.6%) | 2,360 |
+| natural flavors | 3,790 (7.8%) | 1,989 |
+| enzymes | 3,151 (6.5%) | 1,205 |
+| diglycerides | 1,944 (4.0%) | 448 |
+| chicken | 1,463 (3.0%) | 459 |
 | vanilla extract | 1,252 (2.6%) | 606 |
 | mono and diglycerides | 1,202 (2.5%) | 245 |
-| beef | 1,003 (2.1%) | 410 |
-| gelatin | 991 (2.0%) | 230 |
-| vitamin d3 | 865 (1.8%) | 226 |
+| beef | 1,021 (2.1%) | 416 |
+| gelatin | 1,005 (2.1%) | 234 |
+| vitamin d3 | 866 (1.8%) | 226 |
 | glycerin | 756 (1.5%) | 173 |
-| monoglycerides | 739 (1.5%) | 132 |
+| monoglycerides | 739 (1.5%) | 131 |
 | disodium inosinate | 606 (1.2%) | 21 |
-| enzyme | 596 (1.2%) | 146 |
+| enzyme | 597 (1.2%) | 147 |
 
 ## 5. Words that cause RED (top 10 per diet, to spot wrong rules)
 
-- **vegan:** milk (11,719), cream (4,329), whey (3,273), egg (2,996), cheese (2,995), butter (2,803), honey (1,926), pork (1,568), beef (1,472), whey powder (1,364)
-- **vegetarian:** egg (3,739), pork (1,568), beef (1,473), egg white (1,238), egg yolk (1,192), chicken (1,138), gelatin (967), chicken breast (580), chicken fat (405), meat (354)
-- **eggetarian:** pork (1,568), beef (1,473), chicken (1,139), gelatin (967), chicken breast (580), chicken fat (405), meat (355), chicken broth (353), fish (347), bacon (346)
-- **jain:** garlic (6,721), onion (6,276), egg (3,736), garlic powder (3,157), onion powder (2,889), carrot (2,537), potato (2,136), honey (2,120), potato starch (2,040), pork (1,568)
-- **halal:** pork (1,768), alcohol (723), wine (698), bacon (368), ham (222), pepperoni (218), pork fat (163), bourbon (151), beer (100), lard (86)
+- **vegan:** milk (11,724), cream (4,329), whey (3,274), egg (3,001), cheese (2,995), butter (2,804), honey (1,928), pork (1,568), beef (1,472), whey powder (1,365)
+- **vegetarian:** egg (3,744), pork (1,568), beef (1,473), egg white (1,238), egg yolk (1,193), chicken (1,139), gelatin (970), chicken breast (581), chicken fat (405), meat (354)
+- **eggetarian:** pork (1,568), beef (1,473), chicken (1,140), gelatin (970), chicken breast (581), chicken fat (405), meat (355), chicken broth (353), fish (347), bacon (346)
+- **jain:** garlic (6,722), onion (6,276), egg (3,741), garlic powder (3,157), onion powder (2,889), carrot (2,537), potato (2,140), honey (2,122), potato starch (2,042), pork (1,568)
+- **halal:** pork (1,768), alcohol (724), wine (698), bacon (368), ham (222), pepperoni (218), pork fat (163), bourbon (151), beer (100), lard (87)

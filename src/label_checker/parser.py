@@ -90,6 +90,8 @@ def _sentence_end(text: str, start: int) -> int:
             depth -= 1
         elif ch in ";\n" or (ch == "." and not (i + 1 < len(text) and text[i + 1].isdigit())):
             return i
+        elif i > start and text.startswith("ingredient", i) and not text[i - 1].isalpha():
+            return i                     # "may contain nuts Ingredients: ..." -> the list starts here
     return limit
 
 
@@ -120,7 +122,8 @@ def parse(text: str) -> ParsedLabel:
     for m in MAY_CONTAIN_RE.finditer(norm):
         if RECIPE_VARIATION_RE.match(norm, m.start()):
             continue
-        spans.append((m.start(), _sentence_end(norm, m.end()), "may", m.end()))
+        # body from the START: "made in a factory <in kerala from mustard> which uses" keeps the middle words
+        spans.append((m.start(), _sentence_end(norm, m.end()), "may", m.start()))
     for m in CONTAINS_RE.finditer(norm):
         if any(s <= m.start() < e for s, e, _, _ in spans):
             continue

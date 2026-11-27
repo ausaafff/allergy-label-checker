@@ -1,32 +1,32 @@
 diet,word,yellow_lists_with_word,only_reason,share_of_all_lists
-vegan,natural flavour,1900,1320,0.0389
-vegan,natural flavor,1758,1341,0.036
-vegan,natural flavors,1609,1288,0.0329
-vegan,chocolate,732,413,0.015
+vegan,natural flavour,1898,1318,0.0389
+vegan,natural flavor,1757,1340,0.036
+vegan,natural flavors,1609,1286,0.0329
+vegan,chocolate,731,409,0.015
 vegan,enzymes,441,135,0.009
 vegan,diglycerides,412,126,0.0084
-vegan,dough,314,55,0.0064
-vegan,alcohol,287,178,0.0059
+vegan,dough,315,55,0.0064
+vegan,alcohol,288,179,0.0059
 vegan,natural flavouring,267,187,0.0055
-vegan,monoglycerides,257,79,0.0053
-vegan,glycerin,243,116,0.005
-vegan,glycerol,201,64,0.0041
+vegan,monoglycerides,257,78,0.0053
+vegan,glycerin,243,115,0.005
+vegan,glycerol,200,63,0.0041
 vegan,mono and diglycerides,166,56,0.0034
 vegan,natural flavourings,155,102,0.0032
 vegan,vitamin d3,147,50,0.003
-vegan,enzyme,132,38,0.0027
+vegan,enzyme,133,38,0.0027
 vegan,disodium inosinate,126,14,0.0026
 vegan,e471,121,43,0.0025
-vegan,natural flavours,120,92,0.0025
+vegan,natural flavours,120,91,0.0025
 vegan,natural flavoring,115,88,0.0024
 vegan,cholecalciferol,98,35,0.002
 vegan,disodium guanylate,97,6,0.002
-vegan,bread,92,43,0.0019
+vegan,bread,91,42,0.0019
 vegan,l-cysteine,80,11,0.0016
 vegan,noodle,74,25,0.0015
 vegan,stearic acid,68,40,0.0014
 vegan,pasta,65,46,0.0013
-vegan,glycerine,63,19,0.0013
+vegan,glycerine,64,20,0.0013
 vegan,e627,59,3,0.0012
 vegan,e631,56,1,0.0011
 vegan,e322,55,15,0.0011
@@ -71,27 +71,27 @@ vegan,e493,1,0,0.0
 vegan,e430,1,1,0.0
 vegan,mono- and diglycerides,1,0,0.0
 vegan,e375,1,1,0.0
-vegetarian,whey,2556,869,0.0523
-vegetarian,cheese,2320,511,0.0475
+vegetarian,whey,2559,870,0.0524
+vegetarian,cheese,2319,510,0.0475
 vegetarian,enzymes,2150,422,0.044
-vegetarian,diglycerides,1201,540,0.0246
-vegetarian,whey powder,994,531,0.0204
+vegetarian,diglycerides,1201,539,0.0246
+vegetarian,whey powder,995,531,0.0204
 vegetarian,mono and diglycerides,787,288,0.0161
-vegetarian,vitamin d3,588,389,0.012
-vegetarian,monoglycerides,485,161,0.0099
+vegetarian,vitamin d3,589,389,0.0121
+vegetarian,monoglycerides,485,160,0.0099
 vegetarian,glycerin,449,290,0.0092
-vegetarian,enzyme,353,133,0.0072
+vegetarian,enzyme,354,134,0.0072
 vegetarian,disodium inosinate,329,45,0.0067
-vegetarian,glycerol,306,195,0.0063
-vegetarian,e471,295,105,0.006
+vegetarian,glycerol,305,194,0.0062
+vegetarian,e471,295,104,0.006
 vegetarian,disodium guanylate,230,13,0.0047
 vegetarian,dairy,202,91,0.0041
-vegetarian,rennet,192,78,0.0039
+vegetarian,rennet,192,77,0.0039
 vegetarian,e322,185,75,0.0038
 vegetarian,crust,163,28,0.0033
 vegetarian,pasta,158,65,0.0032
 vegetarian,cholecalciferol,151,73,0.0031
-vegetarian,glycerine,139,72,0.0028
+vegetarian,glycerine,140,73,0.0029
 vegetarian,l-cysteine,128,21,0.0026
 vegetarian,e160a,126,61,0.0026
 vegetarian,noodle,89,39,0.0018
@@ -103,7 +103,7 @@ vegetarian,e635,49,25,0.001
 vegetarian,breadcrumbs,43,29,0.0009
 vegetarian,e481,43,5,0.0009
 vegetarian,e422,37,9,0.0008
-vegetarian,kefir,32,23,0.0007
+vegetarian,kefir,32,22,0.0007
 vegetarian,e442,30,9,0.0006
 vegetarian,e475,23,6,0.0005
 vegetarian,e473,20,12,0.0004
@@ -138,24 +138,24 @@ vegetarian,e494,1,0,0.0
 vegetarian,e493,1,0,0.0
 vegetarian,e430,1,1,0.0
 vegetarian,e375,1,1,0.0
-eggetarian,whey,3496,1063,0.0716
+eggetarian,whey,3499,1065,0.0716
 eggetarian,cheese,2896,590,0.0593
 eggetarian,enzymes,2625,467,0.0537
 eggetarian,diglycerides,1830,685,0.0375
 eggetarian,whey powder,1288,620,0.0264
 eggetarian,mono and diglycerides,1089,365,0.0223
-eggetarian,vitamin d3,720,414,0.0147
-eggetarian,monoglycerides,667,180,0.0137
-eggetarian,glycerin,639,328,0.0131
-eggetarian,enzyme,472,150,0.0097
+eggetarian,vitamin d3,721,414,0.0148
+eggetarian,monoglycerides,667,179,0.0137
+eggetarian,glycerin,639,329,0.0131
+eggetarian,enzyme,473,151,0.0097
 eggetarian,glycerol,420,226,0.0086
 eggetarian,e471,391,123,0.008
 eggetarian,disodium inosinate,356,53,0.0073
-eggetarian,rennet,266,86,0.0054
+eggetarian,rennet,266,85,0.0054
 eggetarian,pasta,262,82,0.0054
-eggetarian,dairy,253,105,0.0052
+eggetarian,dairy,253,104,0.0052
 eggetarian,disodium guanylate,240,13,0.0049
-eggetarian,glycerine,237,104,0.0049
+eggetarian,glycerine,238,105,0.0049
 eggetarian,e322,226,84,0.0046
 eggetarian,crust,190,36,0.0039
 eggetarian,e160a,162,69,0.0033
@@ -171,7 +171,7 @@ eggetarian,e481,56,6,0.0011
 eggetarian,e422,55,12,0.0011
 eggetarian,e635,49,25,0.001
 eggetarian,e475,45,7,0.0009
-eggetarian,kefir,36,24,0.0007
+eggetarian,kefir,36,23,0.0007
 eggetarian,e442,34,9,0.0007
 eggetarian,e477,28,1,0.0006
 eggetarian,e492,24,5,0.0005
@@ -180,8 +180,8 @@ eggetarian,e435,20,7,0.0004
 eggetarian,e472b,19,2,0.0004
 eggetarian,e160,17,7,0.0003
 eggetarian,e491,17,7,0.0003
-eggetarian,e472,14,3,0.0003
 eggetarian,e433,14,2,0.0003
+eggetarian,e472,14,3,0.0003
 eggetarian,e304,13,3,0.0003
 eggetarian,e470,12,4,0.0002
 eggetarian,cysteine,11,3,0.0002
@@ -208,37 +208,37 @@ eggetarian,e430,1,1,0.0
 eggetarian,e434,1,1,0.0
 eggetarian,e160ai,1,0,0.0
 eggetarian,e375,1,1,0.0
-jain,whey,1812,590,0.0371
-jain,yeast,1703,724,0.0349
+jain,whey,1815,591,0.0372
+jain,yeast,1704,722,0.0349
 jain,enzymes,1100,134,0.0225
-jain,cheese,1029,237,0.0211
-jain,vinegar,987,518,0.0202
-jain,diglycerides,929,340,0.019
-jain,tapioca,915,525,0.0187
+jain,cheese,1028,237,0.021
+jain,vinegar,984,517,0.0201
+jain,diglycerides,929,338,0.019
+jain,tapioca,918,527,0.0188
 jain,whey powder,717,360,0.0147
 jain,mono and diglycerides,647,203,0.0132
-jain,vitamin d3,507,327,0.0104
+jain,vitamin d3,508,327,0.0104
 jain,turmeric,433,139,0.0089
 jain,ginger,401,269,0.0082
-jain,monoglycerides,360,54,0.0074
+jain,monoglycerides,360,53,0.0074
 jain,glycerin,325,167,0.0067
-jain,e471,244,79,0.005
-jain,glycerol,242,160,0.005
-jain,enzyme,223,61,0.0046
+jain,e471,244,78,0.005
+jain,glycerol,241,159,0.0049
+jain,enzyme,224,61,0.0046
 jain,yeast extract,203,39,0.0042
 jain,e322,162,68,0.0033
 jain,dairy,160,67,0.0033
-jain,rennet,124,64,0.0025
+jain,rennet,124,63,0.0025
 jain,cholecalciferol,118,44,0.0024
-jain,glycerine,115,49,0.0024
+jain,glycerine,116,50,0.0024
 jain,e160a,102,46,0.0021
 jain,mushroom,87,54,0.0018
 jain,l-cysteine,82,3,0.0017
-jain,fermented,68,35,0.0014
+jain,fermented,67,33,0.0014
 jain,e472e,65,7,0.0013
 jain,stearic acid,65,50,0.0013
-jain,pasta,57,17,0.0012
 jain,disodium inosinate,56,2,0.0011
+jain,pasta,56,17,0.0011
 jain,crust,44,13,0.0009
 jain,e481,38,2,0.0008
 jain,disodium guanylate,32,0,0.0007
@@ -285,80 +285,80 @@ jain,e494,1,0,0.0
 jain,mono- and diglycerides,1,0,0.0
 jain,saunth,1,0,0.0
 jain,e375,1,1,0.0
-halal,natural flavour,5420,2515,0.111
-halal,natural flavor,5199,2362,0.1064
-halal,natural flavors,3789,1990,0.0776
-halal,enzymes,3151,1206,0.0645
-halal,diglycerides,1944,449,0.0398
-halal,chicken,1428,443,0.0292
+halal,natural flavour,5418,2512,0.1109
+halal,natural flavor,5201,2360,0.1065
+halal,natural flavors,3790,1989,0.0776
+halal,enzymes,3151,1205,0.0645
+halal,diglycerides,1944,448,0.0398
+halal,chicken,1463,459,0.03
 halal,vanilla extract,1252,606,0.0256
 halal,mono and diglycerides,1202,245,0.0246
-halal,beef,1003,410,0.0205
-halal,gelatin,991,230,0.0203
-halal,vitamin d3,865,226,0.0177
+halal,beef,1021,416,0.0209
+halal,gelatin,1005,234,0.0206
+halal,vitamin d3,866,226,0.0177
 halal,glycerin,756,173,0.0155
-halal,monoglycerides,739,132,0.0151
+halal,monoglycerides,739,131,0.0151
 halal,disodium inosinate,606,21,0.0124
-halal,enzyme,596,146,0.0122
-halal,natural flavouring,539,318,0.011
+halal,enzyme,597,147,0.0122
+halal,natural flavouring,539,317,0.011
 halal,glycerol,476,117,0.0097
 halal,e471,433,209,0.0089
 halal,wine vinegar,421,258,0.0086
 halal,natural flavoring,409,164,0.0084
-halal,disodium guanylate,397,11,0.0081
-halal,turkey,332,140,0.0068
-halal,chicken fat,317,5,0.0065
+halal,disodium guanylate,397,9,0.0081
+halal,turkey,333,141,0.0068
+halal,chicken fat,325,6,0.0067
 halal,rennet,315,204,0.0064
 halal,natural flavourings,288,163,0.0059
-halal,natural flavours,272,158,0.0056
-halal,chicken broth,272,6,0.0056
-halal,glycerine,258,46,0.0053
-halal,meat,222,43,0.0045
+halal,chicken broth,279,6,0.0057
+halal,natural flavours,272,157,0.0056
+halal,glycerine,259,47,0.0053
+halal,meat,248,57,0.0051
 halal,natural flavorings,205,80,0.0042
 halal,carmine,193,55,0.004
 halal,shrimp,192,104,0.0039
 halal,l-cysteine,189,23,0.0039
 halal,cholecalciferol,181,54,0.0037
-halal,gelatine,153,66,0.0031
-halal,collagen,144,41,0.0029
+halal,gelatine,154,67,0.0032
+halal,collagen,148,41,0.003
 halal,chicken stock,141,6,0.0029
-halal,beef fat,112,7,0.0023
-halal,beef stock,109,3,0.0022
-halal,e472e,104,32,0.0021
+halal,beef fat,117,7,0.0024
+halal,beef stock,111,3,0.0023
+halal,e472e,104,31,0.0021
 halal,e627,101,12,0.0021
 halal,e631,94,1,0.0019
 halal,stearic acid,82,42,0.0017
 halal,e120,76,30,0.0016
 halal,e422,72,15,0.0015
-halal,e635,70,29,0.0014
-halal,natural aroma,70,53,0.0014
-halal,beef broth,60,5,0.0012
+halal,natural aroma,71,53,0.0015
+halal,e635,70,28,0.0014
+halal,beef broth,60,4,0.0012
 halal,beef extract,56,4,0.0011
-halal,cochineal,45,11,0.0009
+halal,cochineal,45,10,0.0009
 halal,crustacean,44,6,0.0009
 halal,crab,42,15,0.0009
+halal,chicken powder,37,1,0.0008
 halal,clam,37,14,0.0008
-halal,chicken powder,36,0,0.0007
-halal,poultry,35,3,0.0007
+halal,poultry,36,2,0.0007
 halal,animal rennet,34,22,0.0007
 halal,prawn,31,13,0.0006
 halal,squid,30,16,0.0006
 halal,lamb,26,7,0.0005
 halal,shellfish,26,2,0.0005
 halal,e472b,25,5,0.0005
+halal,natural aromas,21,11,0.0004
 halal,oyster,21,7,0.0004
 halal,lobster,21,7,0.0004
-halal,natural aromas,20,11,0.0004
 halal,crab meat,20,6,0.0004
 halal,mussel,19,7,0.0004
 halal,mollusc,18,2,0.0004
-halal,chicken extract,17,3,0.0003
+halal,chicken extract,17,2,0.0003
 halal,cysteine,16,2,0.0003
+halal,duck,16,12,0.0003
 halal,e472,15,4,0.0003
-halal,duck,15,11,0.0003
 halal,tallow,15,3,0.0003
-halal,oyster extract,14,1,0.0003
 halal,oyster sauce,14,3,0.0003
+halal,oyster extract,14,1,0.0003
 halal,omega-3,14,5,0.0003
 halal,e472c,13,3,0.0003
 halal,shrimp powder,13,0,0.0003
@@ -370,6 +370,7 @@ halal,veal,11,4,0.0002
 halal,crab extract,11,0,0.0002
 halal,e472a,10,3,0.0002
 halal,shrimp paste,10,3,0.0002
+halal,suet,6,6,0.0001
 halal,animal fat,6,2,0.0001
 halal,crawfish,5,2,0.0001
 halal,octopus,5,1,0.0001

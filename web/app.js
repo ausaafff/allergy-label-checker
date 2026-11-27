@@ -294,6 +294,7 @@ $("kind-med").addEventListener("click", () => { profile.kind = "medicine"; saveP
 
 // ------------------------------------------------------------ barcode
 const ZXING_URL = "https://cdn.jsdelivr.net/npm/@zxing/browser@0.2.1/umd/zxing-browser.min.js";
+const ZXING_SRI = "sha384-HRtzk9lZgkbSgvUyQrnfC/GxiXZgwaNyD7hC9wcXlsBpDhkS80ISl73juef2FRuf";   // refuse a changed CDN copy
 let bcStop = null;                 // stops the camera
 
 // Same check as the server: right length and correct last (check) digit, so camera misreads are skipped.
@@ -304,11 +305,11 @@ function validBarcode(code) {
   return (10 - (total % 10)) % 10 === check;
 }
 
-function loadScript(src) {
+function loadScript(src, integrity) {
   return new Promise((res, rej) => {
     if ([...document.scripts].some((s) => s.src === src)) return res();
     const s = document.createElement("script");
-    s.src = src; s.onload = res; s.onerror = () => rej(new Error("load"));
+    s.src = src; s.integrity = integrity; s.crossOrigin = "anonymous"; s.onload = res; s.onerror = () => rej(new Error("load"));
     document.head.append(s);
   });
 }
@@ -333,7 +334,7 @@ async function openBarcode() {
       }, 250);
       bcStop = () => { clearInterval(timer); stream.getTracks().forEach((t) => t.stop()); video.srcObject = null; };
     } else {                                                  // iPhone Safari etc.: ZXing library
-      await loadScript(ZXING_URL);
+      await loadScript(ZXING_URL, ZXING_SRI);
       if (done || $("bc-view").hidden) return;                // user cancelled while loading
       const reader = new ZXingBrowser.BrowserMultiFormatReader();
       const controls = await reader.decodeFromConstraints({ video: { facingMode: "environment" }, audio: false }, video,
@@ -408,6 +409,8 @@ function render() {
       `From the Open Food Facts database${pr.last_modified ? `, updated ${pr.last_modified}` : ""} · `, link);
   }
 
+  // green ONLY when the server explicitly said SAFE; anything unexpected is treated as CAUTION
+  if (!["AVOID", "CAUTION", "SAFE"].includes(result.overall)) result.overall = "CAUTION";
   const medCard = medicine && !unreadable && {
     AVOID: ["AVOID", "⛔", "Don't take this", "Ask your doctor first · " + names("AVOID").join(", ")],
     CAUTION: ["CAUTION", "⚠️", "Ask first", `Check with your doctor or pharmacist: ${names("CAUTION").join(", ")}`],

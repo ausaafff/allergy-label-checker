@@ -130,7 +130,7 @@ def default_engine() -> str:
 
 def read_photo(data: bytes, recipe: str = "soft_gray", psm: int = 6, vocab: dict | None = None,
                engine: str = "auto") -> str:
-    """Bytes of a photo -> OCR text. Nothing is written to disk.
+    """Bytes of a photo -> OCR text. We never save it (pytesseract uses a temp file, deleted right after).
     If the first reading has few real food words, the photo may be sideways or upside down
     (found on the student's own photo IMG_9654): try 90/270/180 degrees and keep the best reading."""
     if vocab is None:

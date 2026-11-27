@@ -128,12 +128,16 @@ def analyse_text(text: str, profile: list[Allergen], use_extraction: bool = True
             evidence = "could not read the label"
         verdicts[a.key] = AllergyVerdict(a, status, reasons, evidence)
 
-    # Diets (reference/DIET_RULEBOOK.md): checked on the ingredient list only; same 'could not read' rule.
+    # Diets (reference/DIET_RULEBOOK.md): ingredient list + the same whole-text and 'could not read' rules.
     from .diets import build_diet, check_diet
     for key in diets or []:
         d = build_diet(key)
         r = check_diet(main.parsed, d)
         status, reasons, evidence = r.status, [r.reason], r.evidence
+        if status == SAFE and whole is not None and (w := check_diet(whole.parsed, d)).status != SAFE:
+            status, evidence = CAUTION, f"elsewhere on pack: {w.evidence}"
+            reasons = [f"'{w.evidence}' is mentioned elsewhere on the pack (outside the ingredient list). "
+                       "Check the label."]
         if notes and status == SAFE:
             status, evidence = CAUTION, "could not read the label"
             reasons = ["Not checked: the label could not be read reliably (see the message above)."]

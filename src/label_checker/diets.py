@@ -104,6 +104,8 @@ NEGATED_AFTER = re.compile(r"^\s*-?\s*free\b")
 NEGATED_BEFORE = re.compile(r"\b(no|non|not|without|free from|free of|contains? no|does not contain|do not contain|"
                             r"doesn't contain|alternative to|substitute for|imitation|mock|vegan|plant-based|"
                             r"plant based|dairy-free|dairy free|meat-free|meatless)\b[\s\w&,'-]{0,30}$")
+# 'no/non' phrases about something else: "non-GMO chicken", "no added hormones beef" are still meat (review 2026-11-27)
+NOT_A_NEGATION = re.compile(r"\b(non[\s-]?gmo|no[\s-]?gmo|non[\s-]?gmos|no\s+added|not\s+from\s+concentrate)\b")
 # Sentences about the factory (cross-contamination) are not checked, like 'may contain'.
 FACTORY = re.compile(r"\b(facility|factory|equipment|same line|production line|handles|processes|"
                      r"processed in|manufactured in|produced in|made in a)\b")
@@ -239,10 +241,14 @@ class DietResult:
     findings: list[tuple[str, str, str]] = field(default_factory=list)   # (kind, word, item)
 
 
-def _source_named(diet: Diet, items: list[str], i: int) -> bool:
+def _source_named(diet: Diet, items: list[str], i: int, word: str = "") -> bool:
     item = items[i]
     if re.search(r"\banimal\b", item):              # "microbial and animal enzymes": animal is possible
         return False
+    if diet.halal and word in HALAL_MEAT:           # "corn fed chicken": a plant word does not clear meat
+        nxt = items[i + 1].strip() if i + 1 < len(items) else ""
+        ok = r"\b(halal|fish)\b" if ("gelatin" in word or "collagen" in word) else r"\bhalal\b"   # fish gelatine
+        return bool(re.search(ok, item) or (QUALIFIER_ONLY.match(nxt) and re.search(ok, nxt)))
     if PLANT_SOURCE.search(item) or (diet.halal and HALAL_SOURCE.search(item)):
         return True
     nxt = items[i + 1].strip() if i + 1 < len(items) else ""
@@ -259,7 +265,8 @@ def _real_matches(item: str, allergen: Allergen) -> list[str]:
     for m in rx.finditer(item):
         if m.group(1) not in words:
             continue
-        if NEGATED_AFTER.search(item[m.end():]) or NEGATED_BEFORE.search(item[:m.start()]):
+        before = NOT_A_NEGATION.sub(" ", item[:m.start()])
+        if NEGATED_AFTER.search(item[m.end():]) or NEGATED_BEFORE.search(before):
             continue
         out.append(m.group(1))
     return out
@@ -272,9 +279,11 @@ def check_diet(text_or_parsed, diet: Diet) -> DietResult:
     found: list[tuple[str, str, str]] = []
     items = ["e" + m.group(1) if (m := BARE_ADDITIVE.fullmatch(it.strip())) else it for it in items]
     for i, item in enumerate(items):
-        if FACTORY.search(item):
-            continue
         hits = _real_matches(item, diet.avoid)
+        if FACTORY.search(item):     # maybe a factory sentence, maybe "chicken processed in thailand" -> yellow
+            if hits or (hits := _real_matches(item, diet.caution)):
+                found.append(("factory", hits[0], item))
+            continue
         if hits and FLAVOUR_WORD.search(item):
             found.append(("flavour", hits[0], item))
             continue
@@ -286,7 +295,7 @@ def check_diet(text_or_parsed, diet: Diet) -> DietResult:
         soft = _real_matches(item, diet.caution)
         if not soft and diet.key in ("vegan", "halal") and NATURAL_FLAVOUR_RX.search(item):
             soft = ["natural flavour"]
-        if soft and not _source_named(diet, items, i):
+        if soft and not _source_named(diet, items, i, soft[0]):
             found.append(("caution", soft[0], item))
             continue
         for name, raw in _fuzzy_matches(item, diet.avoid, counts):
@@ -302,6 +311,7 @@ def check_diet(text_or_parsed, diet: Diet) -> DietResult:
     if found:
         kind, w, item = found[0]
         why = ("the text may be damaged" if kind == "fuzzy" else
+               "this line may be about the factory, not the recipe" if kind == "factory" else
                f"a '{w}' flavour may or may not contain real {w}" if kind == "flavour" else
                "look for a halal certificate" if diet.halal and w in HALAL_MEAT else
                "it can come from animals or plants" if diet.key != "jain" or w not in JAIN_CAUTION else

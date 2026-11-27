@@ -50,7 +50,7 @@ def _clean(words) -> tuple[str, ...]:
 _CORE = {
     "milk": dict(
         display_name="Milk",
-        names=["milk", "cream", "butter", "buttermilk", "cheese", "whey", "casein", "caseinate", "lactose",
+        names=["nutella", "milk", "cream", "butter", "buttermilk", "cheese", "whey", "casein", "caseinate", "lactose",
                "lactalbumin", "milk solids", "milkfat", "milk fat", "butterfat", "butter fat", "butter oil",
                "milk powder", "ghee", "yogurt", "yoghurt", "curd", "paneer", "khoa", "mawa", "kefir", "skyr",
                "custard", "dairy", "creme fraiche", "crème fraîche", "half and half", "half & half",
@@ -82,11 +82,13 @@ _CORE = {
                "brazil nut", "pine nut", "chestnut", "praline", "marzipan", "frangipane", "nut", "nut oil",
                "almond oil", "walnut oil", "tree nut", "nut paste", "gianduja",
                # gap found at the Phase 3 test (R154) and again on the student's photo (OCR "Soy&TreeNuts"):
-               "treenut"],
+               "treenut",
+               # added after the 2026-11-27 review: a brand that IS hazelnut spread, used as an ingredient
+               "nutella"],
         not_names=["coconut", "nutmeg", "water chestnut", "butternut", "doughnut", "donut", "peanut",
                    "ground nut", "groundnut", "monkey nut", "nut-free", "nut free", "shea nut", "nutrition",
                    "nutritional", "nutrient", "tiger nut", "betel nut", "areca nut", "kola nut", "cola nut",
-                   "nutella"],
+                   ],
     ),
     "soy": dict(
         display_name="Soy",
@@ -224,7 +226,7 @@ MEMBERS = {
                              "marzipan", "frangipane", "amaretto", "badam"]),
     "walnut": ("tree_nuts", ["walnut", "walnut oil", "akhrot"]),
     "pistachio": ("tree_nuts", ["pistachio", "pista"]),
-    "hazelnut": ("tree_nuts", ["hazelnut", "filbert", "gianduja", "hazelnut paste"]),
+    "hazelnut": ("tree_nuts", ["hazelnut", "filbert", "gianduja", "hazelnut paste", "nutella"]),
     "pecan": ("tree_nuts", ["pecan"]),
     "macadamia": ("tree_nuts", ["macadamia"]),
     "brazil nut": ("tree_nuts", ["brazil nut"]),
