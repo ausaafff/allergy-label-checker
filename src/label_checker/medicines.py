@@ -105,6 +105,15 @@ _GRADE = re.compile(r"\b(ip|bp|usp|ph\.?\s*eur|nf)\b")
 FILLER_HEAD = re.compile(r"\b(excipients?|inactive ingredients?|other ingredients|also contains|in a base of)\b\s*:?")
 STOP_HEAD = re.compile(r"\b(dosage|directions|indications|storage|store\b|warnings?|keep out|keep this|caution|uses\b|"
                        r"manufactured|mfd|mfg|batch|b\. ?no|exp\b|expiry|schedule [hg]|rx only|dose\b)")
+# Everyday words that RxNorm also lists as ingredients but that are never "the medicine" on a label. (A first
+# version dropped every common food word, which also hid real actives like caffeine, menthol and zinc:
+# found on openFDA VALIDATION labels, 2026-11-27.)
+NOT_ACTIVE = {"water", "sugar", "salt", "starch", "lactose", "sucrose", "glucose", "dextrose", "fructose", "alcohol",
+              "ethanol", "glycerin", "glycerol", "gelatin", "talc", "cellulose", "oxygen", "nitrogen", "air", "corn",
+              "wheat", "rice", "milk", "egg", "honey", "oil", "wax", "flavor", "color", "colour", "mannitol",
+              "sorbitol", "xylitol", "maltodextrin", "povidone", "silica", "titanium", "iron oxide", "carbon",
+              "acid", "base", "sodium", "potassium", "calcium", "magnesium", "chloride", "citric acid",
+              "edible", "purified water", "vitamin", "vitamins", "mineral", "minerals"}
 QS_ONLY = re.compile(r"^\W*(q\.?\s*s\.?|quantity sufficient)\b")
 
 
@@ -132,15 +141,9 @@ def family_of(drug: str) -> str | None:
 @lru_cache(maxsize=1)
 def _vocabulary() -> tuple[dict[str, list[str]], int]:
     """Printed name -> RxNorm ingredient(s). Common food/filler words ('water', 'lactose') are not drugs here."""
-    counts = _word_counts()
     vocab: dict[str, list[str]] = {}
     for name in _data()["ingredients"]:
-        if len(name) < 4 or not re.fullmatch(r"[a-z][a-z \-]*[a-z]", name):
-            continue
-        # a SINGLE everyday food word ('water', 'sugar', 'lactose') is not a medicine here; multi-word names
-        # ('ferrous sulfate', 'folic acid') are kept even if they also appear on food labels
-        common = " " not in name and counts.get(name, 0) >= 50
-        if common and family_of(name) is None:
+        if len(name) < 4 or not re.fullmatch(r"[a-z][a-z \-]*[a-z]", name) or name in NOT_ACTIVE:
             continue
         vocab[name] = [name]
     for k in HAND_FAMILY:

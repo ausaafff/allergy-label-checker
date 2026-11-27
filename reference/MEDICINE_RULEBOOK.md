@@ -83,3 +83,6 @@ pharmacist first"**; green = **"None of your allergies found"** (never "safe to 
   penicillin (e.g. penicillin V) the group-1 cephalosporins do not share its R1 side chain (Table XII), so they are
   not flagged (CBS 12, 13).
 - **2026-11-27:** "Excipients q.s." (quantity sufficient, common on Indian strips) counts as fillers NOT listed (M17).
+- **2026-11-27 (after the openFDA VALIDATION run):** words that are never "the medicine" are a fixed list
+  (`NOT_ACTIVE`: water, sugar, lactose, starch...) instead of "any common food word", which had hidden real actives
+  (caffeine, menthol, zinc). Only the active part of the label (outside the fillers section) is searched for drugs.
