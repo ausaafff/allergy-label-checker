@@ -96,3 +96,31 @@ def test_unknown_diet_or_empty_profile_rejected():
 def test_unreadable_photo_text_never_green_for_diets():
     r = client.post("/api/check-text", json={"text": "x", "diets": ["vegan"], "from_photo": True}).json()
     assert r["overall"] == "CAUTION"
+
+
+# ---- medicines (Phase 7, Part 4)
+def test_check_medicine_drug_allergy_with_guideline_reason():
+    r = client.post("/api/check-medicine", json={
+        "text": "Each capsule contains: Cefalexin 500 mg. Excipients: magnesium stearate, talc.",
+        "drug_allergies": ["penicillin"]}).json()
+    v = r["verdicts"][0]
+    assert r["kind"] == "medicine" and r["overall"] == "CAUTION" and v["level"] == "drug" and "Table XII" in v["reasons"][0]
+    assert r["medicine"] == {"actives": ["cefalexin"], "fillers_listed": True}
+    assert "doctor or pharmacist" in r["disclaimer"]
+
+
+def test_check_medicine_food_and_q_s():
+    r = client.post("/api/check-medicine", json={"text": "Each tablet contains: Paracetamol IP 650 mg. Excipients q.s.",
+                                                 "allergies": [{"name": "milk"}]}).json()
+    assert r["overall"] == "CAUTION" and r["verdicts"][0]["evidence"] == "fillers not listed"
+
+
+def test_drug_allergy_lookup():
+    r = client.post("/api/drug-allergy", json={"name": "Amoxycillin"}).json()
+    assert r["drugs"] == ["amoxicillin"] and r["families"] == ["Penicillins"]
+    assert client.post("/api/drug-allergy", json={"name": "zzzqx"}).json()["known"] is False
+
+
+def test_allergens_lists_drug_presets_and_nlm_credit():
+    r = client.get("/api/allergens").json()
+    assert any(p["key"] == "nsaid" for p in r["drug_presets"]) and "National Library of Medicine" in r["credits"]

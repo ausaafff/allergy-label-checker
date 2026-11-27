@@ -7,6 +7,8 @@ Endpoints (each is one address the phone page can call):
   POST /api/check-text      -> check an ingredient text (e.g. after the user corrected the OCR text)
   POST /api/check-photo     -> photo -> OCR -> ingredient list -> check
   POST /api/check-barcode   -> barcode -> Open Food Facts database -> check (only the barcode is sent to OFF)
+  POST /api/check-medicine  -> medicine label text -> drug allergies (2022 guideline rules) + food + diets
+  POST /api/drug-allergy    -> what a typed drug allergy covers (drug, family)
 
 Privacy (rule 2): photos are read into memory, processed, and dropped. Nothing is written to disk, and request
 bodies are never logged. Profiles live on the phone; the server receives only the allergy names per request.
@@ -22,6 +24,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, field_validator, model_validator
 
 from . import barcode as bc
+from . import medicines as med
 from .diets import CANNOT_CHECK, DESCRIPTIONS, DIET_KEYS, build_diet
 from .allergens import CORE_KEYS, MEMBERS, PRESET_NAMES, build_profile_allergen, core_allergens
 from .ocr import default_engine
@@ -29,7 +32,18 @@ from .pipeline import Analysis, analyse_photo, analyse_text, load_models
 
 DISCLAIMER = "Not medical advice. Always check the real label."
 CREDITS = ("Food data and photos: Open Food Facts (openfoodfacts.org, ODbL / CC BY-SA). "
-           "Ingredient-list detection data: Open Food Facts ingredient-detection dataset (CC BY-SA 4.0).")
+           "Ingredient-list detection data: Open Food Facts ingredient-detection dataset (CC BY-SA 4.0). "
+           "This product uses publicly available data from the U.S. National Library of Medicine (NLM), National "
+           "Institutes of Health; NLM is not responsible for the product and does not endorse it. "
+           "Medicine rules: Drug allergy: a 2022 practice parameter update (Khan DA et al., J Allergy Clin Immunol "
+           "2022;150:1333-93).")
+MEDICINE_DISCLAIMER = "Not medical advice. Always ask your doctor or pharmacist before taking a medicine."
+DRUG_PRESETS = [("penicillin", "Penicillin", "Penicillins, e.g. amoxicillin"),
+                ("cephalosporin", "Cephalosporins", "e.g. cefalexin, cefixime"),
+                ("sulfa", "Sulfa antibiotics", "e.g. co-trimoxazole"),
+                ("nsaid", "Aspirin / NSAIDs", "e.g. ibuprofen, diclofenac"),
+                ("quinolone", "Quinolones", "e.g. ciprofloxacin"),
+                ("macrolide", "Macrolides", "e.g. azithromycin")]
 MAX_PHOTO_BYTES = 15 * 1024 * 1024
 WEB = Path(__file__).resolve().parents[2] / "web"
 
@@ -53,6 +67,15 @@ class ProfileIn(BaseModel):
     """What to check: allergies and/or diets (at least one of them)."""
     allergies: list[AllergyIn] = Field(default_factory=list, max_length=40)
     diets: list[str] = Field(default_factory=list, max_length=len(DIET_KEYS))
+    drug_allergies: list[str] = Field(default_factory=list, max_length=20)
+
+    @field_validator("drug_allergies")
+    @classmethod
+    def short_names(cls, v):
+        v = [d.strip() for d in v if d.strip()]
+        if any(len(d) > 60 for d in v):
+            raise ValueError("Drug names must be at most 60 characters.")
+        return list(dict.fromkeys(v))
 
     @field_validator("diets")
     @classmethod
@@ -61,7 +84,7 @@ class ProfileIn(BaseModel):
 
     @model_validator(mode="after")
     def something_to_check(self):
-        if not self.allergies and not self.diets:
+        if not self.allergies and not self.diets and not self.drug_allergies:
             raise ValueError("Choose at least one allergy or diet.")
         return self
 
@@ -109,6 +132,7 @@ def allergens():
             "presets": [{"name": n, "names": names} for n, names in PRESET_NAMES.items()],
             "diets": [{"key": k, "name": build_diet(k).display_name, "description": DESCRIPTIONS[k],
                        "not_checked": CANNOT_CHECK[k]} for k in DIET_KEYS],
+            "drug_presets": [{"key": k, "name": n, "examples": e} for k, n, e in DRUG_PRESETS],
             "disclaimer": DISCLAIMER, "credits": CREDITS}
 
 
@@ -128,24 +152,67 @@ def check_text(body: CheckTextIn):
     return _result(analyse_text(body.text, _profile(body.allergies), from_photo=body.from_photo, diets=body.diets))
 
 
+class DrugAllergyIn(BaseModel):
+    name: str = Field(min_length=1, max_length=60)
+
+
+@app.post("/api/drug-allergy")
+def drug_allergy(body: DrugAllergyIn):
+    al = med.build_drug_allergy(body.name)
+    fams = [med.FAMILY_NAMES[f] for f in sorted(al.families)]
+    known = bool(al.families) or any(d in med._vocabulary()[0] for d in al.drugs)
+    note = (f"Also checks the rest of the family ({', '.join(fams)}) and known cross-reactions." if fams else
+            "Checked by name only (not one of the drug families with known cross-reactions)." if known else
+            "We don't know this medicine name: it is searched for exactly as typed. Check the spelling.")
+    return {"name": al.display_name, "drugs": sorted(al.drugs), "families": fams, "known": known, "note": note}
+
+
+class CheckMedicineIn(ProfileIn):
+    text: str = Field(max_length=20_000)
+    from_photo: bool = False
+
+
+def _medicine_result(a, label) -> dict:
+    out = _result(a)
+    out.update(kind="medicine", disclaimer=MEDICINE_DISCLAIMER,
+               medicine={"actives": [label.printed.get(d, d) for d in label.actives],
+                         "fillers_listed": label.fillers is not None})
+    return out
+
+
+@app.post("/api/check-medicine")
+def check_medicine(body: CheckMedicineIn):
+    a, label = med.analyse_medicine(body.text, drug_allergies=body.drug_allergies, food=_profile(body.allergies),
+                                    diets=body.diets, from_photo=body.from_photo)
+    return _medicine_result(a, label)
+
+
 @app.post("/api/check-photo")
-async def check_photo(photo: UploadFile = File(...), allergies: str = Form("[]"), diets: str = Form("[]")):
+async def check_photo(photo: UploadFile = File(...), allergies: str = Form("[]"), diets: str = Form("[]"),
+                      kind: str = Form("food"), drug_allergies: str = Form("[]")):
     data = await photo.read(MAX_PHOTO_BYTES + 1)          # in memory only
     if len(data) > MAX_PHOTO_BYTES:
         raise HTTPException(413, "Photo is too large (max 15 MB).")
     try:
         items = [AllergyIn(**x) for x in json.loads(allergies)]
         diet_keys = _check_diets(json.loads(diets))
+        drugs = [str(d)[:60] for d in json.loads(drug_allergies)][:20]
     except Exception:
         raise HTTPException(422, "Allergies must be a JSON list like [{\"name\": \"milk\"}], diets like [\"vegan\"].")
-    if not items and not diet_keys:
+    if not items and not diet_keys and not drugs:
         raise HTTPException(422, "Choose at least one allergy or diet.")
     engine = default_engine()
     if engine == "none":
         del data
         raise HTTPException(503, "This server does not read photos; the phone reads them (see /api/health).")
     try:
-        result = _result(analyse_photo(data, _profile(items), engine=engine, diets=diet_keys), engine)
+        if kind == "medicine":
+            from .ocr import read_photo
+            a, label = med.analyse_medicine(read_photo(data, engine=engine), drug_allergies=drugs,
+                                            food=_profile(items), diets=diet_keys, from_photo=True)
+            result = _medicine_result(a, label)
+        else:
+            result = _result(analyse_photo(data, _profile(items), engine=engine, diets=diet_keys), engine)
     except Exception:
         raise HTTPException(422, "Could not read this image. Try a JPEG or PNG photo.")
     finally:

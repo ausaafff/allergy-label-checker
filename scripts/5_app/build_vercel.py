@@ -31,6 +31,7 @@ for f in ["ml_model.joblib", "extractor.joblib", "thresholds.json"]:
     shutil.copy2(ROOT / "models" / f, OUT / "models" / f)
 (OUT / "data" / "processed").mkdir(parents=True)
 shutil.copy2(ROOT / "data" / "processed" / "word_counts.json", OUT / "data" / "processed")
+shutil.copy2(ROOT / "data" / "processed" / "drugs.json", OUT / "data" / "processed")   # medicine names + families
 shutil.copytree(ROOT / "data" / "raw" / "taxonomy", OUT / "data" / "raw" / "taxonomy")
 
 # phone page: index.html at "/", everything else at "/static/..."

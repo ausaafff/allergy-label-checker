@@ -7,6 +7,8 @@
  *   A photo that could not be read well gives "Couldn't read the label" + Retake, never a guess.
  * - Diets (vegan, vegetarian = no egg, eggetarian, Jain, halal) can be checked next to allergies; each diet shows
  *   its one-line meaning in the picker, because a diet means different things to different people.
+ * - Medicine mode: drug allergies (+ food allergies and diets in the fillers), rules from the 2022 drug allergy
+ *   guideline (server: /api/check-medicine). Stricter wording: never "safe to take".
  * - Barcode: the camera reads the barcode (built-in BarcodeDetector where the browser has it, otherwise the free
  *   ZXing library, loaded only when needed: iPhone Safari has no built-in reader). Only the NUMBER goes to the server,
  *   which looks the product up in Open Food Facts.
@@ -18,28 +20,30 @@ const OLD_KEY = "allergyProfile.v1";
 const $ = (id) => document.getElementById(id);
 const ORDER = { AVOID: 0, CAUTION: 1, SAFE: 2 };
 
-let catalogue = { core: [], members: [], presets: [], diets: [] };
-let profile = loadProfile();     // { core: [keys], members: [names], others: [{name, extra_names}], diets: [keys], onboarded }
+let catalogue = { core: [], members: [], presets: [], diets: [], drug_presets: [] };
+let profile = loadProfile();     // { core, members, others, diets, drugs: [{name, note}], kind: "food"|"medicine", onboarded }
 let photoMode = "server";        // "server" (Mac reads photos) or "phone" (this phone reads them)
 let current = null;              // { result, fromPhoto, fromBarcode }
 let ready = Promise.resolve();   // resolves when the server's health + catalogue have been loaded
 
 // ------------------------------------------------------------ storage (never crash if blocked)
 function loadProfile() {
-  const empty = { core: [], members: [], others: [], diets: [], onboarded: false };
+  const empty = { core: [], members: [], others: [], diets: [], drugs: [], kind: "food", onboarded: false };
   try {
     const p = JSON.parse(localStorage.getItem(STORE_KEY) || "null");
     if (p && Array.isArray(p.core)) return { ...empty, ...p };
     const old = JSON.parse(localStorage.getItem(OLD_KEY) || "null");      // profile from the first version
     if (old && Array.isArray(old.core)) {
-      return { core: old.core, members: [], diets: [], others: (old.others || []).map((o) => ({ name: o.name, extra_names: o.extra_names || [] })),
+      return { core: old.core, members: [], diets: [], drugs: [], kind: "food", others: (old.others || []).map((o) => ({ name: o.name, extra_names: o.extra_names || [] })),
                onboarded: old.core.length + (old.others || []).length > 0 };
     }
   } catch (e) { /* private mode / blocked storage */ }
   return empty;
 }
 function saveProfile() { try { localStorage.setItem(STORE_KEY, JSON.stringify(profile)); } catch (e) { /* ignore */ } }
-const count = () => profile.core.length + profile.members.length + profile.others.length + profile.diets.length;
+const count = () => profile.core.length + profile.members.length + profile.others.length + profile.diets.length +
+                    profile.drugs.length;
+const drugNames = () => profile.drugs.map((d) => d.name);
 function payload() {
   return [...profile.core.map((k) => ({ name: k })), ...profile.members.map((m) => ({ name: m })),
           ...profile.others.map((o) => ({ name: o.name, extra_names: o.extra_names || [] }))];
@@ -52,7 +56,7 @@ function show(view) {
   $("edit-btn").hidden = view !== "scan";
   window.scrollTo({ top: 0 });
   if (view === "picker") renderPicker();
-  if (view === "scan") renderMyChips();
+  if (view === "scan") { renderMyChips(); renderKind(); }
 }
 
 // ------------------------------------------------------------ API
@@ -118,6 +122,28 @@ function renderPicker() {
     li.append(b, d.description);
     return li;
   }));
+  const hasDrug = (n) => profile.drugs.some((d) => d.name.toLowerCase() === n.toLowerCase());
+  $("drug-list").replaceChildren(...(catalogue.drug_presets || []).map((p) => {
+    const c = chip(p.name, hasDrug(p.key), () => {
+      profile.drugs = hasDrug(p.key) ? profile.drugs.filter((d) => d.name.toLowerCase() !== p.key)
+                                     : [...profile.drugs, { name: p.key, label: p.name, note: p.examples }];
+      saveProfile(); renderPicker();
+    });
+    c.title = p.examples;
+    return c;
+  }));
+  const presetKeys = new Set((catalogue.drug_presets || []).map((p) => p.key));
+  $("drug-custom").replaceChildren(...profile.drugs.filter((d) => !presetKeys.has(d.name.toLowerCase())).map((d) => {
+    const row = document.createElement("div"); row.className = "custom";
+    const left = document.createElement("div");
+    const name = document.createElement("b"); name.textContent = cap(d.name);
+    const note = document.createElement("div"); note.className = "names"; note.textContent = d.note || "";
+    left.append(name, note);
+    const rm = document.createElement("button"); rm.type = "button"; rm.className = "link-btn"; rm.textContent = "Remove";
+    rm.addEventListener("click", () => { profile.drugs = profile.drugs.filter((x) => x !== d); saveProfile(); renderPicker(); });
+    row.append(left, rm);
+    return row;
+  }));
   $("done-btn").textContent = count() ? `Done (${count()})` : "Done";
 }
 
@@ -144,6 +170,18 @@ $("add-form").addEventListener("submit", async (e) => {
   saveProfile(); renderPicker();
 });
 
+$("drug-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const input = $("drug-input");
+  const name = input.value.trim();
+  input.value = "";
+  if (!name || profile.drugs.some((d) => d.name.toLowerCase() === name.toLowerCase())) return;
+  let note = "";
+  try { note = (await postJSON("/api/drug-allergy", { name }, 30000)).note; } catch (err) { /* offline: plain name */ }
+  profile.drugs.push({ name, note });
+  saveProfile(); renderPicker();
+});
+
 $("start-btn").addEventListener("click", () => show("picker"));
 $("edit-btn").addEventListener("click", () => { $("picker-title").textContent = "Your allergies & diet"; show("picker"); });
 $("done-btn").addEventListener("click", () => {
@@ -154,7 +192,8 @@ $("done-btn").addEventListener("click", () => {
 function renderMyChips() {
   const names = [...profile.core.map((k) => (catalogue.core.find((c) => c.key === k) || { name: k }).name),
                  ...profile.members.map(cap), ...profile.others.map((o) => cap(o.name)),
-                 ...profile.diets.map((k) => (catalogue.diets.find((d) => d.key === k) || { name: cap(k) }).name)];
+                 ...profile.diets.map((k) => (catalogue.diets.find((d) => d.key === k) || { name: cap(k) }).name),
+                 ...profile.drugs.map((d) => d.label || cap(d.name))];
   $("my-chips").replaceChildren(...names.map((n) => { const s = document.createElement("span"); s.className = "pill"; s.textContent = n; return s; }));
 }
 
@@ -186,13 +225,16 @@ async function scan(file) {
     if (photoMode === "phone") {
       const { text, tips } = await PhoneOCR.read(file, () => {});
       $("busy-msg").textContent = "Checking ingredients…";
-      result = await postJSON("/api/check-text", { text, allergies: payload(), diets: profile.diets, from_photo: true }, 60000);
+      result = await postJSON(isMed() ? "/api/check-medicine" : "/api/check-text",
+        { text, allergies: payload(), diets: profile.diets, drug_allergies: drugNames(), from_photo: true }, 60000);
       result.photo_warnings = tips;
     } else {
       const form = new FormData();
       form.append("photo", await shrink(file), "label.jpg");
       form.append("allergies", JSON.stringify(payload()));
       form.append("diets", JSON.stringify(profile.diets));
+      form.append("drug_allergies", JSON.stringify(drugNames()));
+      form.append("kind", isMed() ? "medicine" : "food");
       result = await api("/api/check-photo", { method: "POST", body: form }, 240000);
     }
     current = { result, fromPhoto: true };
@@ -215,7 +257,8 @@ async function checkTyped() {
   const btn = $("type-check");
   btn.disabled = true; btn.textContent = "Checking…";
   try {
-    const result = await postJSON("/api/check-text", { text, allergies: payload(), diets: profile.diets, from_photo: false }, 60000);
+    const result = await postJSON(isMed() ? "/api/check-medicine" : "/api/check-text",
+      { text, allergies: payload(), diets: profile.diets, drug_allergies: drugNames(), from_photo: false }, 60000);
     current = { result, fromPhoto: false };
     $("type-box").hidden = true;
     render();
@@ -234,6 +277,20 @@ $("again-btn").addEventListener("click", () => {
 });
 $("retake-btn").addEventListener("click", () => $("cam-input").click());
 $("label-instead-btn").addEventListener("click", () => $("cam-input").click());
+
+// ------------------------------------------------------------ food / medicine switch
+const isMed = () => profile.kind === "medicine";
+function renderKind() {
+  $("kind-food").setAttribute("aria-pressed", String(!isMed()));
+  $("kind-med").setAttribute("aria-pressed", String(isMed()));
+  $("scan-label").textContent = isMed() ? "Scan medicine label" : "Scan ingredients";
+  $("barcode-btn").hidden = isMed();                     // the food database has no medicines
+  $("tip-3").textContent = isMed() ? 'Include "Each tablet contains" and the excipients (fillers) list'
+                                   : 'Include the "may contain" line';
+  $("ing-text").placeholder = isMed() ? "e.g. Each tablet contains: Paracetamol IP 650 mg. Excipients: ..." : "";
+}
+$("kind-food").addEventListener("click", () => { profile.kind = "food"; saveProfile(); renderKind(); });
+$("kind-med").addEventListener("click", () => { profile.kind = "medicine"; saveProfile(); renderKind(); });
 
 // ------------------------------------------------------------ barcode
 const ZXING_URL = "https://cdn.jsdelivr.net/npm/@zxing/browser@0.2.1/umd/zxing-browser.min.js";
@@ -331,11 +388,17 @@ function render() {
     const di = verdicts.filter((v) => v.status === "AVOID" && v.level === "diet").map((v) => `Not ${v.name === "Jain" || v.name === "Halal" ? v.name : v.name.toLowerCase()}`);
     return [al.length ? `Contains ${al.join(", ")}` : "", ...di].filter(Boolean).join(" · ");
   };
+  const medicine = result.kind === "medicine";
   const hasDiet = verdicts.some((v) => v.level === "diet");
   const hasAllergy = verdicts.some((v) => v.level !== "diet");
 
-  // product name + where the data came from (barcode only)
-  $("product").hidden = !(fromBarcode && result.product);
+  // product name + where the data came from (barcode), or what the medicine contains
+  $("product").hidden = !((fromBarcode && result.product) || (medicine && result.medicine));
+  if (medicine && result.medicine) {
+    const m = result.medicine;
+    $("product-name").textContent = m.actives.length ? `Contains: ${m.actives.map(cap).join(", ")}` : "Medicine not recognised";
+    $("product-src").textContent = m.fillers_listed ? "Fillers (excipients) listed on the label" : "Fillers (excipients) not listed";
+  }
   if (fromBarcode && result.product) {
     const pr = result.product;
     $("product-name").textContent = [pr.name, pr.brand].filter(Boolean).join(" · ") || `Barcode ${pr.barcode}`;
@@ -345,7 +408,12 @@ function render() {
       `From the Open Food Facts database${pr.last_modified ? `, updated ${pr.last_modified}` : ""} · `, link);
   }
 
-  const card = notChecked
+  const medCard = medicine && !unreadable && {
+    AVOID: ["AVOID", "⛔", "Don't take this", "Ask your doctor first · " + names("AVOID").join(", ")],
+    CAUTION: ["CAUTION", "⚠️", "Ask first", `Check with your doctor or pharmacist: ${names("CAUTION").join(", ")}`],
+    SAFE: ["SAFE", "✅", "None of your allergies found", "Still ask your pharmacist if you are unsure"],
+  }[result.overall];
+  const card = medCard ? medCard : notChecked
     ? ["UNREAD", "📦", result.found ? "Can't check this one" : "Product not found", result.message]
     : unreadable
     ? ["UNREAD", "📷", "Couldn't read the label", "Take the photo again: closer, straight and without glare."]
@@ -375,7 +443,8 @@ function render() {
     const ev = document.createElement("span"); ev.className = "row-ev"; ev.textContent = v.evidence || "";
     mid.append(name, ev);
     const pill = document.createElement("span"); pill.className = `row-status ${v.status}`;
-    pill.textContent = { AVOID: "Avoid", CAUTION: "Careful", SAFE: "OK" }[v.status];
+    pill.textContent = medicine ? { AVOID: "Don't take", CAUTION: "Ask first", SAFE: "OK" }[v.status]
+                                : { AVOID: "Avoid", CAUTION: "Careful", SAFE: "OK" }[v.status];
     btn.append(dot, mid, pill);
     const why = document.createElement("div"); why.className = "why"; why.hidden = true; why.textContent = v.reasons[0];
     btn.addEventListener("click", () => { why.hidden = !why.hidden; });
@@ -384,6 +453,8 @@ function render() {
   }));
 
   $("retake-btn").hidden = !(unreadable && fromPhoto);
+  $("med-note").hidden = !medicine;
+  $("med-note").textContent = medicine ? result.disclaimer : "";
   $("label-instead-btn").hidden = !notChecked;
   $("again-btn").hidden = unreadable && fromPhoto;
   $("again-btn").textContent = fromBarcode ? "Scan another product" : "📷 Scan another label";

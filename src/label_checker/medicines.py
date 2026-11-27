@@ -41,7 +41,7 @@ FAMILY_OF_CLASS = {
 FAMILY_NAMES = {"penicillin": "Penicillins", "cephalosporin": "Cephalosporins", "carbapenem": "Carbapenems",
                 "monobactam": "Monobactams", "sulfa": "Sulfa antibiotics", "quinolone": "Quinolones",
                 "macrolide": "Macrolides", "tetracycline": "Tetracyclines", "aminoglycoside": "Aminoglycosides",
-                "lincosamide": "Lincosamides", "nsaid": "NSAIDs / aspirin"}
+                "lincosamide": "Lincosamides", "nsaid": "Aspirin / NSAIDs"}
 # Official WHO INN name stems (WHO, "The use of stems in the selection of INN"): catch family members the FDA list
 # lacks (older or non-US drugs, e.g. cephradine, cefatrizine, flucloxacillin).
 STEMS = [(re.compile(r"^[a-z]+cillin$"), "penicillin"), (re.compile(r"^cef[a-z]+$"), "cephalosporin"),
@@ -217,7 +217,8 @@ def build_drug_allergy(name: str) -> DrugAllergy:
     n = " ".join(_norm(name).split())
     if n in FAMILY_ALIASES:
         fams = frozenset(FAMILY_ALIASES[n])
-        return DrugAllergy("drug_" + re.sub(r"\W+", "_", n), name.strip().capitalize(), frozenset(), fams)
+        shown = FAMILY_NAMES[FAMILY_ALIASES[n][0]] if len(fams) == 1 else "Beta-lactams"
+        return DrugAllergy("drug_" + re.sub(r"\W+", "_", n), shown, frozenset(), fams)
     drugs = frozenset(SPELLINGS.get(n, [n]))
     fams = frozenset(f for d in drugs if (f := family_of(d)))
     return DrugAllergy("drug_" + re.sub(r"\W+", "_", n), name.strip().capitalize(), drugs, fams)

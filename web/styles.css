@@ -150,3 +150,11 @@ dialog p { color: var(--muted); font-size: .95rem; }
 .diet-desc { list-style: none; padding: 0; margin: 10px 0 0; }
 .diet-desc li { font-size: .85rem; color: var(--muted); padding: 3px 0; }
 .diet-desc b { color: var(--text); font-weight: 600; }
+
+/* food / medicine switch */
+.seg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; background: var(--card); border: 1px solid var(--line);
+  border-radius: 99px; padding: 4px; margin-bottom: 14px; box-shadow: var(--shadow); }
+.seg button { border: 0; background: none; border-radius: 99px; min-height: 40px; font-size: .95rem; font-weight: 600;
+  color: var(--muted); cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--brand-soft); color: var(--brand-dark); }
+.med-note { margin: 12px 4px 0; }
