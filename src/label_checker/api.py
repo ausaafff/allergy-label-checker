@@ -152,7 +152,9 @@ def allergy_names(a: AllergyIn):
     note = ("Fully checked (tested on real data)." if al.level == "core" else
             f"Checked with our tested {al.group.replace('_', ' ')} knowledge: its own names give AVOID, general words "
             f"like '{al.group_names[0]}' give CAUTION." if al.level == "member" else
-            "Not fully checked: if it is not found, the app shows CAUTION, never SAFE. "
+            "Name search only: we don't know other names for this, so if it is not found the app shows "
+            "CAUTION. Add other names you know (ask your doctor)." if al.level == "name" else
+            "Basic check: we search for the names below; if none is found the result can be green. "
             "Add other names you know (ask your doctor).")
     return {"key": al.key, "name": al.display_name, "level": al.level, "names": list(al.names), "note": note}
 

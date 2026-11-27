@@ -66,7 +66,16 @@ def _phrase_regex(phrases: tuple[str, ...]) -> re.Pattern | None:
     return re.compile(r"(?<![a-z])(" + "|".join(parts) + r")(?:e?s)?(?![a-z])")
 
 
+@lru_cache(maxsize=1024)
+def _inside_regex(phrases: tuple[str, ...]) -> re.Pattern | None:
+    """Chemical names hide inside longer words ('paraben' in 'methylparaben'); 4+ letters to avoid noise."""
+    parts = sorted((re.escape(p) for p in phrases if len(p) >= 4), key=len, reverse=True)
+    return re.compile(r"(" + "|".join(parts) + r")") if parts else None
+
+
 def _exact_matches(item: str, allergen: Allergen) -> list[str]:
+    if allergen.level == "name" and (rx := _inside_regex(allergen.names)) and (m := rx.search(item)):
+        return [m.group(1)]
     rx = _phrase_regex(allergen.names)
     if rx is None:
         return []
@@ -187,6 +196,10 @@ def check(text_or_parsed, profile: list[Allergen]) -> CheckResult:
         elif notes:
             status = CAUTION
             reason = "No ingredients could be read."
+        elif a.level == "name":
+            status = CAUTION
+            reason = (f"No {a.display_name.lower()} found, but we only searched for the name(s) you typed "
+                      f"({', '.join(a.names[:5])}). It may be listed under another name: check the label.")
         elif a.level not in ("core", "member"):
             # Student's decision (2026-11-25): a basic-check allergy that is not found may be green, clearly marked.
             status = SAFE

@@ -24,7 +24,7 @@ TAXONOMY_FILE = ROOT / "data" / "raw" / "taxonomy" / "ingredients.json"
 class Allergen:
     key: str                      # e.g. "milk"
     display_name: str             # e.g. "Milk"
-    level: str                    # "core" | "taxonomy" | "user"
+    level: str                    # "core" | "member" | "taxonomy" | "user" | "name" (typed name only, see below)
     names: tuple[str, ...]        # words/phrases that mean this allergen
     not_names: tuple[str, ...] = field(default_factory=tuple)     # look-alikes that are NOT it
     unsure_names: tuple[str, ...] = field(default_factory=tuple)  # might be it -> CAUTION
@@ -324,4 +324,9 @@ def build_profile_allergen(name: str, extra_names: list[str] | None = None) -> A
     """Like build_allergen, but also adds the ready-made name list when one exists."""
     key = name.strip().lower()
     preset = PRESET_NAMES.get(key, [])
-    return build_allergen(name, extra_names=preset + list(extra_names or []))
+    a = build_allergen(name, extra_names=preset + list(extra_names or []))
+    if a.level == "user" and not preset:
+        # No food family and no ready-made list (e.g. paraben, nickel, latex): we only know the typed words.
+        # -> also found INSIDE longer words ('paraben' in 'methylparaben'), and never green (review 2026-11-27)
+        a = Allergen(a.key, a.display_name, "name", a.names, a.not_names, a.unsure_names)
+    return a

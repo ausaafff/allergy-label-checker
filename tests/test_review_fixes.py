@@ -66,3 +66,11 @@ def test_diet_checks_whole_text_too():
 def test_nutella_is_hazelnut_and_milk():
     r = check("Wafer, Nutella, salt", [build_profile_allergen(n, []) for n in ("tree nuts", "hazelnut", "milk")])
     assert {v.status for v in r.per_allergen.values()} == {"AVOID"}
+
+
+def test_chemical_name_found_inside_longer_words():
+    from label_checker.allergens import build_profile_allergen as b
+    text = "Each tablet contains Cetirizine 10 mg. Excipients: lactose, methylparaben, propylparaben"
+    assert analyse_medicine(text, [], food=[b("paraben", [])])[0].overall == "AVOID"
+    assert analyse_medicine(text, [], food=[b("nickel", [])])[0].overall == "CAUTION"   # not found -> yellow
+    assert analyse_medicine(text, [], food=[b("lupin", [])])[0].overall == "SAFE"       # ready-made list: basic check

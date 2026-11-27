@@ -344,6 +344,7 @@ answer key for Indian strips.
 | Editable OCR text box on every result | **Removed** (typing is a separate option) | Student's feedback: too much text. Replaced by "Couldn't read the label → Retake" |
 | Photo result never green before the user checks the text | **Green straight away** if the photo was read clearly | Student's decision: the extra step made the app pointless to use |
 | Allergies outside the 9 never green | **May be green**, marked "not found (basic check)" | Same reason; the card says what was searched |
+| (same row, refined after review 2026-11-27) | Green only when we have a name list (food family or ready-made list); an allergy we know **only by the typed word** (paraben, nickel, latex, kiwi) shows **yellow** when not found, and is also found inside longer words ("paraben" in "methylparaben") | A typed "paraben" gave green on a label with methylparaben; skin/chemical names hide inside longer words |
 | Cashew = "other allergy" | **Specific food** inside tree nuts | Student's real-phone test: a cashew label only gave CAUTION |
 | Barcode: old database entry never green | **Date shown only** | Measured: yellow for 37% of products, no extra allergen caught |
 | Vegan: sugar "maybe" (bone char) | **Ignored** | Sugar is in 56% of lists; flagging it would make half of all products yellow |

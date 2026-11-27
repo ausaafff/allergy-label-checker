@@ -107,7 +107,9 @@ def analyse_text(text: str, profile: list[Allergen], use_extraction: bool = True
     for a in profile:
         r = main.per_allergen[a.key]
         status, reasons, evidence = r.status, [r.reason], _evidence(r)
-        if not r.findings and a.level not in ("core", "member"):
+        if not r.findings and a.level == "name":
+            evidence = "not found (name search only)"
+        elif not r.findings and a.level not in ("core", "member"):
             evidence = "not found (basic check)"
         elif status == SAFE:
             evidence = "not found"

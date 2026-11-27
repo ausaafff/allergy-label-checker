@@ -28,8 +28,11 @@ def test_check_text_avoid_with_reason():
 
 
 def test_basic_check_allergy_not_found_is_marked():
-    r = client.post("/api/check-text", json={"text": "apple, banana", "allergies": [{"name": "kiwi"}]}).json()
+    r = client.post("/api/check-text", json={"text": "apple, banana", "allergies": [{"name": "mango"}]}).json()
     assert r["overall"] == "SAFE" and r["verdicts"][0]["evidence"] == "not found (basic check)"
+    # no food family and no ready-made list (kiwi, latex): we only know the typed word -> never green
+    r = client.post("/api/check-text", json={"text": "apple, banana", "allergies": [{"name": "kiwi"}]}).json()
+    assert r["overall"] == "CAUTION" and r["verdicts"][0]["evidence"] == "not found (name search only)"
 
 
 def test_allergy_names_shows_list_and_level():
