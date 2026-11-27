@@ -239,6 +239,7 @@ async function scan(file) {
     }
     current = { result, fromPhoto: true };
     render();
+    if (share.code && !isMed()) showShare(file, result);
   } catch (e) {
     showError(e.message);
   } finally {
@@ -272,11 +273,89 @@ $("type-btn").addEventListener("click", () => {
 });
 $("type-cancel").addEventListener("click", () => { $("type-box").hidden = true; $("scan-box").hidden = false; });
 $("again-btn").addEventListener("click", () => {
+  endShare();
   current = null; $("result").hidden = true; $("scan-box").hidden = false; $("error").hidden = true;
   window.scrollTo({ top: 0, behavior: "smooth" });
 });
 $("retake-btn").addEventListener("click", () => $("cam-input").click());
-$("label-instead-btn").addEventListener("click", () => $("cam-input").click());
+$("label-instead-btn").addEventListener("click", () => {
+  const r = current && current.result;
+  if (r && r.barcode) share = { code: r.barcode, found: !!r.found, file: null };   // offer to add it after the photo
+  $("cam-input").click();
+});
+
+// ------------------------------------------------------------ giving back to Open Food Facts (student's choice B)
+// Photo + checked text go from the PHONE straight to Open Food Facts with the user's own login (typed each time,
+// never saved). Our server never sees them. OFF requires apps to test on the staging server first.
+const OFF_WRITE = "https://world.openfoodfacts.net";   // STAGING (test copy). Real database only after the student says so.
+let share = { code: null, found: false, file: null };
+
+function endShare() {
+  share = { code: null, found: false, file: null };
+  $("share").hidden = true; $("share-pass").value = "";
+}
+
+function showShare(file, result) {
+  share.file = file;
+  $("share-code").textContent = share.code;
+  $("share-text").value = (result.ingredient_text || result.ocr_text || "").trim();
+  $("share-ok").checked = false; $("share-pass").value = ""; $("share-msg").textContent = "";
+  $("share-send").disabled = false;
+  $("share-signup").href = OFF_WRITE + "/cgi/user.pl";
+  $("share").hidden = false;
+}
+
+function appUuid() {        // random id per phone, as OFF asks (lets moderators block one bad user, not the whole app)
+  try {
+    let id = localStorage.getItem("offAppUuid");
+    if (!id) { id = crypto.randomUUID(); localStorage.setItem("offAppUuid", id); }
+    return id;
+  } catch (e) { return "no-storage"; }
+}
+
+async function offPost(path, fields) {
+  const form = new FormData();
+  for (const [k, v] of Object.entries(fields)) form.append(k, ...(Array.isArray(v) ? v : [v]));
+  const headers = OFF_WRITE.endsWith(".net") ? { Authorization: "Basic " + btoa("off:off") } : {};   // staging gate
+  const r = await fetch(OFF_WRITE + path, { method: "POST", body: form, headers, credentials: "omit" });
+  if (!r.ok) throw new Error(`Open Food Facts answered ${r.status}. Try again later.`);
+  return r.json();
+}
+
+async function sendShare() {
+  const text = $("share-text").value.trim(), user = $("share-user").value.trim(), pass = $("share-pass").value;
+  const msg = (t) => { $("share-msg").textContent = t; };
+  if (text.length < 3) return msg("Add the ingredient text first.");
+  if (!$("share-ok").checked) return msg("Please tick the box to agree that the photo and text become public.");
+  if (!user || !pass) return msg("Enter your Open Food Facts username and password.");
+  const login = { code: share.code, user_id: user, password: pass, app_name: "AllergyLabelChecker",
+                  app_version: "1.0", app_uuid: appUuid() };
+  $("share-send").disabled = true;
+  try {
+    msg("Sending the photo…");
+    const img = await offPost("/cgi/product_image_upload.pl", { ...login, imagefield: "ingredients_en",
+      imgupload_ingredients_en: [await shrink(share.file), "ingredients.jpg"] });
+    if (img.status !== "status ok" && !/already/i.test(JSON.stringify(img))) {
+      throw new Error("Open Food Facts did not accept the photo" + (img.error ? `: ${img.error}` : "") +
+                      ". Check your username and password.");
+    }
+    msg("Sending the ingredient text…");
+    const txt = await offPost("/cgi/product_jqm2.pl", { ...login, ingredients_text_en: text,
+                                                         ...(share.found ? {} : { lang: "en" }) });
+    if (txt.status !== 1) throw new Error("Open Food Facts did not save the text" +
+                                          (txt.status_verbose ? `: ${txt.status_verbose}` : "") + ".");
+    const link = document.createElement("a");
+    link.href = `${OFF_WRITE}/product/${share.code}`; link.target = "_blank"; link.rel = "noopener"; link.textContent = "See it";
+    $("share-msg").replaceChildren("Thank you! Sent to Open Food Facts. Volunteers may check it before everyone sees it. ", link);
+    share.file = null;                             // photo no longer kept by the page
+  } catch (e) {
+    msg(e.message || "Sending failed. Check your internet connection.");
+    $("share-send").disabled = false;
+  } finally {
+    $("share-pass").value = "";                    // password never kept
+  }
+}
+$("share-send").addEventListener("click", sendShare);
 
 // ------------------------------------------------------------ food / medicine switch
 const isMed = () => profile.kind === "medicine";
@@ -361,6 +440,7 @@ function closeBarcode() {
 }
 
 async function checkBarcode(code) {
+  endShare();
   setBusy(true);
   $("busy-msg").textContent = "Looking up the product…";
   await ready.catch(() => {});
@@ -383,6 +463,7 @@ $("bc-form").addEventListener("submit", (e) => {
 
 // ------------------------------------------------------------ result
 function render() {
+  $("share").hidden = true;
   const { result, fromPhoto, fromBarcode } = current;
   const unreadable = fromPhoto && (result.notes || []).length > 0 && result.overall !== "AVOID";
   const notChecked = fromBarcode && result.checkable === false;

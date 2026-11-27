@@ -29,3 +29,6 @@ deploy/
 
 # Generated from private photos
 reports/my_photos_results*.md
+
+# Open Food Facts STAGING test login (never commit)
+.off_staging

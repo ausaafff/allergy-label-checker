@@ -158,3 +158,13 @@ dialog p { color: var(--muted); font-size: .95rem; }
   color: var(--muted); cursor: pointer; }
 .seg button[aria-pressed="true"] { background: var(--brand-soft); color: var(--brand-dark); }
 .med-note { margin: 12px 4px 0; }
+
+/* giving back to Open Food Facts */
+.share { margin-top: 16px; background: var(--card); border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow); }
+.share-title { font-weight: 600; margin-bottom: 6px; }
+.share .type-label { margin: 12px 0 6px; }
+.share-input { width: 100%; min-height: 48px; padding: 8px 14px; border-radius: 16px; border: 1px solid var(--line); font-size: 1rem; background: var(--bg); color: var(--text); }
+.share-check { display: flex; gap: 10px; align-items: flex-start; margin: 12px 0 0; font-size: .9rem; }
+.share-check input { width: 22px; height: 22px; flex: none; margin-top: 2px; }
+.share .btn { margin-top: 12px; }
+.share-msg { margin: 10px 2px 0; }

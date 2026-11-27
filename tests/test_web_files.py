@@ -27,3 +27,10 @@ def test_phone_ocr_code_is_hosted_with_the_page():
     assert "/static/vendor/tesseract/" in s and "cdn.jsdelivr.net/npm/tesseract.js" not in s
     for f in ["tesseract.min.js", "worker.min.js", "tesseract-core-lstm.wasm.js", "tesseract-core-simd-lstm.wasm.js"]:
         assert (WEB / "vendor" / "tesseract" / f).stat().st_size > 50_000, f
+
+
+def test_off_uploads_go_to_staging_until_approved():
+    # Giving back (student's choice B): OFF requires testing on staging; the real database only after the student says so
+    s = (WEB / "app.js").read_text()
+    assert 'const OFF_WRITE = "https://world.openfoodfacts.net"' in s
+    assert 'credentials: "omit"' in s and '$("share-pass").value = ""' in s     # no cookies, password never kept

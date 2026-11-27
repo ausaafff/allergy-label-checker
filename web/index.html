@@ -141,6 +141,25 @@
         <ul id="rows" class="rows"></ul>
         <p id="med-note" class="muted small med-note" hidden></p>
 
+        <!-- Giving back (student's choice B): the phone sends photo + checked text straight to Open Food Facts -->
+        <section id="share" class="share" hidden>
+          <div class="share-title">Help others: add this product to Open Food Facts</div>
+          <p class="muted small">Barcode <b id="share-code"></b> has no English ingredient list there yet. Fix any
+            reading mistakes below, then send the text with your photo.</p>
+          <label for="share-text" class="type-label">Ingredients</label>
+          <textarea id="share-text" rows="6" spellcheck="false"></textarea>
+          <label class="share-check"><input id="share-ok" type="checkbox"> I took this photo and agree it becomes public
+            on Open Food Facts (photo: CC BY-SA, text: ODbL licence).</label>
+          <label for="share-user" class="type-label">Your Open Food Facts username</label>
+          <input id="share-user" class="share-input" autocomplete="off" autocapitalize="none" spellcheck="false">
+          <label for="share-pass" class="type-label">Password</label>
+          <input id="share-pass" class="share-input" type="password" autocomplete="off">
+          <p class="muted small">Sent straight from this phone to Open Food Facts, never to us, and not saved.
+            No account? <a id="share-signup" target="_blank" rel="noopener">Sign up free</a>.</p>
+          <button id="share-send" class="btn primary wide" type="button">Send to Open Food Facts</button>
+          <p id="share-msg" class="small share-msg" role="status" aria-live="polite"></p>
+        </section>
+
         <button id="retake-btn" class="btn primary wide" type="button" hidden>📷 Retake photo</button>
         <button id="label-instead-btn" class="btn primary wide" type="button" hidden>📷 Scan the label instead</button>
         <button id="again-btn" class="btn wide" type="button">📷 Scan another label</button>
@@ -177,6 +196,9 @@
       phone (or, on a private server, in memory only).</p>
     <p><b>Barcode scan:</b> only the barcode number is sent to Open Food Facts to look up the ingredients. The database
       is written by volunteers and can be incomplete or out of date, so check the pack.</p>
+    <p><b>Adding products:</b> only if you tap "Send to Open Food Facts", your photo and the ingredient text go from
+      your phone straight to Open Food Facts (public, open licence), using your own Open Food Facts login. We never
+      see or keep them.</p>
     <p><b>Medicines:</b> checks your medicine allergies, their drug families and known cross-reactions, following
       <i>Drug allergy: a 2022 practice parameter update</i> (Khan et al., J Allergy Clin Immunol 2022). It cannot know
       how severe your past reaction was: always ask your doctor or pharmacist before taking a medicine.
