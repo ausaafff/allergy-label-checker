@@ -280,7 +280,7 @@ $("again-btn").addEventListener("click", () => {
 $("retake-btn").addEventListener("click", () => $("cam-input").click());
 $("label-instead-btn").addEventListener("click", () => {
   const r = current && current.result;
-  if (r && r.barcode) share = { code: r.barcode, found: !!r.found, file: null };   // offer to add it after the photo
+  if (SHARE_ON && r && r.barcode) share = { code: r.barcode, found: !!r.found, file: null };   // offer to add it after the photo
   $("cam-input").click();
 });
 
@@ -288,6 +288,8 @@ $("label-instead-btn").addEventListener("click", () => {
 // Photo + checked text go from the PHONE straight to Open Food Facts with the user's own login (typed each time,
 // never saved). Our server never sees them. OFF requires apps to test on the staging server first.
 const OFF_WRITE = "https://world.openfoodfacts.net";   // STAGING (test copy). Real database only after the student says so.
+// shown to everyone only once uploads go to the real database; until then only with ?offtest in the address
+const SHARE_ON = OFF_WRITE.endsWith(".org") || new URLSearchParams(location.search).has("offtest");
 let share = { code: null, found: false, file: null };
 
 function endShare() {
@@ -395,7 +397,35 @@ function loadScript(src, integrity) {
   });
 }
 
+let bcSession = 0;                 // each opening of the scanner; an older one that finishes starting late stops itself
+
+async function startCamera(video, constraints, found, session) {
+  let stop;
+  const formats = "BarcodeDetector" in window ? await BarcodeDetector.getSupportedFormats() : [];
+  if (formats.includes("ean_13")) {                           // built-in reader (e.g. Chrome on Android)
+    const stream = await navigator.mediaDevices.getUserMedia({ video: constraints, audio: false });
+    video.srcObject = stream; await video.play();
+    const det = new BarcodeDetector({ formats: ["ean_13", "ean_8", "upc_a", "upc_e"].filter((f) => formats.includes(f)) });
+    const timer = setInterval(async () => {
+      try { (await det.detect(video)).forEach((b) => found(b.rawValue)); } catch (e) { /* frame not ready */ }
+    }, 250);
+    stop = () => { clearInterval(timer); stream.getTracks().forEach((t) => t.stop()); };
+  } else {                                                    // iPhone Safari etc.: ZXing library
+    await loadScript(ZXING_URL, ZXING_SRI);
+    if (session !== bcSession) return;                        // closed while loading
+    // food barcodes are 1D (EAN/UPC): the 1D-only reader with TRY_HARDER (hint 3) reads real packs far better
+    const reader = new ZXingBrowser.BrowserMultiFormatOneDReader(new Map([[3, true]]), { delayBetweenScanAttempts: 100 });
+    const controls = await reader.decodeFromConstraints({ video: constraints, audio: false }, video,
+      (result) => { if (result) found(result.getText()); });
+    stop = () => controls.stop();
+  }
+  if (session !== bcSession) { stop(); return; }              // closed while starting: release only THIS camera
+  bcStop = () => { stop(); video.srcObject = null; };
+}
+
 async function openBarcode() {
+  closeCamera();                                              // never two camera streams (iPhone shows black)
+  let session = ++bcSession;
   $("bc-view").hidden = false; $("bc-input").value = "";
   $("bc-msg").textContent = "Starting the camera…";
   const video = $("bc-video");
@@ -404,40 +434,45 @@ async function openBarcode() {
     if (done || !validBarcode(code)) return;     // misread: keep scanning
     done = true; closeBarcode(); checkBarcode(code);
   };
-  try {
-    const formats = "BarcodeDetector" in window ? await BarcodeDetector.getSupportedFormats() : [];
-    if (formats.includes("ean_13")) {                         // built-in reader (e.g. Chrome on Android)
-      const stream = await navigator.mediaDevices.getUserMedia({ video: CAMERA, audio: false });
-      video.srcObject = stream; await video.play();
-      const det = new BarcodeDetector({ formats: ["ean_13", "ean_8", "upc_a", "upc_e"].filter((f) => formats.includes(f)) });
-      const timer = setInterval(async () => {
-        try { (await det.detect(video)).forEach((b) => found(b.rawValue)); } catch (e) { /* frame not ready */ }
-      }, 250);
-      bcStop = () => { clearInterval(timer); stream.getTracks().forEach((t) => t.stop()); video.srcObject = null; };
-    } else {                                                  // iPhone Safari etc.: ZXing library
-      await loadScript(ZXING_URL, ZXING_SRI);
-      if (done || $("bc-view").hidden) return;                // user cancelled while loading
-      // food barcodes are 1D (EAN/UPC): the 1D-only reader with TRY_HARDER (hint 3) reads real packs far better
-      const reader = new ZXingBrowser.BrowserMultiFormatOneDReader(new Map([[3, true]]), { delayBetweenScanAttempts: 100 });
-      const controls = await reader.decodeFromConstraints({ video: CAMERA, audio: false }, video,
-        (result) => { if (result) found(result.getText()); });
-      bcStop = () => controls.stop();
-      if ($("bc-view").hidden) closeBarcode();
-    }
-    if (!done) $("bc-msg").textContent = "Point the camera at the barcode";
-    setTimeout(() => { if (!done && !$("bc-view").hidden) $("bc-msg").textContent =
-      "Hold the barcode flat, about a hand's length away, in good light. Or type the number below."; }, 8000);
-  } catch (e) {
+  const live = () => session === bcSession && !done && !$("bc-view").hidden;
+  const fail = (e) => {
+    if (session !== bcSession) return;
     $("bc-msg").textContent = e && e.message === "load"
       ? "Could not load the barcode reader. Type the number below."
       : "Camera not available. Type the number printed under the barcode.";
-  }
+  };
+  // black screen guard (runs even if starting hangs): no picture after 4 s -> restart once with default size
+  setTimeout(() => {
+    if (!live() || video.videoWidth > 0) return;
+    closeCamera();
+    if (video.srcObject) { video.srcObject.getTracks().forEach((t) => t.stop()); video.srcObject = null; }
+    session = ++bcSession;                                    // the hung start stops itself if it ever finishes
+    startCamera(video, { facingMode: "environment" }, found, session).catch(fail);
+    setTimeout(() => { if (live() && !video.videoWidth) $("bc-msg").textContent =
+      "The camera didn't start. Close the scanner and try again, or type the number below."; }, 4000);
+  }, 4000);
+  setTimeout(() => { if (live() && video.videoWidth) $("bc-msg").textContent =
+    "Hold the barcode flat, about a hand's length away, in good light. Or type the number below."; }, 9000);
+  try {
+    await startCamera(video, CAMERA, found, session);
+    if (live()) $("bc-msg").textContent = "Point the camera at the barcode";
+  } catch (e) { fail(e); }
+}
+
+function closeCamera() {
+  if (bcStop) { try { bcStop(); } catch (e) { /* already stopped */ } bcStop = null; }
 }
 
 function closeBarcode() {
-  if (bcStop) { try { bcStop(); } catch (e) { /* already stopped */ } bcStop = null; }
+  bcSession++;                                                // a camera still starting will stop itself
+  closeCamera();
   $("bc-view").hidden = true;
 }
+
+// iPhone pauses the camera when you switch tab/app and shows black on return: release it, reopen fresh
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden && !$("bc-view").hidden) closeBarcode();
+});
 
 async function checkBarcode(code) {
   endShare();
