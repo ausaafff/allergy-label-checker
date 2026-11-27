@@ -80,6 +80,7 @@ step "Diets on validation (OFF tags + pack claims)"         $PY scripts/7_featur
 step "Diets vs AI-checked Jain/halal sample"               $PY scripts/7_features/compare_diet_sample.py
 step "Phone OCR settings on 40 validation photos (Chrome)" $PY scripts/7_features/phone_ocr_batch.py
 step "Phone OCR: one run on test photos"                    $PY scripts/7_features/phone_ocr_batch.py --test
+step "Drug names + allergy families (NLM RxNav, internet)"  $PY scripts/7_features/build_drug_data.py
 
 # ---- Phase 6: report
 step "Make REPORT.pdf from REPORT.md"                      $PY scripts/6_report/make_pdf.py

@@ -68,3 +68,18 @@ pharmacist first"**; green = **"None of your allergies found"** (never "safe to 
 - Cross-reaction logic: tests written straight from Table XII, Table XIV, CBS 12-18 and 22.
 - Indian strips: a small set of typed examples written from the printed-label format; no measured Indian accuracy
   (no free, licensed answer key).
+
+## Changes (dated; the text above stays as frozen)
+
+- **2026-11-27 (while building the drug data, before any measurement):** "same family" (M2) means one of the
+  CHEMICAL allergy families only (penicillins, cephalosporins, carbapenems, monobactams, sulfonamide antibiotics,
+  quinolones, macrolides, tetracyclines, aminoglycosides, lincosamides, NSAIDs), not ANY FDA class: aspirin is also a
+  "Platelet Aggregation Inhibitor", which would wrongly have made clopidogrel red. Drugs outside these families get
+  only M1 (exact drug). Family membership also uses the official WHO INN name stems (-cillin, cef-, -penem,
+  -floxacin; WHO "The use of stems in the selection of INN") because the FDA list lacks older/non-US drugs
+  (cephradine, cefatrizine, flucloxacillin), and a WHO ATC code for India-only NSAIDs (nimesulide M01AX17,
+  aceclofenac M01AB16, etoricoxib M01AH05, lornoxicam M01AC05).
+- **2026-11-27:** M3 applies to an allergy to penicillins in general or to amoxicillin/ampicillin; for another named
+  penicillin (e.g. penicillin V) the group-1 cephalosporins do not share its R1 side chain (Table XII), so they are
+  not flagged (CBS 12, 13).
+- **2026-11-27:** "Excipients q.s." (quantity sufficient, common on Indian strips) counts as fillers NOT listed (M17).
