@@ -79,8 +79,8 @@ step "Barcode scan on 300 validation products (live OFF, cached)" $PY scripts/7_
 step "Diets on validation (OFF tags + pack claims)"         $PY scripts/7_features/evaluate_diets.py
 step "Diets vs AI-checked Jain/halal sample"               $PY scripts/7_features/compare_diet_sample.py
 step "Phone OCR settings on 40 validation photos (Chrome)" $PY scripts/7_features/phone_ocr_batch.py
-# (heavy: 400 photo readings in Chrome; on a busy 8.6 GB Mac this ran out of memory, so the script restarts the
-#  browser every 25 photos. It was not repeated in the 2026-11-27 reproduction run; see REPORT.md section 9.)
+# (heavy: 400 photo readings in Chrome; the script restarts the browser every 25 photos to stay within memory.
+#  It was not repeated in the 2026-11-27 reproduction run; see REPORT.md section 9.)
 step "Phone OCR: one run on test photos"                    $PY scripts/7_features/phone_ocr_batch.py --test
 step "Medicine reader on openFDA labels (validation)"       $PY scripts/7_features/evaluate_medicines.py
 step "Medicine reader on openFDA labels (test, once)"       $PY scripts/7_features/evaluate_medicines.py --test

@@ -150,7 +150,7 @@ def main():
         L.append(f"| {fam} | {p[0]} | {pct(p[1], p[0])} | {ng[0]:,} | {pct(ng[1], ng[0])} |")
     L += ["", "## Most-missed official substances (top 25)", ""]
     L += [f"- {s}: {c}" for s, c in sorted(misses.items(), key=lambda x: -x[1])[:25]]
-    if split == "test":       # written after reading the one miss by hand (not fixed: test data)
+    if split == "test" and sum(p[0] - p[1] for p in fam_pos.values()) == 1:   # note written for that one miss
         L += ["", "## The one family \"miss\" (read by hand, not fixed: test data)",
               "An OTC powder with aspirin + caffeine: the openFDA text of its label is just \"Active ingredients (in "
               "each powder)\" followed by the inactive ingredients: the drug names are missing from the label text "

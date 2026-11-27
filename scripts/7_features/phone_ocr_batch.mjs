@@ -20,7 +20,7 @@ ws.addEventListener("message", (m) => {
 ws.addEventListener("close", () => { for (const k in wait) wait[k][1](new Error("browser connection closed")); });
 const send = (method, params = {}) => new Promise((res, rej) => { const i = ++id; wait[i] = [res, rej]; ws.send(JSON.stringify({ id: i, method, params })); });
 // every call has a time limit (10 min) so a frozen page becomes a clear error (a busy Mac made some photos take 35 s)
-const withTimeout = (p, ms = 600000) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error("timed out after " + ms / 1000 + " s")), ms))]);
+const withTimeout = (p, ms = 600000) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error("timed out after " + ms / 1000 + " s")), ms).unref())]);   // unref: don't keep Node alive 10 min after the work
 const ev = async (e) => { const r = await withTimeout(send("Runtime.evaluate", { expression: e, awaitPromise: true, returnByValue: true }));
   if (r.result?.exceptionDetails) throw new Error(JSON.stringify(r.result.exceptionDetails).slice(0, 300)); return r.result?.result?.value; };
 await send("Page.enable"); await send("Runtime.enable"); await send("Log.enable");

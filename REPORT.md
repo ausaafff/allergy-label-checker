@@ -508,9 +508,10 @@ first-run results; the re-run gave:
 
 The small gains come from fixes made after the first runs (Phase 4 names such as "treenut"; the Phase 7 parser fix
 for words starting with "or"/"and"). Only "seconds" columns changed otherwise (the Mac was busy). One step was not
-repeated: the phone reader's one-time **test-photo** run (`reports/phone_ocr_test.csv`), because the 8.6 GB Mac ran
-out of memory during long browser sessions; the phone reader code is unchanged since that run, and the script now
-restarts the browser every 25 photos.
+repeated: the phone reader's one-time **test-photo** run (`reports/phone_ocr_test.csv`). The first attempt ran the
+8.6 GB Mac out of memory in one long browser session; the second was very slow, mostly because of a bug found later
+in a code audit (a 10-minute safety timer kept each browser session waiting after its work; now fixed). The phone
+reader code is unchanged since that run, and the script now restarts the browser every 25 photos.
 
 **Project map:**
 

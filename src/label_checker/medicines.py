@@ -17,7 +17,7 @@ import re
 from dataclasses import dataclass, field
 from functools import lru_cache
 
-from .allergens import ROOT, Allergen, build_profile_allergen
+from .allergens import ROOT, Allergen
 from .diets import build_diet, check_diet
 from .extract import Extraction
 from .matcher import AVOID, CAUTION, SAFE, _edit_distance, _word_counts, check
@@ -339,6 +339,3 @@ def analyse_medicine(text: str, drug_allergies: list[str] | None = None, food: l
     ex = Extraction(label.fillers or "", "medicine", (0, 0))
     return Analysis(overall, verdicts, text, ex, notes), label
 
-
-def profile_food(names: list[str]) -> list[Allergen]:
-    return [build_profile_allergen(n, []) for n in names]
