@@ -124,3 +124,11 @@ def test_drug_allergy_lookup():
 def test_allergens_lists_drug_presets_and_nlm_credit():
     r = client.get("/api/allergens").json()
     assert any(p["key"] == "nsaid" for p in r["drug_presets"]) and "National Library of Medicine" in r["credits"]
+
+
+def test_food_check_needs_a_food_allergy_or_diet():
+    # audit finding: medicine allergies alone gave an empty yellow food card
+    r = client.post("/api/check-text", json={"text": "Ingredients: milk", "drug_allergies": ["penicillin"]})
+    assert r.status_code == 422 and "switch to Medicine" in r.json()["detail"]
+    r = client.post("/api/check-barcode", json={"barcode": "3017620422003", "drug_allergies": ["penicillin"]})
+    assert r.status_code == 422

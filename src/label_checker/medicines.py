@@ -259,6 +259,10 @@ def _drug_verdict(al: DrugAllergy, label: MedicineLabel, text: str) -> tuple[str
         elif d == PARACETAMOL and "nsaid" in al.families:                          # M13
             found.append((CAUTION, "Paracetamol is usually tolerated with an aspirin/NSAID allergy, but very "
                           "sensitive people can react at 650-1000 mg (guideline). Ask your doctor first.", shown(d)))
+    # a typed name not in our drug list (e.g. a brand like "Augmentin") is searched exactly as typed -> RED
+    for d in al.drugs if not found else []:
+        if re.search(rf"(?<![a-z]){re.escape(d)}(?![a-z])", _norm(text)):
+            found.append((AVOID, f"Contains {d}, which you are allergic to.", d))
     # misspelled names of the allergy's own drugs (OCR damage) -> CAUTION
     if not found and al.drugs:
         counts = _word_counts()

@@ -83,3 +83,10 @@ def test_families_and_spellings():
     assert family_of("aspirin") == "nsaid" and family_of("clopidogrel") is None
     assert build_drug_allergy("Paracetamol").drugs == frozenset({"acetaminophen"})
     assert read_label("Excipients q.s.").fillers is None
+
+
+def test_typed_name_not_in_drug_list_is_searched_as_typed():
+    # audit finding: a brand name typed as an allergy was never looked for (Augmentin label came out green)
+    t = ("Augmentin 625 Duo. Each tablet contains: Amoxycillin IP 500 mg, Clavulanic acid 125 mg. "
+         "Excipients: microcrystalline cellulose, magnesium stearate.")
+    assert drug_status(t, "Augmentin") == "AVOID"

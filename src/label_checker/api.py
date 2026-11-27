@@ -147,8 +147,15 @@ def allergy_names(a: AllergyIn):
     return {"key": al.key, "name": al.display_name, "level": al.level, "names": list(al.names), "note": note}
 
 
+def _need_food(allergies, diets):
+    """Food checks need a food allergy or a diet (medicine allergies alone gave an empty yellow card)."""
+    if not allergies and not diets:
+        raise HTTPException(422, "Add a food allergy or diet in My list, or switch to Medicine.")
+
+
 @app.post("/api/check-text")
 def check_text(body: CheckTextIn):
+    _need_food(body.allergies, body.diets)
     return _result(analyse_text(body.text, _profile(body.allergies), from_photo=body.from_photo, diets=body.diets))
 
 
@@ -201,6 +208,8 @@ async def check_photo(photo: UploadFile = File(...), allergies: str = Form("[]")
         raise HTTPException(422, "Allergies must be a JSON list like [{\"name\": \"milk\"}], diets like [\"vegan\"].")
     if not items and not diet_keys and not drugs:
         raise HTTPException(422, "Choose at least one allergy or diet.")
+    if kind != "medicine":
+        _need_food(items, diet_keys)
     engine = default_engine()
     if engine == "none":
         del data
@@ -226,6 +235,7 @@ class CheckBarcodeIn(ProfileIn):
 
 @app.post("/api/check-barcode")
 def check_barcode(body: CheckBarcodeIn):
+    _need_food(body.allergies, body.diets)
     code = body.barcode.strip()
     if not bc.valid_barcode(code):
         raise HTTPException(422, "That barcode was not read correctly. Try again, or scan the label.")
