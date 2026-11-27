@@ -296,6 +296,8 @@ $("kind-med").addEventListener("click", () => { profile.kind = "medicine"; saveP
 const ZXING_URL = "https://cdn.jsdelivr.net/npm/@zxing/browser@0.2.1/umd/zxing-browser.min.js";
 const ZXING_SRI = "sha384-HRtzk9lZgkbSgvUyQrnfC/GxiXZgwaNyD7hC9wcXlsBpDhkS80ISl73juef2FRuf";   // refuse a changed CDN copy
 let bcStop = null;                 // stops the camera
+// default camera size is often 640x480: too small for a barcode on a pack (student's iPhone could not scan)
+const CAMERA = { facingMode: "environment", width: { ideal: 1920 }, height: { ideal: 1080 } };
 
 // Same check as the server: right length and correct last (check) digit, so camera misreads are skipped.
 function validBarcode(code) {
@@ -326,7 +328,7 @@ async function openBarcode() {
   try {
     const formats = "BarcodeDetector" in window ? await BarcodeDetector.getSupportedFormats() : [];
     if (formats.includes("ean_13")) {                         // built-in reader (e.g. Chrome on Android)
-      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false });
+      const stream = await navigator.mediaDevices.getUserMedia({ video: CAMERA, audio: false });
       video.srcObject = stream; await video.play();
       const det = new BarcodeDetector({ formats: ["ean_13", "ean_8", "upc_a", "upc_e"].filter((f) => formats.includes(f)) });
       const timer = setInterval(async () => {
@@ -336,13 +338,16 @@ async function openBarcode() {
     } else {                                                  // iPhone Safari etc.: ZXing library
       await loadScript(ZXING_URL, ZXING_SRI);
       if (done || $("bc-view").hidden) return;                // user cancelled while loading
-      const reader = new ZXingBrowser.BrowserMultiFormatReader();
-      const controls = await reader.decodeFromConstraints({ video: { facingMode: "environment" }, audio: false }, video,
+      // food barcodes are 1D (EAN/UPC): the 1D-only reader with TRY_HARDER (hint 3) reads real packs far better
+      const reader = new ZXingBrowser.BrowserMultiFormatOneDReader(new Map([[3, true]]), { delayBetweenScanAttempts: 100 });
+      const controls = await reader.decodeFromConstraints({ video: CAMERA, audio: false }, video,
         (result) => { if (result) found(result.getText()); });
       bcStop = () => controls.stop();
       if ($("bc-view").hidden) closeBarcode();
     }
     if (!done) $("bc-msg").textContent = "Point the camera at the barcode";
+    setTimeout(() => { if (!done && !$("bc-view").hidden) $("bc-msg").textContent =
+      "Hold the barcode flat, about a hand's length away, in good light. Or type the number below."; }, 8000);
   } catch (e) {
     $("bc-msg").textContent = e && e.message === "load"
       ? "Could not load the barcode reader. Type the number below."
