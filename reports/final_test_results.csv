@@ -1,13 +1,13 @@
 data,system,n_true,recall,precision,f1,missed,false alarms
-test clean,rules AVOID,57610,0.966,0.872,0.917,1961,8160
-test clean,rules any warning,57610,0.991,0.793,0.881,544,14929
+test clean,rules AVOID,57610,0.966,0.872,0.917,1959,8159
+test clean,rules any warning,57610,0.991,0.793,0.881,540,14937
 test clean,ML,57610,0.975,0.85,0.908,1450,9949
-test clean,rules + ML,57610,0.993,0.78,0.874,414,16149
+test clean,rules + ML,57610,0.993,0.78,0.874,412,16156
 test 3% damage,rules AVOID,11739,0.928,0.851,0.888,846,1912
-test 3% damage,rules any warning,11739,0.966,0.774,0.859,404,3312
+test 3% damage,rules any warning,11739,0.966,0.774,0.859,404,3313
 test 3% damage,ML,11739,0.969,0.84,0.9,365,2163
-test 3% damage,rules + ML,11739,0.988,0.759,0.858,137,3677
-test 8% damage,rules AVOID,11739,0.861,0.831,0.846,1637,2054
-test 8% damage,rules any warning,11739,0.926,0.765,0.838,871,3346
+test 3% damage,rules + ML,11739,0.988,0.759,0.858,137,3678
+test 8% damage,rules AVOID,11739,0.861,0.831,0.846,1636,2055
+test 8% damage,rules any warning,11739,0.926,0.765,0.838,870,3348
 test 8% damage,ML,11739,0.958,0.83,0.889,489,2302
-test 8% damage,rules + ML,11739,0.98,0.746,0.847,238,3912
+test 8% damage,rules + ML,11739,0.98,0.746,0.847,238,3914

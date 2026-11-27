@@ -56,17 +56,9 @@
 - typed: Sushi white rice, water, sugar, distilled vinegar, salt, rice vinegar, citric acid, brown sugar, tuna, dextrin, tomato powder, vitamin C, cucumber, pickled ginger, ginger, fructose, potassium sorbate, wasabi, horseradish, corn flour, mustard, yellow 
 - OCR:   i. ad EE 7 . ee <= eae ee ECA, a OPO NS EDIENTS; SUSHI WH! TBIRICE WATER HI TERICES mGR te x ni 7 SICE MINEGSR citric aciO. BSOWN SUGAR) IRE TA eee SETRIN. TOMATO POWDER. CITRIC ACID. VT siTahin Et CUCULABEF PICKLED GINGER (GINGER 2 ATER, SUGAR, FROI
 
-## 0037466082721.jpg (photo language: fr, letters read: 201) missed: egg, peanut, tree_nuts, soy, fish, shellfish, sesame
-- typed: cholesterol
-- OCR:   CHOCOLAT SUISSE AU LAIT AVEC NOISETTES ENTIERES Ingrédients : Sucres (sucre, lactose, extrait de malt d’orge + Beurre de cacao * Substances laitiéres * Noisettes * Pate de cacao * Lécithine de soja * Aréme artificiel Peut Contenir : Arachides * Autre
-
 ## 5410028120126.jpg (photo language: nl, letters read: 87) missed: milk, egg, soy, wheat_gluten
 - typed: wheat flour, free-range egg (15%), salt, acidity regulator: potassium carbonate, may contain traces of: milk, soy, sesame,
 - OCR:   Tarwebloem, scharrelet (15 %), zout, zuurteregelaar: | kaliumcarbdonaat. - Kan sporen bevatten van : | melk, soja, sesam.
-
-## 2834606001554.jpg (photo language: en, letters read: 430) missed: milk, egg, peanut, tree_nuts, soy, wheat_gluten, shellfish, sesame
-- typed: sea bream fillet
-- OCR:   og |Pudséto Toiunovupac xauratio0 « at “ , p antibiotic fre A“ ke adaptiouévo xopic kKOKKaAQa =-—— |sea bream Fillet (Sparus aurat: boneless ‘Oo Kuriptako Mpoidv YoatoKaAMépyetac Atarpogixés okies ova ti £100 Cyprus Product of Aquaculture aoe : Evépy
 
 ## 9353363001520.jpg (photo language: en, letters read: 313) missed: milk, egg, peanut, tree_nuts, soy, fish, shellfish, sesame
 - typed: Chicken & Vegetable Curry (83%) (Coconut Cream (Coconut Cream, Water, Thickener (415)], Chicken (23%), Sweet Potato (6%), Cauliflower (6%), Green Beans (6%), Brown Onion (4.5%), Capsicum (4%), Spinach (3%), Massaman Curry Paste (1%), Lemon Juice, Oli
@@ -128,7 +120,7 @@
 - typed: Sucrose, Soya Protein Isolate (20%), Whole Milk (15%) Powder Cocoa Powder, Malt, Phyllanthus niruri (Ext.), Fructo-Oligosaccharides (FOS-1.0%), Whey Protein Concentrate, Tri Basic Calcium Phosphate, Potassium Chloride, DL-Methionine, Sodium Chloride,
 - OCR:   = \ z K cs id sinus sale ¢ * Gacy z ; | ligedlents: Sucrose. Soy ; " (o-Ollg0saa ride, BLM ! lige 4 PEAS Calcium P Bh, osahexaaneic ‘ae Lysine # ees Tn ordi: (| a 1k scorbic 1 n bifidum | _ Me MEEISIE Oc) mur s 462), Retinyl aca Riboflavin 2 ace zs p
 
-## 8906009504124.jpg (photo language: en, letters read: 97) missed: milk, egg, peanut, tree_nuts, soy, wheat_gluten, fish, shellfish, sesame
+## 8906009504124.jpg (photo language: en, letters read: 97) missed: milk
 - typed: Cow Milk Fat
 - OCR:   actin % - - 4 —— EE aa Energy 2411.21 bd From Fat 814.5 kcal Calories mwswwng _ 8.15.3. pancrart Per Serving %DV =% RDA { boyy 0.16% dining inimting ae OS So a ke ~ epee /
 
@@ -195,6 +187,10 @@
 ## 5201049404179.jpg (photo language: en, letters read: 194) missed: peanut
 - typed: Peanuts (75%), sugar, palm oil, caramelised sugar (1%), salt, emulsifier: sunflower lecithin, natural flavouring. May contain traces of soya or nuts. Keep in a shady place. Does not require refrigeration. Παράγεται από την ΑΦΟΙ ΧΑΪΤΟΓΛΟΥ Α.Β.Ε.Ε. 570
 - OCR:   “WA C0WOINOV IVaY | 79%), Caxapn, poivikéAaio, KapapEnwpevn a ‘an loTonointic: AeKiBivn nAlGvBou, puaIKn ch+P Xvn and adyia fi Kapnous pe KEAVOS: = (40/,) 52 ! \/S%), sugar, palm oil, caramelisee sug ecithin, natural flavouring. Soya or nuts. ~ Ae an
+
+## 0270142003997.jpg (photo language: en, letters read: 5) missed: wheat_gluten
+- typed: Home Baxed RYE PULLMAN BREAD ING: Water,rye flour, raisıns.caraway seeds, salt,sugar,yeasi, BBS, enzymes, caraway seeds 2 - 70142 t0399 Best By. 03/11/21 Wn wt 1 lb May contain traces of nuls Eat Well th Sinlatm Lave Better. 805 Mamaroneck Ave, Mamar
+- OCR:   VE 5399 Iii
 
 ## 3800083102069.jpg (photo language: en, letters read: 135) missed: milk, tree_nuts, soy
 - typed: Cocoa mass, sweeteners (erythritol, steviol glycosides), dried cranberry 10%, cocoa butter, emulsifier (soy lecithin), may contain traces of milk and nuts,

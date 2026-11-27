@@ -51,12 +51,9 @@ Script: `scripts/7_features/evaluate_medicines.py`.
 - sennosides: 2
 
 ## The one family "miss" (read by hand, not fixed: test data)
-An OTC powder with aspirin + caffeine: the openFDA text of its label is just "Active ingredients (in each powder)"
-followed by the inactive ingredients: the drug names are missing from the label text itself. The app found no
-active ingredient and answered YELLOW "medicine not recognised: ask your pharmacist" (rule M17), not green.
+An OTC powder with aspirin + caffeine: the openFDA text of its label is just "Active ingredients (in each powder)" followed by the inactive ingredients: the drug names are missing from the label text itself. The app found no active ingredient and answered YELLOW "medicine not recognised: ask your pharmacist" (rule M17), not green.
 
 ## Limits
 - US labels (English, typed text, no OCR); Indian strips: no free licensed answer key, so no measured number.
-- Few antibiotic labels (penicillin 10, cephalosporin 4, sulfa 2, quinolone 6, macrolide 3): the 100% there is
-  based on small numbers; the cross-reaction rules themselves are covered by tests from the guideline tables.
+- Few antibiotic labels: the 100% there is based on small numbers; the cross-reaction rules themselves are covered by tests from the guideline tables.
 - Remaining "missed substances" are partly answer-key salt names (benzoate, malate, bisulfate) not stripped.

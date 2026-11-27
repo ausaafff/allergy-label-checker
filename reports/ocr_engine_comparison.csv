@@ -1,5 +1,4 @@
-engine,photos,mean word recall,allergen recall vs typed,found in text,missed,SAFE answers,false SAFE %,seconds/photo,seconds/photo (Mac CPU)
-tesseract,40,0.534,0.712,32,15,176,8.5,0.7,
-rapidocr,40,0.444,0.615,23,20,163,12.3,1.2,
-apple_vision,40,0.748,0.846,40,8,209,3.8,0.6,
-tesseract.js (phone),40,0.514,0.654,29,18,177,10.2,,2.6
+engine,photos,mean word recall,allergen recall vs typed,found in text,missed,SAFE answers,false SAFE %,seconds/photo
+tesseract,40,0.534,0.712,37,15,184,8.2,0.8
+apple_vision,40,0.748,0.846,44,8,218,3.7,0.7
+tesseract.js (phone),40,0.514,0.654,29,18,177,10.2,5.4

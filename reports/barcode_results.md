@@ -1,7 +1,7 @@
 # Barcode scan: results (VALIDATION products, live Open Food Facts database)
 
 Sample: 300 random validation products (30 sold in India). Profile: all 9 core allergens.
-Live lookups made 2026-11-26; answers cached in `data/raw/barcode_eval/`.
+Live lookups made 2026-11-27; answers cached in `data/raw/barcode_eval/`.
 Script: `scripts/7_features/evaluate_barcode.py`.
 
 ## 1. Can the product be checked by barcode?

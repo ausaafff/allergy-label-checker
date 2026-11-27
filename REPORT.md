@@ -1,6 +1,8 @@
 # Allergy Label Risk Checker: Final Report
 
-**Live app:** https://allergy-label-checker.vercel.app (free hosting, works on any phone browser)
+**Live app:** https://allergy-label-checker.vercel.app (free hosting, works on any phone browser).
+The live app is the Phase 5 version: the Phase 7 features below (barcode, diets, medicines) are built and tested
+on the Mac but **not published yet** (student's decision).
 **Rebuild every result:** `./reproduce.sh` (see section 9)
 
 > Not medical advice. Always check the real label.
@@ -157,6 +159,33 @@ Splits a label into ingredients (respecting brackets) and finds the **"may conta
 - **Flow:** welcome → pick allergies once (saved only on the phone, no account) → the app then opens straight to a big
   **Scan** button → result card plus one line per allergy, with the reason behind a tap.
 
+### 3.7 Phase 7 additions (the student asked for these after the report's first version)
+Every addition followed the same pattern: **a written rulebook first** (frozen in git, changes only in a dated
+"Changes" list), then code, then measurement on **validation** data, fixes, and **one** test run.
+
+- **Barcode scan** (`barcode.py`, `/api/check-barcode`): the phone reads the barcode (ZXing library, because iPhone
+  Safari has no built-in reader) or the user types the number. The server checks the check digit and looks the
+  product up in the free Open Food Facts database; only the number is sent. Database text can be incomplete, so a
+  barcode result can only become more careful: OFF's own allergen tags disagreeing with the text → CAUTION, fewer
+  than 3 ingredients → never green. The entry's last-updated date is shown.
+- **Diets** (`reference/DIET_RULEBOOK.md`, `diets.py`): vegan, vegetarian (Indian meaning: **no egg**, as on FSSAI
+  labels), eggetarian, Jain (no onion, garlic, potato or other roots, honey, alcohol) and halal (Codex CAC/GL
+  24-1997). Two word lists per diet: clearly forbidden → AVOID; depends how it was made (E471, rennet, gelatin
+  for halal) → CAUTION. Names come from the Open Food Facts ingredient file (vegan/vegetarian = yes/no/maybe) plus
+  hand lists with Indian names. "May contain" lines are ignored for diets (factory cross-contamination cannot be
+  checked).
+- **Better phone text reader** (`web/phone_ocr.js`, `scripts/7_features/phone_ocr_batch.py`): settings made
+  measurable and tested by running the real phone code in headless Chrome.
+- **Medicines** (`reference/MEDICINE_RULEBOOK.md`, `medicines.py`, `/api/check-medicine`): rules taken from the full
+  text of *Drug allergy: a 2022 practice parameter update* (Khan et al., J Allergy Clin Immunol 2022;150:1333-93);
+  every rule cites a numbered statement (CBS) or table. Drug names and families come from the U.S. National Library
+  of Medicine (RxNorm/RxClass, FDA drug classes), downloaded once. Same drug or same chemical family → "Don't take
+  this without asking your doctor"; published cross-reactions (e.g. penicillin → cephalosporins with the same side
+  chain, Table XII) → "Ask first"; carbapenems, dissimilar cephalosporins and non-antibiotic sulfonamides are not
+  flagged because the guideline says they are usually fine (CBS 12, 13, 17, Table XIV). Food allergies and diets
+  are also checked in the fillers. Green only if the fillers are listed. Indian brand-name lists were **not** used
+  (unclear origin and licence); the app reads the printed active-ingredient line.
+
 ---
 
 ## 4. Results
@@ -242,8 +271,8 @@ Small numbers for India: a good sign, not proof.
 
 | Engine | Words read | Allergen recall | Wrong "safe" answers |
 |---|---|---|---|
-| **Apple Vision** (Mac) | 74.8% | **84.6%** | **3.8%** |
-| Tesseract (server) | 53.4% | 71.2% | 8.5% |
+| **Apple Vision** (Mac) | 74.8% | **84.6%** | **3.7%** |
+| Tesseract (server) | 53.4% | 71.2% | 8.2% |
 | Tesseract.js (**phone, used by the live app**) | 51.4% | 65.4% | 10.2% |
 | RapidOCR | 44.4% | 61.5% | 12.3% |
 
@@ -252,7 +281,55 @@ and was exactly right on 10/11.
 
 ### 4.5 The live app
 On Vercel: page loads in under 1 s, a text check takes about 0.5 s, and reading one photo in the browser took about
-2.6 s on a Mac CPU (phones vary; the first photo also downloads the reader once). 77 automatic tests pass (`tests/`).
+2.6 s on a Mac CPU (phones vary; the first photo also downloads the reader once). 193 automatic tests pass (`tests/`).
+
+### 4.6 Barcode scan (300 VALIDATION products, live database; `reports/barcode_results.md`)
+
+| Measure | Result |
+|---|---|
+| Product found with an English ingredient list | 99.0% (India 30/30), optimistic: every product was in OFF when we downloaded it |
+| Barcode result LESS careful than checking the typed text | **0 of 2,673** allergen checks |
+| Allergens listed by OFF that got a warning | **420/420** (text check alone: 396/420; the 24 extra came from OFF's own tags) |
+| Products shown green | 29.0% |
+
+An "entry older than 5 years → never green" rule made 37% of products yellow and caught **no** extra allergen, so
+the student dropped it (the date is still shown).
+
+### 4.7 Diets (48,841 VALIDATION lists; `reports/diet_results.md`, `reports/diet_sample_results*.md`)
+
+| Check | Result |
+|---|---|
+| OFF says *not vegan* → app warns | 99.5% |
+| OFF says *not vegetarian* → app warns (eggetarian, because OFF allows egg) | 98.5% |
+| Pack says vegan / vegetarian / halal → app says red (wrong alarm) | 5.8% / 1.9% / 0.5% |
+| AI-checked Jain sample (39 lists, labelled blind, **before** fixes) | 36/39 same colour, 3 less careful |
+| AI-checked halal sample (39 lists, **before** fixes) | 29/39 same colour, 7 less careful |
+
+After fixing what the sample showed, both reach 38/39, but that is **not independent** (fixes were made on it).
+OFF's diet tags come from the same text and ingredient file, so they measure agreement, not truth.
+
+### 4.8 Phone text reader (`reports/phone_ocr_results.md`)
+
+| Setting | Validation (40 photos) allergen recall | **Test (200 photos, once)** | Test false SAFE |
+|---|---|---|---|
+| Page mode 6 (kept) | 65.4% | **85.9%** | 6.7% |
+| Page mode 4 (looked best on validation) | 76.9% | 85.4% | 7.9% |
+
+**The validation gain did not hold on test**: 40 photos were too few to choose between close settings. The app
+keeps page mode 6. Outcome: no accuracy improvement, but a repeatable way to measure the phone reader.
+
+### 4.9 Medicines (real US labels from openFDA; `reports/medicine_results_*.md`)
+
+| Measure | Validation | **Test (once)** |
+|---|---|---|
+| Official active ingredients found | 88.8% | **88.0%** |
+| Fillers list found | 93.3% | **94.9%** |
+| Family allergy warned (e.g. penicillin allergy + amoxicillin label) | 100% | **100%** (NSAIDs 83/84) |
+| False red (no family member on the label) | 0% | **0%** |
+
+The one miss was a label whose text has no drug names at all; the app answered "medicine not recognised: ask your
+pharmacist", not green. Antibiotic labels were few (2–10 per family). No Indian number: there is no free, licensed
+answer key for Indian strips.
 
 ---
 
@@ -268,6 +345,13 @@ On Vercel: page loads in under 1 s, a text check takes about 0.5 s, and reading 
 | Photo result never green before the user checks the text | **Green straight away** if the photo was read clearly | Student's decision: the extra step made the app pointless to use |
 | Allergies outside the 9 never green | **May be green**, marked "not found (basic check)" | Same reason; the card says what was searched |
 | Cashew = "other allergy" | **Specific food** inside tree nuts | Student's real-phone test: a cashew label only gave CAUTION |
+| Barcode: old database entry never green | **Date shown only** | Measured: yellow for 37% of products, no extra allergen caught |
+| Vegan: sugar "maybe" (bone char) | **Ignored** | Sugar is in 56% of lists; flagging it would make half of all products yellow |
+| Diets: every "maybe" word and every flavouring | **General words ignored; only *natural* flavouring counts** (vegan, halal) | Measured: vegetarian green 41% → 54% while non-vegan products are still warned 99.7% |
+| Native phone app for Apple's text reader | **Not built** | Student declined Xcode / 7-day reinstalls and the Shortcut workaround |
+| Medicines never green | **Green only if the fillers are listed** | Student's decision; strips with "Excipients q.s." stay yellow |
+| Paracetamol for an aspirin/NSAID allergy; lactose filler for milk | **Yellow** | Guideline: reactions only in very sensitive people at 650–1000 mg; filler reactions "very rare" (CBS 34) |
+| Indian medicine brand names | **Not used** | Only list found has no stated origin; the app reads the printed ingredient line |
 
 The last three changes trade some safety for usability. **They are the student's conscious decisions** and are
 listed again as limitations below.
@@ -287,6 +371,22 @@ listed again as limitations below.
    - *"cereals"* in factory warnings.
    - *"Treenuts"* written as one word. This was fixed later in Phase 4, so the reported test numbers are pre-fix.
 5. **Basic-check allergies** only find the names we know. Lupin found only 63.5% even with added names.
+6. **Diets:** halal is often yellow (any meat, gelatin or natural flavouring needs a certificate the label cannot
+   show); "live cultures" are not flagged for Jain; a missing comma can hide a natural flavouring; "NOODLES:" as a
+   heading gives a vegetarian caution.
+7. **Barcode:** the database can be incomplete or out of date (one popular spread's English text was just
+   "sugar, palm oil"); the tag cross-check and short-list rule catch many, not all, such cases.
+8. **Medicines:** the app cannot know how severe a past reaction was, and the guideline's advice depends on it;
+   brand names without an ingredient line are not recognised.
+
+**Mistakes made while building (and caught):**
+- A bad edit overwrote the phone reader file (`web/phone_ocr.js`) with Python code and was committed. The test run
+  crashed before reading any photo; the file was rebuilt, re-checked on validation (identical numbers) and a test
+  now guards it.
+- An old parser bug cut "or"/"and" from the start of words ("orange" → "ange", "organic" → "ganic"). Fixed; the
+  Phase 2 validation scores changed by at most one product.
+- The first medicine measurement (43.6%) was mostly wrong because of the measuring script (homeopathic products,
+  "calcium carbonate" shortened to "carbonate"); fixed before the test run.
 
 ## 7. Limitations
 
@@ -299,6 +399,10 @@ listed again as limitations below.
 - **The ML models cover only the 9 main allergens.** Other allergies use name lists only.
 - **Usability over safety.** The app is green straight from a photo and has no editable text box (section 5).
 - **It is not a medical device.** The warning stays in the app.
+- **Phase 7 limits:** the barcode found-rate is optimistic (all products were already in the database); the diet
+  answer keys share our ingredient file and the Jain/halal sample is small (39) and AI-checked; medicines were
+  measured on typed US labels only (no medicine photos, no Indian strips); RxNorm drug data changes over time, so a
+  rebuild can differ slightly.
 
 ## 8. Future work
 
@@ -306,9 +410,9 @@ listed again as limitations below.
 
 Ordered by how much each would help:
 
-1. **Better phone OCR.**
-   - Use the phone's own text reader: iOS Live Text and Android ML Kit, both free, through a small native app.
-   - Or run Tesseract on a free container host. On the Mac, Apple Vision raised recall from 65% to 85%.
+1. **Better phone OCR.** Tuning Tesseract.js did not help on test photos (section 4.8). The real gain needs a
+   stronger reader: the phone's own (iOS Live Text / Android ML Kit, through a small native app or an iPhone
+   Shortcut) or a free container host. On the Mac, Apple Vision raised recall from 65% to 85%.
 2. **Live camera guidance:** detect the ingredient block, blur and glare *before* taking the photo, and allow two or
    more photos per pack (round packs).
 3. **A fresh, independent test** of 50–100 new phone photos, with answers written down first and a human check of the
@@ -317,7 +421,8 @@ Ordered by how much each would help:
    matching names.
 5. **Larger name lists for basic-check allergies**, using Wikidata synonyms and user-submitted names reviewed
    before use.
-6. **Barcode scan:** look up the product in Open Food Facts and compare with the photo. Two sources are safer than one.
+6. **Barcode + photo together:** barcode scan is built (section 4.6); comparing the database text with a photo of
+   the pack would catch out-of-date entries. Two sources are safer than one.
 7. **Learn from mistakes:** an opt-in "this was wrong" button (text only, never photos) to grow the test set.
 8. **A stronger model** (a small transformer) for damaged text. It must still run free and fast.
 
@@ -364,14 +469,14 @@ effort, these additions would make it useful to many more people:
 
 | # | Idea | Why it matters |
 |---|---|---|
-| 1 | **Barcode scan** (look up Open Food Facts / Open Beauty Facts; photo only as a fallback) | Instant and needs no OCR, our weakest link. Most packs have a barcode. **Biggest win.** |
-| 2 | **Diets, not just allergies**: vegan, vegetarian, Jain (no onion/garlic), halal, lactose-free, gluten-free | Turns "people with allergies" into "anyone who reads labels"; very relevant in India |
+| 1 | ~~Barcode scan~~ **built in Phase 7** (food; Open Beauty Facts for skincare is still open) | Instant and needs no OCR, our weakest link |
+| 2 | ~~Diets~~ **built in Phase 7** (vegan, vegetarian, eggetarian, Jain, halal); lactose-free / gluten-free still open | Turns "people with allergies" into "anyone who reads labels"; very relevant in India |
 | 3 | **Family profiles** (me, my child, my parent) | Parents are the biggest group checking labels for someone else |
 | 4 | **Hindi and regional-language interface** | The matcher already knows Indian ingredient names; the interface should speak the user's language too |
 | 5 | **History and a "safe for me" list** (stored only on the phone) | No need to rescan products bought every week |
-| 6 | **Native phone OCR** (iOS Live Text / Android ML Kit) | The biggest photo-accuracy jump (Apple Vision: 85% vs 65% for the current phone reader) |
+| 6 | **Native phone OCR** (iOS Live Text / Android ML Kit); not built (student declined a native app) | The biggest photo-accuracy jump (Apple Vision: 85% vs 65% for the current phone reader) |
 | 7 | **Accessibility**: read the result aloud, large text | Elderly users and people with poor eyesight |
-| 8 | **Medicines** (lactose, gluten or peanut oil in tablets) | Was in the original brief as "later" |
+| 8 | ~~Medicines~~ **built in Phase 7** (drug allergies, families, guideline cross-reactions, food in fillers); Indian strips and medicine photos still need testing | Was in the original brief as "later" |
 | 9 | **Give back**: send label corrections to Open Food Facts | Improves the free data everyone, including this app, relies on |
 
 Each new feature should follow the same rules as the rest of the project: free tools and data, nothing stored off
@@ -380,7 +485,7 @@ the phone, and every claim measured on data that was not used to build it.
 ## 9. How to reproduce
 
 ```bash
-./reproduce.sh --dry-run   # list all 31 steps
+./reproduce.sh --dry-run   # list all 39 steps
 ./reproduce.sh             # run them (several hours)
 ```
 
@@ -389,23 +494,48 @@ both final evaluations and the photo tests. The final test evaluations were firs
 committed to git before their first run. Re-running them now measures the current code, which has later fixes, so
 a few numbers may differ slightly.
 
+**Reproduction run (2026-11-27), all steps with the current code.** The numbers in this report are the frozen
+first-run results; the re-run gave:
+
+| Result | Frozen (first run) | Re-run |
+|---|---|---|
+| Train / validation / test split | md5 `3c263ec5…` | **identical** |
+| Phase 3 test, rules any warning: missed | 544 | 540 |
+| Phase 3 test, rules + ML: missed | 414 | 412 |
+| Reference set, any warning: missed | 5 | 4 |
+| Phase 4 photos (91), recall / precision | 68.0% / 78.9% | 68.4% / 82.8% |
+| Diets, barcode, phone settings (validation), medicines | — | **identical** |
+
+The small gains come from fixes made after the first runs (Phase 4 names such as "treenut"; the Phase 7 parser fix
+for words starting with "or"/"and"). Only "seconds" columns changed otherwise (the Mac was busy). One step was not
+repeated: the phone reader's one-time **test-photo** run (`reports/phone_ocr_test.csv`), because the 8.6 GB Mac ran
+out of memory during long browser sessions; the phone reader code is unchanged since that run, and the script now
+restarts the browser every 25 photos.
+
 **Project map:**
 
 | Folder | Contents |
 |---|---|
 | `src/label_checker/` | the checker: allergens, parser, matcher, OCR, list finder, photo quality, pipeline, API |
-| `scripts/1_data … 6_report/` | one folder per phase; every result is made by one of these |
+| `scripts/1_data … 7_features/` | one folder per phase; every result is made by one of these |
 | `reports/` | all result tables (CSV / Markdown) quoted in this report |
-| `reference/` | rulebook + AI-checked reference labels (frozen) |
+| `reference/` | rulebooks (allergens, diets, medicines) + AI-checked reference labels (frozen) |
 | `notebooks/` | data exploration and data quality |
 | `web/` | the phone app |
-| `tests/` | 77 automatic tests (`.venv/bin/python -m pytest`) |
+| `tests/` | 193 automatic tests (`.venv/bin/python -m pytest`) |
 
 ## 10. Credits
 
 - **Food data and photos:** [Open Food Facts](https://world.openfoodfacts.org) (ODbL / CC BY-SA).
 - **Ingredient-list detection data:** Open Food Facts *ingredient-detection* dataset (CC BY-SA 4.0).
+- **Medicine data:** This product uses publicly available data from the U.S. National Library of Medicine (NLM),
+  National Institutes of Health; NLM is not responsible for the product and does not endorse it (RxNorm, RxClass).
+  Real medicine labels for testing: openFDA (public domain).
+- **Medicine rules:** Khan DA et al. *Drug allergy: A 2022 practice parameter update.* J Allergy Clin Immunol
+  2022;150(6):1333-93.
+- **Diet sources:** Open Food Facts ingredient taxonomy; FSSAI vegetarian definition; Codex Alimentarius CAC/GL
+  24-1997 (halal).
 - **Tools:**
-  - Tesseract and Tesseract.js (Apache 2.0)
+  - Tesseract and Tesseract.js (Apache 2.0); ZXing barcode reader (Apache 2.0)
   - DuckDB, pandas, scikit-learn, FastAPI
   - Vercel free tier

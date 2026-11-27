@@ -64,5 +64,12 @@ for name, fn in ENGINES.items():
                  "seconds/photo": round(secs, 1)})
     print(rows[-1], flush=True)
 out = pd.DataFrame(rows)
+# The PHONE reader (Tesseract.js in the browser) is measured by scripts/7_features/phone_ocr_batch.py with the same
+# definitions; its current setting ('baseline', page mode 6) is added here so the comparison is in one table.
+phone = ROOT / "reports" / "phone_ocr_tuning.csv"
+if phone.exists():
+    ph = pd.read_csv(phone)
+    ph = ph[ph.setting == "baseline"].rename(columns={"setting": "engine"}).assign(engine="tesseract.js (phone)")
+    out = pd.concat([out, ph[out.columns.intersection(ph.columns)]], ignore_index=True)
 out.to_csv(ROOT / "reports" / "ocr_engine_comparison.csv", index=False)
 print("\n" + out.to_string(index=False))

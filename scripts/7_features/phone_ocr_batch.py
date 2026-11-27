@@ -48,6 +48,7 @@ VARIANTS = {   # 'baseline' = the app's setting before Part 3
     "psm4+6": {"psm": "4", "extraPsm": "6"},
 }
 TEST = "--test" in sys.argv
+CHUNK = 25          # photos per browser session
 PHOTOS = ROOT / "data" / "raw" / ("photos" if TEST else "photos_val")
 OUT = ROOT / "data" / "processed" / "phone_ocr"
 
@@ -58,7 +59,8 @@ def free_port() -> int:
         return s.getsockname()[1]
 
 
-def run_browser(variants: dict, files: list[str]) -> dict:
+def run_browser(variants: dict, files: list[str], profile: Path) -> dict:
+    """One fresh Chrome per call; `profile` is a shared browser folder so the reader is downloaded only once."""
     tmp = Path(tempfile.mkdtemp())
     (tmp / "static").symlink_to(ROOT / "web")
     (tmp / "photos").symlink_to(PHOTOS)
@@ -69,7 +71,7 @@ def run_browser(variants: dict, files: list[str]) -> dict:
     server = http.server.ThreadingHTTPServer(("127.0.0.1", http_port), handler)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     chrome = subprocess.Popen([CHROME, "--headless=new", f"--remote-debugging-port={cdp_port}",
-                               f"--user-data-dir={tmp / 'chrome'}", "about:blank"],
+                               f"--user-data-dir={profile}", "about:blank"],
                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     try:
         for _ in range(40):
@@ -126,7 +128,16 @@ def main():
     else:
         names = [a for a in sys.argv[1:] if not a.startswith("--")] or list(VARIANTS)
         variants = {n: VARIANTS[n] for n in names}
-    texts = run_browser(variants, list(man.file))
+    texts = {}
+    profile = Path(tempfile.mkdtemp())            # shared download cache (a fresh profile per setting re-downloaded
+    try:                                          # the 15 MB reader each time, and one download stalled)
+        files = list(man.file)
+        for name, opts in variants.items():       # a FRESH browser per setting AND per 25 photos: the in-browser
+            texts[name] = {}                      # reader keeps growing in memory; one long session ran this
+            for i in range(0, len(files), CHUNK):  # 8.6 GB Mac out of memory (2026-11-27)
+                texts[name].update(run_browser({name: opts}, files[i:i + CHUNK], profile)[name])
+    finally:
+        shutil.rmtree(profile, ignore_errors=True)
     OUT.mkdir(parents=True, exist_ok=True)
     rows = []
     for name, t in texts.items():

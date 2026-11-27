@@ -150,6 +150,18 @@ def main():
         L.append(f"| {fam} | {p[0]} | {pct(p[1], p[0])} | {ng[0]:,} | {pct(ng[1], ng[0])} |")
     L += ["", "## Most-missed official substances (top 25)", ""]
     L += [f"- {s}: {c}" for s, c in sorted(misses.items(), key=lambda x: -x[1])[:25]]
+    if split == "test":       # written after reading the one miss by hand (not fixed: test data)
+        L += ["", "## The one family \"miss\" (read by hand, not fixed: test data)",
+              "An OTC powder with aspirin + caffeine: the openFDA text of its label is just \"Active ingredients (in "
+              "each powder)\" followed by the inactive ingredients: the drug names are missing from the label text "
+              "itself. The app found no active ingredient and answered YELLOW \"medicine not recognised: ask your "
+              "pharmacist\" (rule M17), not green.", "", "## Limits",
+              "- US labels (English, typed text, no OCR); Indian strips: no free licensed answer key, so no measured "
+              "number.",
+              "- Few antibiotic labels: the 100% there is based on small numbers; the cross-reaction rules themselves "
+              "are covered by tests from the guideline tables.",
+              "- Remaining \"missed substances\" are partly answer-key salt names (benzoate, malate, bisulfate) not "
+              "stripped."]
     out = ROOT / "reports" / f"medicine_results_{split}.md"
     out.write_text("\n".join(L) + "\n")
     print("\n".join(L))
