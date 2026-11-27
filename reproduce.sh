@@ -81,6 +81,8 @@ step "Diets vs AI-checked Jain/halal sample"               $PY scripts/7_feature
 step "Phone OCR settings on 40 validation photos (Chrome)" $PY scripts/7_features/phone_ocr_batch.py
 step "Phone OCR: one run on test photos"                    $PY scripts/7_features/phone_ocr_batch.py --test
 step "Drug names + allergy families (NLM RxNav, internet)"  $PY scripts/7_features/build_drug_data.py
+step "Medicine reader on openFDA labels (validation)"       $PY scripts/7_features/evaluate_medicines.py
+step "Medicine reader on openFDA labels (test, once)"       $PY scripts/7_features/evaluate_medicines.py --test
 
 # ---- Phase 6: report
 step "Make REPORT.pdf from REPORT.md"                      $PY scripts/6_report/make_pdf.py
