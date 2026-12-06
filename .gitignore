@@ -32,3 +32,6 @@ reports/my_photos_results*.md
 
 # Open Food Facts STAGING test login (never commit)
 .off_staging
+
+# graphify knowledge graph (local, rebuilt on demand)
+graphify-out/

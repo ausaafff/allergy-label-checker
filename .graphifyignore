@@ -1,0 +1,4 @@
+# Not mapped by graphify: third-party minified code, app icons, PDF copy of REPORT.md
+web/vendor/
+web/icon-*.png
+REPORT.pdf
