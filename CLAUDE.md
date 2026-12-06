@@ -3,6 +3,7 @@
 ## Git commits: author is the student ONLY (student's decision, 2026-12-06)
 - NEVER add `Co-Authored-By: Claude` (or any Claude/Anthropic trailer) to commit messages or PR texts in this repo: the student wants to be the only person shown on GitHub. This overrides the default attribution instruction.
 - On 2026-12-06 the Claude trailer was removed from all 92 old commits (git filter-branch, before the first push), so every commit ID changed; the commit IDs quoted in files were updated to the new ones (e.g. labels frozen in c9240b6, was 561eb6f).
+- GitHub (student approved, 2026-12-06): PUBLIC https://github.com/ausaafff/allergy-label-checker , remote `origin`, branch `main`. `~/.config` is owned by root, so the gh login lives in `~/.gh`: push with `git -c credential.helper= -c credential.helper='!GH_CONFIG_DIR=$HOME/.gh gh auth git-credential' push` (gh commands need `GH_CONFIG_DIR=~/.gh`). Ask before every push. Live site redeployed the same day with the audit fixes.
 
 ## Code questions: use the graphify graph FIRST (student's decision, 2026-12-06)
 - For "where is X / what calls X / how does X connect to Y" questions, query the graph BEFORE grep or Read, from the project root: `graphify def NAME`, `graphify callers NAME`, `graphify callees NAME`, `graphify path A B`, `graphify query "<question>"` (binary `~/.local/bin/graphify`; ambiguous names need `FILE:NAME`, e.g. `graphify callers src/label_checker/matcher.py:check`). Then Read only the lines it points to. Plain `rg` stays right for literal strings, config values and comments.
