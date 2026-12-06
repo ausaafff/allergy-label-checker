@@ -1,9 +1,9 @@
 # Allergy Label Risk Checker: Final Report
 
-**Live app:** https://allergy-label-checker.vercel.app (free hosting, works on any phone browser).
-The live app is the Phase 5 version: the Phase 7 features below (barcode, diets, medicines) are built and tested
-on the Mac but **not published yet** (student's decision).
-**Rebuild every result:** `./reproduce.sh` (see section 9)
+- **Live app:** https://allergy-label-checker.vercel.app (free hosting, works on any phone browser). It includes every
+  feature in this report, including the Phase 7 barcode, diet and medicine checks.
+- **Code:** https://github.com/ausaafff/allergy-label-checker
+- **Rebuild every result:** `./reproduce.sh` (see section 9)
 
 > Not medical advice. Always check the real label.
 
@@ -274,14 +274,15 @@ Small numbers for India: a good sign, not proof.
 | **Apple Vision** (Mac) | 74.8% | **84.6%** | **3.7%** |
 | Tesseract (server) | 53.4% | 71.2% | 8.2% |
 | Tesseract.js (**phone, used by the live app**) | 51.4% | 65.4% | 10.2% |
-| RapidOCR | 44.4% | 61.5% | 12.3% |
+| RapidOCR (earlier run, `reports/mobile_photo_improvements.md`; engine later removed) | 44.4% | 61.5% | 13.0% |
 
 On 11 extra web images chosen by the student (answers written down before running), Apple Vision missed no allergen
 and was exactly right on 10/11.
 
 ### 4.5 The live app
 On Vercel: page loads in under 1 s, a text check takes about 0.5 s, and reading one photo in the browser took about
-2.6 s on a Mac CPU (phones vary; the first photo also downloads the reader once). 215 automatic tests pass (`tests/`).
+2.6 s on a Mac CPU (phones vary; the first photo also downloads the reader once). 218 automatic tests pass (`tests/`),
+plus a fake-camera check of the barcode scanner (`scripts/7_features/barcode_camera_check.mjs`).
 
 ### 4.6 Barcode scan (300 VALIDATION products, live database; `reports/barcode_results.md`)
 
@@ -348,7 +349,7 @@ answer key for Indian strips.
 | Cashew = "other allergy" | **Specific food** inside tree nuts | Student's real-phone test: a cashew label only gave CAUTION |
 | Barcode: old database entry never green | **Date shown only** | Measured: yellow for 37% of products, no extra allergen caught |
 | Vegan: sugar "maybe" (bone char) | **Ignored** | Sugar is in 56% of lists; flagging it would make half of all products yellow |
-| Diets: every "maybe" word and every flavouring | **General words ignored; only *natural* flavouring counts** (vegan, halal) | Measured: vegetarian green 41% → 54% while non-vegan products are still warned 99.7% |
+| Diets: every "maybe" word and every flavouring | **General words ignored; only *natural* flavouring counts** (vegan, halal) | Measured: vegetarian green 41% → 53% while products OFF calls non-vegan are still warned 99.5% (`reports/diet_results.md`) |
 | Native phone app for Apple's text reader | **Not built** | Student declined Xcode / 7-day reinstalls and the Shortcut workaround |
 | Medicines never green | **Green only if the fillers are listed** | Student's decision; strips with "Excipients q.s." stay yellow |
 | Paracetamol for an aspirin/NSAID allergy; lactose filler for milk | **Yellow** | Guideline: reactions only in very sensitive people at 650–1000 mg; filler reactions "very rare" (CBS 34) |
@@ -386,6 +387,13 @@ listed again as limitations below.
   now guards it.
 - An old parser bug cut "or"/"and" from the start of words ("orange" → "ange", "organic" → "ganic"). Fixed; the
   Phase 2 validation scores changed by at most one product.
+- **The barcode camera broke on the student's real iPhone, twice, and both times the cause was our own change.**
+  Settings meant to help the reader made it stop on the first camera frame that had no barcode ("picture for a
+  second, then blank"). Our simulated-camera tests had missed this because they always showed the barcode from the
+  first frame. An audit then found two more problems: a slow first download of the barcode reader could crash a
+  restart, and the restart switched to a low-resolution camera while the user was still tapping "Allow camera". All
+  were fixed. A saved test (`scripts/7_features/barcode_camera_check.mjs`, now part of `reproduce.sh`) shows grey
+  frames before the barcode, and it fails when either old bug is put back.
 - The first medicine measurement (43.6%) was mostly wrong because of the measuring script (homeopathic products,
   "calcium carbonate" shortened to "carbonate"); fixed before the test run.
 - A full-code review by a stronger AI model (2026-11-27) found inputs that came out green by mistake, all fixed
@@ -497,7 +505,7 @@ effort, these additions would make it useful to many more people:
 | 6 | **Native phone OCR** (iOS Live Text / Android ML Kit); not built (student declined a native app) | The biggest photo-accuracy jump (Apple Vision: 85% vs 65% for the current phone reader) |
 | 7 | **Accessibility**: read the result aloud, large text | Elderly users and people with poor eyesight |
 | 8 | ~~Medicines~~ **built in Phase 7** (drug allergies, families, guideline cross-reactions, food in fillers); Indian strips and medicine photos still need testing | Was in the original brief as "later" |
-| 9 | **Give back**: send label corrections to Open Food Facts | Improves the free data everyone, including this app, relies on |
+| 9 | **Give back**: send label photos and corrected text to Open Food Facts (**built, hidden**: it sends from the phone with the user's own OFF login and is tested only against OFF's test server; it goes live after a real staging test and OFF's API form) | Improves the free data everyone, including this app, relies on |
 
 Each new feature should follow the same rules as the rest of the project: free tools and data, nothing stored off
 the phone, and every claim measured on data that was not used to build it.
@@ -505,7 +513,7 @@ the phone, and every claim measured on data that was not used to build it.
 ## 9. How to reproduce
 
 ```bash
-./reproduce.sh --dry-run   # list all 39 steps
+./reproduce.sh --dry-run   # list all 41 steps
 ./reproduce.sh             # run them (several hours)
 ```
 
@@ -543,7 +551,7 @@ reader code is unchanged since that run, and the script now restarts the browser
 | `reference/` | rulebooks (allergens, diets, medicines) + AI-checked reference labels (frozen) |
 | `notebooks/` | data exploration and data quality |
 | `web/` | the phone app |
-| `tests/` | 215 automatic tests (`.venv/bin/python -m pytest`) |
+| `tests/` | 218 automatic tests (`.venv/bin/python -m pytest`) |
 
 ## 10. Credits
 
