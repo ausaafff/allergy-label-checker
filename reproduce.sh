@@ -88,6 +88,7 @@ step "Medicine reader on openFDA labels (test, once)"       $PY scripts/7_featur
 
 # ---- unit tests (at the end: they need the data, models and drug list built above)
 step "Unit tests"                                          $PY -m pytest -q
+step "Barcode camera check (fake camera, Chrome, internet)" node scripts/7_features/barcode_camera_check.mjs
 
 # ---- Phase 6: report
 step "Make REPORT.pdf from REPORT.md"                      $PY scripts/6_report/make_pdf.py

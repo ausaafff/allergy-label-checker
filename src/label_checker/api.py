@@ -109,17 +109,14 @@ def _profile(allergies: list[AllergyIn]):
 
 
 def _result(a: Analysis, engine: str | None = None) -> dict:
-    core = [v.allergen.display_name for v in a.verdicts.values() if v.allergen.level in ("core", "member", "diet")]
     return {
         "overall": a.overall,
         "verdicts": [{"key": k, "name": v.allergen.display_name, "level": v.allergen.level, "status": v.status,
                       "reasons": v.reasons, "evidence": v.evidence} for k, v in a.verdicts.items()],
         "ocr_text": a.ocr_text,
         "ingredient_text": a.extraction.text,
-        "list_found_by": a.extraction.method,
         "notes": a.notes,
         "photo_warnings": a.photo_warnings,
-        "fully_checked": core,
         "ocr_engine": engine,
         "disclaimer": DISCLAIMER,
     }
