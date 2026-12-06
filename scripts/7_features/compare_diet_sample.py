@@ -1,6 +1,6 @@
 """Phase 7, step 7: the diet checker vs the AI-checked Jain/halal sample (40 VALIDATION lists).
 
-reference/diet_labels.csv was written blind (before running the checker) and frozen in git (commit a963b41).
+reference/diet_labels.csv was written blind (before running the checker) and frozen in git (commit def521c).
 It is an AI-checked sample, NOT human gold: read it as 'agreement with the written rulebook'.
 Run:     .venv/bin/python scripts/7_features/compare_diet_sample.py
 Output:  reports/diet_sample_results.md
@@ -20,7 +20,7 @@ lab = pd.DataFrame(rows, columns=["id", "jain", "halal", "reason"]).astype({"id"
 lab = lab[lab.jain != "NA"]
 L = ["# Diets vs the AI-checked sample (Jain, halal)", "",
      f"{len(lab)} random VALIDATION lists (40-600 characters, so each could be judged carefully; 1 soap excluded).",
-     "Labels written blind and frozen before comparing (commit a963b41). AI-checked, not human gold.",
+     "Labels written blind and frozen before comparing (commit def521c). AI-checked, not human gold.",
      "NOT independent any more: fixes were made after the first comparison on this sample. The independent result is "
      "`reports/diet_sample_results_before_fixes.md`.", ""]
 for diet in ["jain", "halal"]:

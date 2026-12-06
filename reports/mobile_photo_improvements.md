@@ -15,7 +15,7 @@ readable ingredient lists as real allergens; that favoured the worst engine. Fix
 Remaining Apple Vision misses: photos in another language (French, Slovenian/Italian) than the typed text,
 and one list that was cut short.
 
-## 2. Student's new images (11 web images, truth read by Claude BEFORE running, commit 53e763e)
+## 2. Student's new images (11 web images, truth read by Claude BEFORE running, commit 87e37d6)
 | Engine | Missed | Exactly right | Extra warnings | Precision |
 |---|---|---|---|---|
 | Tesseract | 0 | 6/11 | 31 | 35.4% |

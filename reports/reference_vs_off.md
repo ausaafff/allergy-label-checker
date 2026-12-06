@@ -1,7 +1,7 @@
 # AI-checked reference set vs Open Food Facts labels
 
 Labels in `reference/labels.csv` were made blind by Claude (an AI) following `reference/RULEBOOK.md`,
-and frozen in git (commit `561eb6f`) **before** `reference/key.csv` or any Open Food Facts label was looked at.
+and frozen in git (commit `c9240b6`) **before** `reference/key.csv` or any Open Food Facts label was looked at.
 
 ## 1. Self-consistency (20 hidden repeats)
 - 20 / 20 repeated products received identical answers (360 / 360 yes/no decisions).

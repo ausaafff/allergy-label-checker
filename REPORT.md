@@ -91,7 +91,7 @@ test texts with a ≥ 99% similar training text: **0.0%** with our split vs **0.
 ### 2.5 AI-checked reference set (`reference/`)
 200 products from the test split were labelled by Claude (an AI), not by a human, following a written rulebook
 (`reference/RULEBOOK.md`). They were labelled blind (without looking at Open Food Facts tags) and frozen in git
-(commit `561eb6f`) before any evaluation. 20 hidden repeats got identical answers (20/20).
+(commit `c9240b6`) before any evaluation. 20 hidden repeats got identical answers (20/20).
 
 Compared with these labels, Open Food Facts found **90.7%** of "contains" allergens and **64.9%** of "may contain"
 ones (`reports/reference_vs_off.md`).

@@ -1,7 +1,7 @@
 # Diets vs the AI-checked sample (Jain, halal)
 
 39 random VALIDATION lists (40-600 characters, so each could be judged carefully; 1 soap excluded).
-Labels written blind and frozen before comparing (commit a963b41). AI-checked, not human gold.
+Labels written blind and frozen before comparing (commit def521c). AI-checked, not human gold.
 NOT independent any more: fixes were made after the first comparison on this sample. The independent result is `reports/diet_sample_results_before_fixes.md`.
 
 ## jain

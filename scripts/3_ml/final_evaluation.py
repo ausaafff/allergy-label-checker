@@ -4,7 +4,7 @@ Committed to git BEFORE its first run. Thresholds are frozen (models/thresholds.
 
 1. TEST split (48,842 products), answer key = Open Food Facts "contains" (majority-voted):
    clean text, plus the same kind of simulated OCR damage (3% / 8%) on a fixed 10,000-product test sample.
-2. AI-CHECKED REFERENCE SET (reference/labels.csv, frozen in commit 561eb6f): 195 real ingredient lists
+2. AI-CHECKED REFERENCE SET (reference/labels.csv, frozen in commit c9240b6): 195 real ingredient lists
    (repeats and "not an ingredient list" rows removed). Answer key = the checked labels:
      a. "contains"      : recall/precision of each system against checked "contains".
      b. "everything the label mentions": did the user get ANY warning for each allergen the label
